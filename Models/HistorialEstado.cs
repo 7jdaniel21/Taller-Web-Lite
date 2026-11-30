@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -28,5 +27,8 @@ namespace AutoTallerLite.Models
 
         [StringLength(250)]
         public string? Observacion { get; set; }
+
+        [ForeignKey(nameof(OrdenId))]
+        public OrdenTrabajo OrdenTrabajo { get; set; } = null!;
     }
 }

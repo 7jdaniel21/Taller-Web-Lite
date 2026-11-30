@@ -14,21 +14,40 @@
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">AutoTallerLite</a>
+
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
+
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         @if (User.IsInRole(Usuario.RolAdministrador))
                         {
                             <ul class="navbar-nav">
-                                <li class="nav-item"><a class="nav-link" asp-controller="Clientes" asp-action="Index">Clientes</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-controller="Vehiculos" asp-action="Index">Vehículos</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-controller="Mecanicos" asp-action="Index">Mecánicos</a></li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Clientes" asp-action="Index">Clientes</a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Vehiculos" asp-action="Index">Vehículos</a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Mecanicos" asp-action="Index">Mecánicos</a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Inspecciones" asp-action="Index">Inspecciones</a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="ObservacionesOrden" asp-action="Index">Observaciones</a>
+                                </li>
                             </ul>
                         }
+
                         <form asp-controller="Cuenta" asp-action="Salir" method="post" class="my-2 my-sm-0">
                             <button type="submit" class="btn btn-outline-secondary">Cerrar sesión</button>
                         </form>
@@ -37,15 +56,18 @@
             </div>
         </nav>
     </header>
+
     <div class="container">
         @{
             var moduloAjax = ViewContext.RouteData.Values["controller"] is "Clientes" or "Vehiculos" or "Mecanicos";
         }
+
         @if (moduloAjax)
         {
             <p id="estado-modulo" class="visually-hidden" role="status"></p>
             <p id="error-modulo" class="alert alert-danger" role="alert" hidden></p>
         }
+
         <main role="main" class="pb-3" data-modulo-ajax="@(moduloAjax ? "true" : null)">
             @RenderBody()
         </main>
@@ -53,17 +75,21 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - AutoTallerLite - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
+            &copy; 2026 - AutoTallerLite -
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
     @if (moduloAjax)
     {
         <partial name="_ValidationScriptsPartial" />
         <script src="~/js/modulos.js" asp-append-version="true"></script>
     }
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

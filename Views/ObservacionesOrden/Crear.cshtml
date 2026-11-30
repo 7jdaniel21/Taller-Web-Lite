@@ -1,0 +1,67 @@
+﻿@model AutoTallerLite.Models.ObservacionOrden
+
+@{
+    ViewData["Title"] = "Registrar observación";
+}
+
+<h1>Registrar observación</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+
+        <form asp-action="Crear" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger">
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="OrdenId" class="form-label">
+                    Orden de trabajo
+                </label>
+
+                <select asp-for="OrdenId"
+                        asp-items="ViewBag.Ordenes"
+                        class="form-select">
+                    <option value="">
+                        Seleccione una orden de trabajo
+                    </option>
+                </select>
+
+                <span asp-validation-for="OrdenId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Descripcion" class="form-label">
+                    Descripción de la observación
+                </label>
+
+                <textarea asp-for="Descripcion"
+                          class="form-control"
+                          rows="5"
+                          maxlength="500"
+                          placeholder="Ingrese la observación relacionada con la orden de trabajo">
+                </textarea>
+
+                <span asp-validation-for="Descripcion"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Guardar observación
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancelar
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

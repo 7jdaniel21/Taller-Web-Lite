@@ -1,0 +1,80 @@
+﻿@model IReadOnlyList<Inspeccion>
+
+@{
+    ViewData["Title"] = "Inspecciones";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Inspecciones</h1>
+    <a asp-action="Crear" class="btn btn-primary">
+        Agregar inspección
+    </a>
+</div>
+
+@if (TempData["Exito"] is not null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["Exito"]
+    </div>
+}
+
+@if (Model.Count == 0)
+{
+    <p>Aún no hay inspecciones registradas.</p>
+}
+else
+{
+    <div class="mb-3 col-md-6" data-busqueda hidden>
+        <label for="buscar-registros" class="form-label">
+            Buscar registros
+        </label>
+
+        <input id="buscar-registros"
+               type="search"
+               class="form-control"
+               placeholder="Orden, fecha, kilometraje o condición" />
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Orden de trabajo</th>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Kilometraje</th>
+                    <th scope="col">Condición general</th>
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody data-registros>
+                @foreach (var registro in Model)
+                {
+                    <tr>
+                        <td>#@registro.OrdenId</td>
+
+                        <td>
+                            @registro.Fecha.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+
+                        <td>@registro.Kilometraje km</td>
+
+                        <td>@registro.CondicionGeneral</td>
+
+                        <td>
+                            <a asp-action="Detalles"
+                               asp-route-id="@registro.InspeccionId"
+                               class="btn btn-sm btn-outline-primary">
+                                Ver detalles
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p data-sin-resultados hidden>
+        No hay registros que coincidan con la búsqueda.
+    </p>
+}

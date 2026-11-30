@@ -1,0 +1,26 @@
+@model Cliente
+@{
+    var accion = (string)ViewData["Accion"]!;
+    var id = accion == "Editar" ? (int?)Model.ClienteId : null;
+    ViewData["Title"] = accion == "Crear" ? "Agregar cliente" : "Editar cliente";
+}
+
+<h1>@ViewData["Title"]</h1>
+<form asp-action="@accion" asp-route-id="@id" method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Nombre" class="form-label">Nombre</label>
+        <input asp-for="Nombre" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Telefono" class="form-label">Teléfono</label>
+        <input asp-for="Telefono" type="tel" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Correo" class="form-label">Correo</label>
+        <input asp-for="Correo" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+

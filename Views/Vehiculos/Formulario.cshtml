@@ -1,0 +1,36 @@
+@model VehiculoInput
+@{
+    var accion = (string)ViewData["Accion"]!;
+    var id = (int?)ViewData["VehiculoId"];
+    ViewData["Title"] = accion == "Crear" ? "Agregar vehículo" : "Editar vehículo";
+}
+
+<h1>@ViewData["Title"]</h1>
+<form asp-action="@accion" asp-route-id="@id" method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Placa" class="form-label">Placa</label>
+        <input asp-for="Placa" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Marca" class="form-label">Marca</label>
+        <input asp-for="Marca" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Modelo" class="form-label">Modelo</label>
+        <input asp-for="Modelo" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Anio" class="form-label">Año</label>
+        <input asp-for="Anio" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="ClienteId" class="form-label">Propietario</label>
+        <select asp-for="ClienteId" asp-items="ViewBag.Clientes" class="form-select">
+            <option value="">Selecciona un cliente</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+

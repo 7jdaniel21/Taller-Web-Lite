@@ -1,0 +1,12 @@
+@model Vehiculo
+@{
+    ViewData["Title"] = "Eliminar vehículo";
+}
+
+<h1>Eliminar vehículo</h1>
+<p>¿Quieres eliminar el vehículo <strong>@Model.Placa</strong>?</p>
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<form asp-action="Eliminar" asp-route-id="@Model.VehiculoId" method="post">
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+</form>

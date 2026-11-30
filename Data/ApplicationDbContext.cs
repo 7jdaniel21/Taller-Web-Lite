@@ -26,6 +26,10 @@ namespace AutoTallerLite.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<Usuario>()
+                .Property(u => u.Rol)
+                .HasDefaultValue(Usuario.RolAdministrador);
+
             modelBuilder.Entity<Vehiculo>()
                 .HasOne(v => v.Cliente)
                 .WithMany()

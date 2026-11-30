@@ -1,0 +1,12 @@
+@model Mecanico
+@{
+    ViewData["Title"] = "Eliminar mecánico";
+}
+
+<h1>Eliminar mecánico</h1>
+<p>¿Quieres eliminar el mecánico <strong>@Model.Nombre</strong>?</p>
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+<form asp-action="Eliminar" asp-route-id="@Model.MecanicoId" method="post">
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+</form>

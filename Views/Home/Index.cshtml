@@ -1,8 +1,10 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h1>Administración del taller</h1>
+<div class="list-group col-md-6">
+    <a class="list-group-item list-group-item-action" asp-controller="Clientes" asp-action="Index">Clientes</a>
+    <a class="list-group-item list-group-item-action" asp-controller="Vehiculos" asp-action="Index">Vehículos</a>
+    <a class="list-group-item list-group-item-action" asp-controller="Mecanicos" asp-action="Index">Mecánicos</a>
 </div>

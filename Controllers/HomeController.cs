@@ -1,4 +1,5 @@
 using AutoTallerLite.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
@@ -6,6 +7,7 @@ namespace AutoTallerLite.Controllers
 {
     public class HomeController : Controller
     {
+        [Authorize(Roles = Usuario.RolAdministrador)]
         public IActionResult Index()
         {
             return View();

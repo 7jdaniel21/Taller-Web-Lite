@@ -1,0 +1,47 @@
+@model IReadOnlyList<Cliente>
+@{
+    ViewData["Title"] = "Clientes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Clientes</h1>
+    <a asp-action="Crear" class="btn btn-primary">Agregar cliente</a>
+</div>
+@if (Model.Count == 0)
+{
+    <p>Aún no hay registros.</p>
+}
+else
+{
+    <div class="mb-3 col-md-6" data-busqueda hidden>
+        <label for="buscar-registros" class="form-label">Buscar registros</label>
+        <input id="buscar-registros" type="search" class="form-control" placeholder="Nombre, teléfono o correo" />
+    </div>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Teléfono</th>
+                    <th scope="col">Correo</th>
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody data-registros>
+            @foreach (var registro in Model)
+            {
+                <tr>
+                    <td>@registro.Nombre</td>
+                    <td>@registro.Telefono</td>
+                    <td>@registro.Correo</td>
+                    <td>
+                        <a asp-action="Editar" asp-route-id="@registro.ClienteId" class="btn btn-sm btn-outline-primary">Editar</a>
+                        <a asp-action="Eliminar" asp-route-id="@registro.ClienteId" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <p data-sin-resultados hidden>No hay registros que coincidan con la búsqueda.</p>
+}

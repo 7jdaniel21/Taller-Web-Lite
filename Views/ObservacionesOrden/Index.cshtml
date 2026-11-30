@@ -1,0 +1,63 @@
+﻿@model IReadOnlyList<AutoTallerLite.Models.ObservacionOrden>
+
+@{
+    ViewData["Title"] = "Observaciones de órdenes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Observaciones de órdenes</h1>
+
+    <a asp-action="Crear" class="btn btn-primary">
+        Agregar observación
+    </a>
+</div>
+
+@if (TempData["Exito"] is string mensaje)
+{
+    <div class="alert alert-success" role="alert">
+        @mensaje
+    </div>
+}
+
+@if (Model.Count == 0)
+{
+    <p>Aún no hay observaciones registradas.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Orden de trabajo</th>
+                    <th>Fecha</th>
+                    <th>Descripción</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var registro in Model)
+                {
+                    <tr>
+                        <td>#@registro.OrdenId</td>
+
+                        <td>
+                            @registro.Fecha.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+
+                        <td>@registro.Descripcion</td>
+
+                        <td>
+                            <a asp-action="Detalles"
+                               asp-route-id="@registro.ObservacionId"
+                               class="btn btn-sm btn-outline-primary">
+                                Ver detalles
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

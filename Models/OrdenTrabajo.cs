@@ -40,5 +40,11 @@ namespace AutoTallerLite.Models
         public ICollection<OrdenServicio> OrdenServicios { get; set; } = new List<OrdenServicio>();
 
         public ICollection<Factura> Facturas { get; set; } = new List<Factura>();
+
+        public ICollection<HistorialEstado> HistorialEstados { get; set; } = new List<HistorialEstado>();
+
+        public ICollection<Inspeccion> Inspecciones { get; set; } = new List<Inspeccion>();
+
+        public ICollection<ObservacionOrden> ObservacionesOrden { get; set; } = new List<ObservacionOrden>();
     }
 }

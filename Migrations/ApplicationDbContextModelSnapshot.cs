@@ -153,6 +153,36 @@ namespace AutoTallerLite.Migrations
                     b.ToTable("DetalleFactura");
                 });
 
+            modelBuilder.Entity("AutoTallerLite.Models.EvidenciaInspeccion", b =>
+                {
+                    b.Property<int>("EvidenciaId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EvidenciaId"));
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<DateTime>("FechaRegistro")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("InspeccionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RutaArchivo")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("EvidenciaId");
+
+                    b.HasIndex("InspeccionId");
+
+                    b.ToTable("EvidenciasInspeccion");
+                });
+
             modelBuilder.Entity("AutoTallerLite.Models.Factura", b =>
                 {
                     b.Property<int>("FacturaId")
@@ -228,6 +258,70 @@ namespace AutoTallerLite.Migrations
                     b.ToTable("Facturas");
                 });
 
+            modelBuilder.Entity("AutoTallerLite.Models.HistorialEstado", b =>
+                {
+                    b.Property<int>("HistorialId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HistorialId"));
+
+                    b.Property<string>("EstadoAnterior")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("EstadoNuevo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("FechaCambio")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("OrdenId")
+                        .HasColumnType("int");
+
+                    b.HasKey("HistorialId");
+
+                    b.HasIndex("OrdenId");
+
+                    b.ToTable("HistorialEstados");
+                });
+
+            modelBuilder.Entity("AutoTallerLite.Models.Inspeccion", b =>
+                {
+                    b.Property<int>("InspeccionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("InspeccionId"));
+
+                    b.Property<string>("CondicionGeneral")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Kilometraje")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OrdenId")
+                        .HasColumnType("int");
+
+                    b.HasKey("InspeccionId");
+
+                    b.HasIndex("OrdenId");
+
+                    b.ToTable("Inspecciones");
+                });
+
             modelBuilder.Entity("AutoTallerLite.Models.Mecanico", b =>
                 {
                     b.Property<int>("MecanicoId")
@@ -249,6 +343,32 @@ namespace AutoTallerLite.Migrations
                     b.HasKey("MecanicoId");
 
                     b.ToTable("Mecanicos");
+                });
+
+            modelBuilder.Entity("AutoTallerLite.Models.ObservacionOrden", b =>
+                {
+                    b.Property<int>("ObservacionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ObservacionId"));
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("OrdenId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ObservacionId");
+
+                    b.HasIndex("OrdenId");
+
+                    b.ToTable("ObservacionesOrden");
                 });
 
             modelBuilder.Entity("AutoTallerLite.Models.OrdenServicio", b =>
@@ -430,6 +550,17 @@ namespace AutoTallerLite.Migrations
                     b.Navigation("Factura");
                 });
 
+            modelBuilder.Entity("AutoTallerLite.Models.EvidenciaInspeccion", b =>
+                {
+                    b.HasOne("AutoTallerLite.Models.Inspeccion", "Inspeccion")
+                        .WithMany("Evidencias")
+                        .HasForeignKey("InspeccionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Inspeccion");
+                });
+
             modelBuilder.Entity("AutoTallerLite.Models.Factura", b =>
                 {
                     b.HasOne("AutoTallerLite.Models.CAI", "AutorizacionCAI")
@@ -453,6 +584,39 @@ namespace AutoTallerLite.Migrations
                     b.Navigation("AutorizacionCAI");
 
                     b.Navigation("Cliente");
+
+                    b.Navigation("OrdenTrabajo");
+                });
+
+            modelBuilder.Entity("AutoTallerLite.Models.HistorialEstado", b =>
+                {
+                    b.HasOne("AutoTallerLite.Models.OrdenTrabajo", "OrdenTrabajo")
+                        .WithMany("HistorialEstados")
+                        .HasForeignKey("OrdenId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("OrdenTrabajo");
+                });
+
+            modelBuilder.Entity("AutoTallerLite.Models.Inspeccion", b =>
+                {
+                    b.HasOne("AutoTallerLite.Models.OrdenTrabajo", "OrdenTrabajo")
+                        .WithMany("Inspecciones")
+                        .HasForeignKey("OrdenId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("OrdenTrabajo");
+                });
+
+            modelBuilder.Entity("AutoTallerLite.Models.ObservacionOrden", b =>
+                {
+                    b.HasOne("AutoTallerLite.Models.OrdenTrabajo", "OrdenTrabajo")
+                        .WithMany("ObservacionesOrden")
+                        .HasForeignKey("OrdenId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("OrdenTrabajo");
                 });
@@ -516,9 +680,20 @@ namespace AutoTallerLite.Migrations
                     b.Navigation("Detalles");
                 });
 
+            modelBuilder.Entity("AutoTallerLite.Models.Inspeccion", b =>
+                {
+                    b.Navigation("Evidencias");
+                });
+
             modelBuilder.Entity("AutoTallerLite.Models.OrdenTrabajo", b =>
                 {
                     b.Navigation("Facturas");
+
+                    b.Navigation("HistorialEstados");
+
+                    b.Navigation("Inspecciones");
+
+                    b.Navigation("ObservacionesOrden");
 
                     b.Navigation("OrdenServicios");
                 });

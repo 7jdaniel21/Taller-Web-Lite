@@ -22,6 +22,11 @@ namespace AutoTallerLite.Data
         public DbSet<Factura> Facturas { get; set; }
         public DbSet<DetalleFactura> DetallesFactura { get; set; }
 
+        public DbSet<HistorialEstado> HistorialEstados { get; set; }
+        public DbSet<Inspeccion> Inspecciones { get; set; }
+        public DbSet<EvidenciaInspeccion> EvidenciasInspeccion { get; set; }
+        public DbSet<ObservacionOrden> ObservacionesOrden { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -54,12 +59,14 @@ namespace AutoTallerLite.Data
 
             modelBuilder.Entity<Servicio>(entity =>
             {
-                entity.Property(s => s.PrecioReferencia).HasPrecision(12, 2);
+                entity.Property(s => s.PrecioReferencia)
+                    .HasPrecision(12, 2);
             });
 
             modelBuilder.Entity<OrdenServicio>(entity =>
             {
-                entity.Property(os => os.CostoEstimado).HasPrecision(12, 2);
+                entity.Property(os => os.CostoEstimado)
+                    .HasPrecision(12, 2);
 
                 entity.HasOne(os => os.OrdenTrabajo)
                     .WithMany(o => o.OrdenServicios)
@@ -75,8 +82,12 @@ namespace AutoTallerLite.Data
             modelBuilder.Entity<CAI>(entity =>
             {
                 entity.HasIndex(c => c.CodigoCAI).IsUnique();
-                entity.Property(c => c.FechaLimiteEmision).HasColumnType("date");
-                entity.Property(c => c.Estado).HasDefaultValue("Activo");
+
+                entity.Property(c => c.FechaLimiteEmision)
+                    .HasColumnType("date");
+
+                entity.Property(c => c.Estado)
+                    .HasDefaultValue("Activo");
             });
 
             modelBuilder.Entity<Factura>(entity =>
@@ -116,6 +127,42 @@ namespace AutoTallerLite.Data
                     .WithMany(f => f.Detalles)
                     .HasForeignKey(d => d.FacturaId)
                     .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Historial de estados
+            modelBuilder.Entity<HistorialEstado>(entity =>
+            {
+                entity.HasOne(h => h.OrdenTrabajo)
+                    .WithMany(o => o.HistorialEstados)
+                    .HasForeignKey(h => h.OrdenId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // Inspecciones
+            modelBuilder.Entity<Inspeccion>(entity =>
+            {
+                entity.HasOne(i => i.OrdenTrabajo)
+                    .WithMany(o => o.Inspecciones)
+                    .HasForeignKey(i => i.OrdenId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // Evidencias de inspección
+            modelBuilder.Entity<EvidenciaInspeccion>(entity =>
+            {
+                entity.HasOne(e => e.Inspeccion)
+                    .WithMany(i => i.Evidencias)
+                    .HasForeignKey(e => e.InspeccionId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // Observaciones de órdenes
+            modelBuilder.Entity<ObservacionOrden>(entity =>
+            {
+                entity.HasOne(o => o.OrdenTrabajo)
+                    .WithMany(ot => ot.ObservacionesOrden)
+                    .HasForeignKey(o => o.OrdenId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
         }
     }

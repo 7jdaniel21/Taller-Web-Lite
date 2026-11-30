@@ -1,0 +1,83 @@
+﻿@model Inspeccion
+
+@{
+    ViewData["Title"] = "Detalles de inspección";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Detalles de inspección</h1>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Volver al listado
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        Información de la inspección
+    </div>
+
+    <div class="card-body">
+        <dl class="row">
+
+            <dt class="col-sm-4">Número de inspección</dt>
+            <dd class="col-sm-8">@Model.InspeccionId</dd>
+
+            <dt class="col-sm-4">Orden de trabajo</dt>
+            <dd class="col-sm-8">#@Model.OrdenId</dd>
+
+            <dt class="col-sm-4">Fecha de inspección</dt>
+            <dd class="col-sm-8">
+                @Model.Fecha.ToString("dd/MM/yyyy HH:mm")
+            </dd>
+
+            <dt class="col-sm-4">Kilometraje</dt>
+            <dd class="col-sm-8">@Model.Kilometraje km</dd>
+
+            <dt class="col-sm-4">Condición general</dt>
+            <dd class="col-sm-8">@Model.CondicionGeneral</dd>
+
+        </dl>
+    </div>
+</div>
+
+<h2 class="h4 mb-3">Evidencias de la inspección</h2>
+
+@if (!Model.Evidencias.Any())
+{
+    <div class="alert alert-info">
+        Esta inspección todavía no tiene evidencias registradas.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Archivo</th>
+                    <th>Descripción</th>
+                    <th>Fecha de registro</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var evidencia in Model.Evidencias
+                    .OrderByDescending(e => e.FechaRegistro))
+                {
+                    <tr>
+                        <td>@evidencia.RutaArchivo</td>
+
+                        <td>
+                            @(evidencia.Descripcion ?? "Sin descripción")
+                        </td>
+
+                        <td>
+                            @evidencia.FechaRegistro.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

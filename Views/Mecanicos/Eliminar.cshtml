@@ -3,10 +3,25 @@
     ViewData["Title"] = "Eliminar mecánico";
 }
 
-<h1>Eliminar mecánico</h1>
-<p>¿Quieres eliminar el mecánico <strong>@Model.Nombre</strong>?</p>
-<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-<form asp-action="Eliminar" asp-route-id="@Model.MecanicoId" method="post">
-    <button type="submit" class="btn btn-danger">Eliminar</button>
-    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
-</form>
+<div class="atl-page-header">
+    <div>
+        <h1>Eliminar mecánico</h1>
+        <p class="atl-page-subtitle">Confirma la baja del registro seleccionado.</p>
+    </div>
+</div>
+
+<div class="atl-card atl-danger-card atl-danger-narrow">
+    <div class="atl-card-body atl-card-body-lg">
+        <p class="mb-3">
+            ¿Confirmas que deseas eliminar al mecánico <strong>@Model.Nombre</strong>?
+            Solo se completará si no tiene órdenes de trabajo asignadas.
+        </p>
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" role="alert"></div>
+
+        <form asp-action="Eliminar" asp-route-id="@Model.MecanicoId" method="post" class="d-flex flex-wrap gap-2 pt-2 border-top">
+            <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>

@@ -1,63 +1,38 @@
 ﻿@model AutoTallerLite.Models.ObservacionOrden
-
 @{
     ViewData["Title"] = "Registrar observación";
 }
 
-<h1>Registrar observación</h1>
+<div class="atl-page-header">
+    <div>
+        <h1>Registrar observación</h1>
+        <p class="atl-page-subtitle">Añade una nota técnica o seguimiento fechado a una orden existente.</p>
+    </div>
+</div>
 
-<hr />
-
-<div class="row">
-    <div class="col-md-8">
-
+<div class="atl-card atl-form-narrow">
+    <div class="atl-card-body atl-card-body-lg">
         <form asp-action="Crear" method="post">
-
-            <div asp-validation-summary="ModelOnly"
-                 class="text-danger">
-            </div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" role="alert"></div>
 
             <div class="mb-3">
-                <label asp-for="OrdenId" class="form-label">
-                    Orden de trabajo
-                </label>
-
-                <select asp-for="OrdenId"
-                        asp-items="ViewBag.Ordenes"
-                        class="form-select">
-                    <option value="">
-                        Seleccione una orden de trabajo
-                    </option>
+                <label asp-for="OrdenId" class="form-label">Orden de trabajo</label>
+                <select asp-for="OrdenId" asp-items="ViewBag.Ordenes" class="form-select">
+                    <option value="">Seleccione una orden de trabajo</option>
                 </select>
-
-                <span asp-validation-for="OrdenId"
-                      class="text-danger"></span>
+                <span asp-validation-for="OrdenId" class="text-danger small"></span>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Descripcion" class="form-label">
-                    Descripción de la observación
-                </label>
-
-                <textarea asp-for="Descripcion"
-                          class="form-control"
-                          rows="5"
-                          maxlength="500"
-                          placeholder="Ingrese la observación relacionada con la orden de trabajo">
-                </textarea>
-
-                <span asp-validation-for="Descripcion"
-                      class="text-danger"></span>
+            <div class="mb-4">
+                <label asp-for="Descripcion" class="form-label">Descripción de la observación</label>
+                <textarea asp-for="Descripcion" class="form-control" rows="5" maxlength="500" placeholder="Ingrese la observación o diagnóstico relacionado con la orden de trabajo"></textarea>
+                <span asp-validation-for="Descripcion" class="text-danger small"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary">
-                Guardar observación
-            </button>
-
-            <a asp-action="Index" class="btn btn-secondary">
-                Cancelar
-            </a>
-
+            <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                <button type="submit" class="btn btn-primary">Guardar observación</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
         </form>
     </div>
 </div>

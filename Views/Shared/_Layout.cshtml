@@ -1,84 +1,133 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var esPantallaAcceso = !autenticado && string.Equals(controlador, "Cuenta", StringComparison.OrdinalIgnoreCase);
+    var moduloAjax = controlador is "Clientes" or "Vehiculos" or "Mecanicos";
+    var tituloVista = ViewData["Title"]?.ToString() ?? "AutoTaller Lite";
+}
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - AutoTallerLite</title>
+    <title>@tituloVista - AutoTaller Lite</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/AutoTallerLite.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">AutoTallerLite</a>
+    @if (autenticado)
+    {
+        <div class="atl-shell">
+            <aside class="atl-sidebar d-none d-lg-flex" aria-label="Navegación lateral">
+                <a class="atl-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="atl-brand-mark" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                        </svg>
+                    </span>
+                    <span class="atl-brand-text">
+                        <span class="atl-brand-title">AutoTaller Lite</span>
+                        <span class="atl-brand-subtitle">Gestión Mecánica</span>
+                    </span>
+                </a>
+                <partial name="_SidebarNav" />
+            </aside>
 
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        @if (User.IsInRole(Usuario.RolAdministrador))
-                        {
-                            <ul class="navbar-nav">
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Clientes" asp-action="Index">Clientes</a>
-                                </li>
-
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Vehiculos" asp-action="Index">Vehículos</a>
-                                </li>
-
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Mecanicos" asp-action="Index">Mecánicos</a>
-                                </li>
-
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Inspecciones" asp-action="Index">Inspecciones</a>
-                                </li>
-
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="ObservacionesOrden" asp-action="Index">Observaciones</a>
-                                </li>
-                            </ul>
-                        }
-
-                        <form asp-controller="Cuenta" asp-action="Salir" method="post" class="my-2 my-sm-0">
-                            <button type="submit" class="btn btn-outline-secondary">Cerrar sesión</button>
-                        </form>
-                    }
+            <div class="offcanvas offcanvas-start atl-offcanvas-sidebar d-lg-none" tabindex="-1" id="menuMovilTaller" aria-labelledby="menuMovilTallerLabel">
+                <div class="offcanvas-header border-bottom py-3 px-3">
+                    <a class="atl-brand p-0 border-0" id="menuMovilTallerLabel" asp-area="" asp-controller="Home" asp-action="Index">
+                        <span class="atl-brand-mark" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                            </svg>
+                        </span>
+                        <span class="atl-brand-text">
+                            <span class="atl-brand-title">AutoTaller Lite</span>
+                            <span class="atl-brand-subtitle">Gestión Mecánica</span>
+                        </span>
+                    </a>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar menú"></button>
+                </div>
+                <div class="offcanvas-body p-0 d-flex flex-column">
+                    <partial name="_SidebarNav" />
                 </div>
             </div>
-        </nav>
-    </header>
 
-    <div class="container">
-        @{
-            var moduloAjax = ViewContext.RouteData.Values["controller"] is "Clientes" or "Vehiculos" or "Mecanicos";
-        }
+            <div class="atl-workspace">
+                <header class="atl-topbar">
+                    <div class="atl-topbar-context">
+                        <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuMovilTaller" aria-controls="menuMovilTaller" aria-label="Abrir menú de navegación">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="4" x2="20" y1="12" y2="12" />
+                                <line x1="4" x2="20" y1="6" y2="6" />
+                                <line x1="4" x2="20" y1="18" y2="18" />
+                            </svg>
+                        </button>
+                        <span class="atl-topbar-crumb">AutoTaller Lite / <span class="atl-topbar-current">@tituloVista</span></span>
+                    </div>
 
-        @if (moduloAjax)
-        {
-            <p id="estado-modulo" class="visually-hidden" role="status"></p>
-            <p id="error-modulo" class="alert alert-danger" role="alert" hidden></p>
-        }
+                    <div class="d-none d-sm-flex align-items-center gap-2">
+                        <span class="atl-topbar-badge atl-tabular">
+                            <span class="atl-topbar-dot" aria-hidden="true"></span>
+                            <span>Operación activa · @DateTime.Now.ToString("dd/MM/yyyy")</span>
+                        </span>
+                    </div>
+                </header>
 
-        <main role="main" class="pb-3" data-modulo-ajax="@(moduloAjax ? "true" : null)">
+                <div class="atl-main-container">
+                    @if (moduloAjax)
+                    {
+                        <p id="estado-modulo" class="visually-hidden" role="status"></p>
+                        <p id="error-modulo" class="alert alert-danger" role="alert" hidden></p>
+                    }
+
+                    <main role="main" data-modulo-ajax="@(moduloAjax ? "true" : null)">
+                        @RenderBody()
+                    </main>
+                </div>
+
+                <footer class="atl-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span>&copy; 2026 AutoTaller Lite — Sistema de Administración de Taller Mecánico</span>
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy">Política de privacidad</a>
+                </footer>
+            </div>
+        </div>
+    }
+    else if (esPantallaAcceso)
+    {
+        <main role="main" class="atl-auth-shell">
             @RenderBody()
         </main>
-    </div>
+    }
+    else
+    {
+        <div class="atl-workspace min-vh-100">
+            <header class="atl-topbar">
+                <a class="atl-brand p-0 border-0" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="atl-brand-mark" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                        </svg>
+                    </span>
+                    <span class="atl-brand-text">
+                        <span class="atl-brand-title">AutoTaller Lite</span>
+                        <span class="atl-brand-subtitle">Gestión Mecánica</span>
+                    </span>
+                </a>
+                <a asp-controller="Cuenta" asp-action="Entrar" class="btn btn-primary btn-sm">Iniciar sesión</a>
+            </header>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - AutoTallerLite -
-            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
+            <main role="main" class="atl-main-container">
+                @RenderBody()
+            </main>
+
+            <footer class="atl-footer text-center">
+                &copy; 2026 AutoTaller Lite · <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
+            </footer>
         </div>
-    </footer>
+    }
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

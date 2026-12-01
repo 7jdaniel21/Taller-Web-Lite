@@ -1,57 +1,37 @@
 ﻿@model AutoTallerLite.Models.ObservacionOrden
-
 @{
     ViewData["Title"] = "Detalles de observación";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="mb-0">Detalles de observación</h1>
-
-    <a asp-action="Index" class="btn btn-secondary">
-        Volver al listado
-    </a>
+<div class="atl-page-header">
+    <div>
+        <h1>Detalles de observación</h1>
+        <p class="atl-page-subtitle">Nota de seguimiento #@Model.ObservacionId registrada en la orden #@Model.OrdenId.</p>
+    </div>
+    <div class="atl-page-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+    </div>
 </div>
 
-<div class="card mb-4">
-
-    <div class="card-header">
-        Información de la observación
+<div class="atl-card atl-form-narrow">
+    <div class="atl-card-header">
+        <h2 class="atl-card-title">Información de la observación</h2>
+        <span class="atl-badge atl-badge-order">Orden #@Model.OrdenId</span>
     </div>
 
-    <div class="card-body">
+    <div class="atl-card-body">
+        <dl class="row mb-0 atl-dl g-3">
+            <dt class="col-sm-4">Número de observación</dt>
+            <dd class="col-sm-8 atl-tabular">#@Model.ObservacionId</dd>
 
-        <dl class="row">
+            <dt class="col-sm-4">Orden de trabajo</dt>
+            <dd class="col-sm-8 atl-tabular">#@Model.OrdenId</dd>
 
-            <dt class="col-sm-4">
-                Número de observación
-            </dt>
-            <dd class="col-sm-8">
-                @Model.ObservacionId
-            </dd>
+            <dt class="col-sm-4">Fecha de registro</dt>
+            <dd class="col-sm-8 atl-tabular">@Model.Fecha.ToString("dd/MM/yyyy HH:mm")</dd>
 
-            <dt class="col-sm-4">
-                Orden de trabajo
-            </dt>
-            <dd class="col-sm-8">
-                #@Model.OrdenId
-            </dd>
-
-            <dt class="col-sm-4">
-                Fecha de registro
-            </dt>
-            <dd class="col-sm-8">
-                @Model.Fecha.ToString("dd/MM/yyyy HH:mm")
-            </dd>
-
-            <dt class="col-sm-4">
-                Descripción
-            </dt>
-            <dd class="col-sm-8">
-                @Model.Descripcion
-            </dd>
-
+            <dt class="col-sm-4">Descripción</dt>
+            <dd class="col-sm-8 mb-0">@Model.Descripcion</dd>
         </dl>
-
     </div>
-
 </div>

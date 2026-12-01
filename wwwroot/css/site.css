@@ -1,31 +1,1153 @@
+/* ==========================================================================
+   AutoTaller Lite — Sistema de Diseño UI v2 (Índigo Pizarra + Esmeralda Sutil)
+   Estilo limpio y ligero sobre Bootstrap 5.3.3 (sin subrayados ni sobrepeso)
+   ========================================================================== */
+
+@view-transition {
+    navigation: auto;
+}
+
+/* 1. Tokens de diseño y variables nativas de Bootstrap 5.3 */
+:root {
+    color-scheme: light;
+
+    /* Acción principal: Azul Índigo limpio */
+    --atl-primary: #2563eb;
+    --atl-primary-hover: #1d4ed8;
+    --atl-primary-active: #1e40af;
+    --atl-primary-soft: #eff6ff;
+    --atl-primary-border: #bfdbfe;
+
+    /* Indicador operativo sutil: Verde Esmeralda */
+    --atl-emerald: #10b981;
+    --atl-emerald-text: #059669;
+    --atl-emerald-soft: #ecfdf5;
+    --atl-emerald-border: #a7f3d0;
+
+    /* Reservado exclusivamente para borrado y errores */
+    --atl-danger: #dc2626;
+    --atl-danger-hover: #b91c1c;
+    --atl-danger-soft: #fef2f2;
+    --atl-danger-border: #fecaca;
+
+    /* Superficies Slate (Modo Claro) */
+    --atl-bg: #f8fafc;
+    --atl-surface: #ffffff;
+    --atl-surface-subtle: #f8fafc;
+    --atl-surface-hover: #f1f5f9;
+    --atl-border: #e2e8f0;
+    --atl-border-strong: #cbd5e1;
+
+    /* Escala de texto Slate */
+    --atl-text: #0f172a;
+    --atl-text-secondary: #334155;
+    --atl-text-muted: #64748b;
+    --atl-text-subtle: #94a3b8;
+
+    /* Estados operativos (Sprints 2 y 3: Órdenes, Inspecciones, CAI) */
+    --atl-pending-text: #b45309;
+    --atl-pending-bg: #fef3c7;
+    --atl-progress-text: #1d4ed8;
+    --atl-progress-bg: #eff6ff;
+    --atl-success-text: #047857;
+    --atl-success-bg: #ecfdf5;
+
+    /* Dimensiones, radios y sombras suaves */
+    --atl-sidebar-width: 260px;
+    --atl-topbar-height: 60px;
+    --atl-radius-sm: 0.5rem;
+    --atl-radius-md: 0.75rem;
+    --atl-radius-lg: 1rem;
+    --atl-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.03);
+    --atl-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+    --atl-shadow-md: 0 8px 20px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+
+    /* Tipografía moderna */
+    --atl-font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --atl-font-mono: ui-monospace, "Cascadia Code", "Segoe UI Mono", Consolas, monospace;
+
+    /* Variables de Bootstrap 5.3 */
+    --bs-primary: #2563eb;
+    --bs-primary-rgb: 37, 99, 235;
+    --bs-danger: #dc2626;
+    --bs-danger-rgb: 220, 38, 38;
+    --bs-success: #059669;
+    --bs-success-rgb: 5, 150, 105;
+    --bs-warning: #d97706;
+    --bs-warning-rgb: 217, 119, 6;
+    --bs-body-bg: var(--atl-bg);
+    --bs-body-color: var(--atl-text-secondary);
+    --bs-body-font-family: var(--atl-font-sans);
+    --bs-body-font-weight: 400;
+    --bs-border-color: var(--atl-border);
+    --bs-border-radius: var(--atl-radius-sm);
+    --bs-border-radius-lg: var(--atl-radius-md);
+    --bs-link-color: var(--atl-primary);
+    --bs-link-hover-color: var(--atl-primary-hover);
+    --bs-link-decoration: none;
+}
+
+/* 2. Base global y eliminación de subrayados */
 html {
-  font-size: 14px;
+    font-size: 15px;
+    min-height: 100%;
+    scrollbar-gutter: stable;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    min-height: 100dvh;
+    margin: 0;
+    background-color: var(--atl-bg);
+    color: var(--atl-text-secondary);
+    font-family: var(--atl-font-sans);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+a,
+a:hover,
+a:focus,
+a:active {
+    text-decoration: none;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+h1, h2, h3, h4, .h1, .h2, .h3, .h4 {
+    color: var(--atl-text);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+p {
+    text-wrap: pretty;
+}
+
+strong, b {
+    font-weight: 600;
+    color: var(--atl-text);
+}
+
+:focus-visible {
+    outline: 2px solid var(--atl-primary);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* 3. Ajustes ligeros sobre controles Bootstrap */
+.btn {
+    font-weight: 500;
+    font-size: 0.9rem;
+    padding: 0.48rem 0.95rem;
+    border-radius: var(--atl-radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-sm {
+    font-size: 0.8125rem;
+    padding: 0.3rem 0.68rem;
+    gap: 0.35rem;
+}
+
+.btn-primary {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: var(--atl-primary);
+    --bs-btn-border-color: var(--atl-primary);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--atl-primary-hover);
+    --bs-btn-hover-border-color: var(--atl-primary-hover);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--atl-primary-active);
+    --bs-btn-active-border-color: var(--atl-primary-active);
+    --bs-btn-disabled-bg: var(--atl-primary);
+    --bs-btn-disabled-border-color: var(--atl-primary);
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.18);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--atl-primary);
+    --bs-btn-border-color: var(--atl-primary-border);
+    --bs-btn-bg: #ffffff;
+    --bs-btn-hover-color: var(--atl-primary-hover);
+    --bs-btn-hover-bg: var(--atl-primary-soft);
+    --bs-btn-hover-border-color: #93c5fd;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--atl-primary);
+    --bs-btn-active-border-color: var(--atl-primary);
+}
+
+.btn-danger {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: var(--atl-danger);
+    --bs-btn-border-color: var(--atl-danger);
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--atl-danger-hover);
+    --bs-btn-hover-border-color: var(--atl-danger-hover);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--atl-danger);
+    --bs-btn-border-color: var(--atl-danger-border);
+    --bs-btn-bg: #ffffff;
+    --bs-btn-hover-color: var(--atl-danger-hover);
+    --bs-btn-hover-bg: var(--atl-danger-soft);
+    --bs-btn-hover-border-color: #fca5a5;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--atl-danger);
+    --bs-btn-active-border-color: var(--atl-danger);
+}
+
+.btn-outline-secondary,
+.btn-secondary {
+    --bs-btn-color: var(--atl-text-secondary);
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: var(--atl-border);
+    --bs-btn-hover-color: var(--atl-text);
+    --bs-btn-hover-bg: var(--atl-surface-hover);
+    --bs-btn-hover-border-color: var(--atl-border-strong);
+    --bs-btn-active-color: var(--atl-text);
+    --bs-btn-active-bg: #e2e8f0;
+    --bs-btn-active-border-color: var(--atl-border-strong);
+}
+
+.form-label {
+    font-weight: 500;
+    font-size: 0.86rem;
+    color: var(--atl-text-secondary);
+    margin-bottom: 0.35rem;
+}
+
+.form-control,
+.form-select {
+    background-color: #ffffff;
+    border: 1px solid var(--atl-border-strong);
+    border-radius: var(--atl-radius-sm);
+    color: var(--atl-text);
+    font-weight: 400;
+    padding: 0.52rem 0.8rem;
+    font-size: 0.925rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control::placeholder {
+    color: var(--atl-text-subtle);
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--atl-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.btn:focus-visible {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+}
+
+.alert {
+    border-radius: var(--atl-radius-md);
+    font-weight: 400;
+}
+
+.alert-success {
+    background-color: var(--atl-success-bg);
+    border-color: var(--atl-emerald-border);
+    color: var(--atl-success-text);
+}
+
+.alert-danger {
+    background-color: var(--atl-danger-soft);
+    border-color: var(--atl-danger-border);
+    color: var(--atl-danger-hover);
+}
+
+.alert-info {
+    background-color: var(--atl-primary-soft);
+    border-color: var(--atl-primary-border);
+    color: var(--atl-primary-hover);
+}
+
+.validation-summary-valid {
+    display: none !important;
+}
+
+.validation-summary-errors ul {
+    margin-bottom: 0;
+    padding-left: 1.15rem;
+}
+
+/* 4. Estructura Principal (Dashboard con Sidebar Limpio) */
+.atl-shell {
+    display: flex;
+    min-height: 100dvh;
+    width: 100%;
+}
+
+.atl-sidebar {
+    width: var(--atl-sidebar-width);
+    flex-shrink: 0;
+    background-color: var(--atl-surface);
+    border-right: 1px solid var(--atl-border);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    z-index: 1020;
+}
+
+.atl-offcanvas-sidebar {
+    width: min(85vw, 276px) !important;
+    background-color: var(--atl-surface);
+}
+
+.atl-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--atl-border);
+    text-decoration: none;
+    color: var(--atl-text);
+}
+
+.atl-brand:hover {
+    color: var(--atl-text);
+}
+
+.atl-brand-mark {
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 0.55rem;
+    background: linear-gradient(135deg, var(--atl-primary) 0%, #3b82f6 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+    flex-shrink: 0;
+}
+
+.atl-brand-mark::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: var(--atl-emerald);
+    border: 2px solid var(--atl-surface);
+}
+
+.atl-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.atl-brand-title {
+    font-weight: 600;
+    font-size: 0.98rem;
+    letter-spacing: -0.015em;
+    color: var(--atl-text);
+}
+
+.atl-brand-subtitle {
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: var(--atl-text-muted);
+}
+
+.atl-nav-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 1rem 0.75rem;
+}
+
+.atl-nav-section {
+    margin-bottom: 1.25rem;
+}
+
+.atl-nav-heading {
+    font-size: 0.69rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--atl-text-subtle);
+    padding: 0 0.75rem;
+    margin-bottom: 0.35rem;
+}
+
+.atl-nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.atl-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--atl-radius-sm);
+    color: var(--atl-text-secondary);
+    font-weight: 400;
+    font-size: 0.9rem;
+    text-decoration: none;
+    position: relative;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.atl-nav-link svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex-shrink: 0;
+    color: var(--atl-text-muted);
+    transition: color 0.15s ease;
+}
+
+.atl-nav-link:hover {
+    background-color: var(--atl-surface-hover);
+    color: var(--atl-text);
+}
+
+.atl-nav-link:hover svg {
+    color: var(--atl-text);
+}
+
+.atl-nav-link.active {
+    background-color: var(--atl-primary-soft);
+    color: var(--atl-primary);
+    font-weight: 500;
+}
+
+.atl-nav-link.active svg {
+    color: var(--atl-primary);
+}
+
+.atl-nav-link.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.45rem;
+    bottom: 0.45rem;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background-color: var(--atl-primary);
+}
+
+.atl-sidebar-footer {
+    padding: 0.85rem 0.95rem;
+    border-top: 1px solid var(--atl-border);
+    background-color: var(--atl-surface);
+}
+
+.atl-user-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.65rem;
+}
+
+.atl-user-avatar {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background-color: var(--atl-primary-soft);
+    border: 1px solid var(--atl-primary-border);
+    color: var(--atl-primary);
+    font-weight: 500;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.atl-user-meta {
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.atl-user-name {
+    font-weight: 500;
+    font-size: 0.86rem;
+    color: var(--atl-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.atl-user-role {
+    font-size: 0.74rem;
+    color: var(--atl-text-muted);
+}
+
+.atl-workspace {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.atl-topbar {
+    height: var(--atl-topbar-height);
+    background-color: var(--atl-surface);
+    border-bottom: 1px solid var(--atl-border);
+    padding: 0 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 1010;
+}
+
+@media (min-width: 992px) {
+    .atl-topbar {
+        padding: 0 2rem;
+    }
+}
+
+.atl-topbar-context {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.atl-topbar-crumb {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--atl-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.atl-topbar-current {
+    font-weight: 500;
+    color: var(--atl-text);
+}
+
+.atl-topbar-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--atl-text-muted);
+    background-color: var(--atl-surface-subtle);
+    border: 1px solid var(--atl-border);
+    padding: 0.28rem 0.68rem;
+    border-radius: 999px;
+}
+
+.atl-topbar-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--atl-emerald);
+}
+
+.atl-main-container {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 2.25rem;
+    container-type: inline-size;
+}
+
+@media (min-width: 992px) {
+    .atl-main-container {
+        padding: 1.85rem 2rem 2.5rem;
+    }
+}
+
+main[aria-busy="true"] {
+    opacity: 0.65;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+}
+
+.atl-footer {
+    border-top: 1px solid var(--atl-border);
+    background-color: var(--atl-surface);
+    padding: 0.85rem 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--atl-text-muted);
+}
+
+.atl-footer a {
+    color: var(--atl-text-muted);
+    transition: color 0.15s ease;
+}
+
+.atl-footer a:hover {
+    color: var(--atl-primary);
+}
+
+@media (min-width: 992px) {
+    .atl-footer {
+        padding: 0.85rem 2rem;
+    }
+}
+
+/* Layout de Autenticación */
+.atl-auth-shell {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 1.5rem 1rem;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.07), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.05), transparent 38%),
+        var(--atl-bg);
+}
+
+/* 5. Componentes Reutilizables */
+.atl-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+}
+
+.atl-page-header h1 {
+    font-size: clamp(1.35rem, 1.85vw, 1.65rem);
+    margin-bottom: 0.2rem;
+}
+
+.atl-page-subtitle {
+    color: var(--atl-text-muted);
+    font-size: 0.9rem;
+    font-weight: 400;
+    margin-bottom: 0;
+}
+
+.atl-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.atl-card {
+    background-color: var(--atl-surface);
+    border: 1px solid var(--atl-border);
+    border-radius: var(--atl-radius-md);
+    box-shadow: var(--atl-shadow-sm);
+    overflow: hidden;
+}
+
+.atl-card-header {
+    padding: 0.95rem 1.25rem;
+    border-bottom: 1px solid var(--atl-border);
+    background-color: var(--atl-surface);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.atl-card-title {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--atl-text);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.atl-card-body {
+    padding: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .atl-card-body-lg {
+        padding: 1.65rem;
+    }
+}
+
+.atl-toolbar {
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1px solid var(--atl-border);
+    background-color: var(--atl-surface);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.atl-search-field {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+}
+
+.atl-search-field svg {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0.98rem;
+    height: 0.98rem;
+    color: var(--atl-text-subtle);
+    pointer-events: none;
+}
+
+.atl-search-field .form-control {
+    padding-left: 2.4rem;
+    background-color: var(--atl-surface-subtle);
+    border-color: var(--atl-border);
+}
+
+.atl-search-field .form-control:focus {
+    background-color: #ffffff;
+    border-color: var(--atl-primary);
+}
+
+/* Tablas ligeras sin exceso de negrita */
+.atl-table {
+    margin-bottom: 0;
+    width: 100%;
+    vertical-align: middle;
+}
+
+.atl-table thead th {
+    background-color: var(--atl-surface-subtle);
+    color: var(--atl-text-muted);
+    font-size: 0.74rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--atl-border);
+    white-space: nowrap;
+}
+
+.atl-table tbody td {
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--atl-border);
+    color: var(--atl-text-secondary);
+    font-weight: 400;
+    font-size: 0.915rem;
+}
+
+.atl-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.atl-table tbody tr:hover td {
+    background-color: var(--atl-surface-subtle);
+}
+
+.atl-table-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    white-space: nowrap;
+}
+
+/* Placa vehicular limpia */
+.atl-plate {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.55rem;
+    font-family: var(--atl-font-mono);
+    font-weight: 500;
+    font-size: 0.82rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--atl-primary-hover);
+    background-color: var(--atl-primary-soft);
+    border: 1px solid var(--atl-primary-border);
+    border-radius: 0.375rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Badges semánticos suaves */
+.atl-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.atl-badge-order {
+    background-color: var(--atl-primary-soft);
+    color: var(--atl-primary);
+    border: 1px solid var(--atl-primary-border);
+}
+
+.atl-badge-pending {
+    background-color: var(--atl-pending-bg);
+    color: var(--atl-pending-text);
+}
+
+.atl-badge-progress {
+    background-color: var(--atl-progress-bg);
+    color: var(--atl-progress-text);
+}
+
+.atl-badge-success {
+    background-color: var(--atl-success-bg);
+    color: var(--atl-success-text);
+}
+
+.atl-badge-danger {
+    background-color: var(--atl-danger-soft);
+    color: var(--atl-danger);
+}
+
+/* Estados vacíos */
+.atl-empty-state {
+    text-align: center;
+    padding: 2.6rem 1.5rem;
+}
+
+.atl-empty-icon {
+    width: 2.85rem;
+    height: 2.85rem;
+    border-radius: 0.75rem;
+    background-color: var(--atl-primary-soft);
+    color: var(--atl-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.85rem;
+}
+
+.atl-empty-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--atl-text);
+    margin-bottom: 0.25rem;
+}
+
+.atl-empty-desc {
+    color: var(--atl-text-muted);
+    font-size: 0.88rem;
+    font-weight: 400;
+    max-width: 420px;
+    margin: 0 auto 1.1rem;
+}
+
+/* Dashboard KPIs con bordes limpios estilo SaaS */
+.atl-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+@container (min-width: 540px) {
+    .atl-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container (min-width: 960px) {
+    .atl-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.atl-kpi-card {
+    background-color: var(--atl-surface);
+    border: 1px solid var(--atl-border);
+    border-radius: var(--atl-radius-md);
+    padding: 1.15rem 1.25rem;
+    box-shadow: var(--atl-shadow-xs);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.85rem;
+    text-decoration: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.atl-kpi-card:hover {
+    border-color: var(--atl-primary-border);
+    box-shadow: var(--atl-shadow-md);
+    transform: translateY(-1px);
+}
+
+.atl-kpi-label {
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--atl-text-muted);
+    margin-bottom: 0.3rem;
+}
+
+.atl-kpi-value {
+    font-size: 1.7rem;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--atl-text);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.atl-kpi-meta {
+    font-size: 0.77rem;
+    font-weight: 400;
+    color: var(--atl-text-subtle);
+    margin-top: 0.35rem;
+}
+
+.atl-kpi-icon {
+    width: 2.45rem;
+    height: 2.45rem;
+    border-radius: 0.6rem;
+    background-color: var(--atl-primary-soft);
+    color: var(--atl-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.atl-kpi-accent .atl-kpi-icon {
+    background-color: var(--atl-emerald-soft);
+    color: var(--atl-emerald-text);
+}
+
+.atl-kpi-accent:hover {
+    border-color: var(--atl-emerald-border);
+}
+
+/* Tarjetas de acceso rápido a módulos */
+.atl-module-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+@container (min-width: 620px) {
+    .atl-module-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container (min-width: 960px) {
+    .atl-module-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.atl-module-card {
+    background-color: var(--atl-surface);
+    border: 1px solid var(--atl-border);
+    border-radius: var(--atl-radius-md);
+    padding: 1.2rem;
+    text-decoration: none;
+    color: var(--atl-text-secondary);
+    box-shadow: var(--atl-shadow-xs);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.85rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.atl-module-card:hover {
+    border-color: var(--atl-primary-border);
+    box-shadow: var(--atl-shadow-md);
+    transform: translateY(-1px);
+    color: var(--atl-text-secondary);
+}
+
+.atl-module-card-title {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--atl-text);
+    margin-bottom: 0.25rem;
+}
+
+.atl-module-card-desc {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--atl-text-muted);
+    margin-bottom: 0;
+}
+
+.atl-module-card-cta {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--atl-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+/* Tarjeta dividida de Login (Índigo Pizarra) */
+.atl-login-card {
+    width: 100%;
+    max-width: 880px;
+    background-color: var(--atl-surface);
+    border: 1px solid var(--atl-border);
+    border-radius: var(--atl-radius-lg);
+    box-shadow: var(--atl-shadow-md);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+    .atl-login-card {
+        grid-template-columns: 1.05fr 1fr;
+    }
+}
+
+.atl-login-brand {
+    background: linear-gradient(155deg, #0f172a 0%, #1e293b 55%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 2.25rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.atl-login-brand::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--atl-primary) 0%, var(--atl-emerald) 100%);
+}
+
+.atl-login-brand h2 {
+    color: #ffffff;
+    font-size: 1.55rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+}
+
+.atl-login-pillars {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    font-size: 0.87rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.atl-login-pillars li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.atl-login-pillar-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: #34d399;
+    flex-shrink: 0;
+}
+
+.atl-login-form-pane {
+    padding: 2.25rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Confirmación de eliminación y listas descriptivas */
+.atl-danger-card {
+    border-top: 3px solid var(--atl-danger);
+}
+
+.atl-dl dt {
+    color: var(--atl-text-muted);
+    font-weight: 400;
+    font-size: 0.875rem;
+}
+
+.atl-dl dd {
+    color: var(--atl-text);
+    font-weight: 400;
+}
+
+/* 6. Utilidades e Impresión */
+.atl-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+.atl-form-narrow {
+    max-width: 680px;
+}
+
+.atl-danger-narrow {
+    max-width: 560px;
+}
+
+@media print {
+    body {
+        background-color: #ffffff !important;
+    }
+
+    .atl-sidebar,
+    .atl-topbar,
+    .atl-footer,
+    .atl-page-actions,
+    .atl-toolbar,
+    .no-print {
+        display: none !important;
+    }
+
+    .atl-main-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+    }
+
+    .atl-card {
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+    }
 }

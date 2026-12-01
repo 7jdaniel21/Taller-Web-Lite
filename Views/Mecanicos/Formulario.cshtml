@@ -5,18 +5,34 @@
     ViewData["Title"] = accion == "Crear" ? "Agregar mecánico" : "Editar mecánico";
 }
 
-<h1>@ViewData["Title"]</h1>
-<form asp-action="@accion" asp-route-id="@id" method="post" class="col-md-6">
-    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
-    <div class="mb-3">
-        <label asp-for="Nombre" class="form-label">Nombre</label>
-        <input asp-for="Nombre" class="form-control" />
+<div class="atl-page-header">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="atl-page-subtitle">Registra los datos básicos de contacto del técnico.</p>
     </div>
-    <div class="mb-3">
-        <label asp-for="Telefono" class="form-label">Teléfono</label>
-        <input asp-for="Telefono" type="tel" class="form-control" />
-    </div>
-    <button type="submit" class="btn btn-primary">Guardar</button>
-    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
-</form>
+</div>
 
+<div class="atl-card atl-form-narrow">
+    <div class="atl-card-body atl-card-body-lg">
+        <form asp-action="@accion" asp-route-id="@id" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label">Nombre completo</label>
+                <input asp-for="Nombre" class="form-control" placeholder="Ej. Luis Fernando Gómez" />
+                <span asp-validation-for="Nombre" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Telefono" class="form-label">Teléfono</label>
+                <input asp-for="Telefono" type="tel" class="form-control atl-tabular" placeholder="Ej. 9876-5432" />
+                <span asp-validation-for="Telefono" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                <button type="submit" class="btn btn-primary">Guardar mecánico</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

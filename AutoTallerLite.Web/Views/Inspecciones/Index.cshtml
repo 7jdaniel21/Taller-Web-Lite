@@ -1,4 +1,5 @@
 @model IReadOnlyList<Inspeccion>
+
 @{
     ViewData["Title"] = "Inspecciones";
 }
@@ -6,10 +7,15 @@
 <div class="atl-page-header">
     <div>
         <h1>Inspecciones</h1>
-        <p class="atl-page-subtitle">Revisiones técnicas de ingreso, kilometraje y evidencias por orden de trabajo.</p>
+        <p class="atl-page-subtitle">
+            Revisiones técnicas de ingreso, kilometraje y evidencias por orden de trabajo.
+        </p>
     </div>
+
     <div class="atl-page-actions">
-        <a asp-action="Crear" class="btn btn-primary">+ Agregar inspección</a>
+        <a asp-action="Crear" class="btn btn-primary">
+            + Agregar inspección
+        </a>
     </div>
 </div>
 
@@ -21,68 +27,390 @@
 }
 
 <div class="atl-card">
+
     @if (Model.Count == 0)
     {
         <div class="atl-empty-state">
             <div class="atl-empty-icon" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="22" height="22"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <rect width="8" height="4"
+                          x="8" y="2" rx="1" ry="1" />
+
                     <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+
                     <path d="m9 14 2 2 4-4" />
                 </svg>
             </div>
-            <div class="atl-empty-title">Aún no hay inspecciones registradas</div>
-            <p class="atl-empty-desc">Documenta el estado inicial y el kilometraje de cada vehículo asociado a una orden.</p>
-            <a asp-action="Crear" class="btn btn-primary">Registrar primera inspección</a>
+
+            <div class="atl-empty-title">
+                Aún no hay inspecciones registradas
+            </div>
+
+            <p class="atl-empty-desc">
+                Documenta el estado inicial y el kilometraje de cada vehículo asociado a una orden.
+            </p>
+
+            <a asp-action="Crear" class="btn btn-primary">
+                Registrar primera inspección
+            </a>
         </div>
     }
     else
     {
-        <div class="atl-toolbar" data-busqueda hidden>
+        <div class="atl-toolbar">
+
             <div class="atl-search-field">
-                <label for="buscar-registros" class="visually-hidden">Buscar registros</label>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+                <label for="buscar-inspecciones"
+                       class="visually-hidden">
+                    Buscar registros
+                </label>
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
                     <circle cx="11" cy="11" r="8" />
                     <path d="m21 21-4.3-4.3" />
                 </svg>
-                <input id="buscar-registros" type="search" class="form-control" placeholder="Buscar por orden, fecha, kilometraje o condición..." />
+
+                <input id="buscar-inspecciones"
+                       type="search"
+                       class="form-control"
+                       autocomplete="off"
+                       data-url="@Url.Action("Buscar", "Inspecciones")"
+                       placeholder="Buscar por orden, fecha, kilometraje o condición..." />
+
             </div>
-            <span class="text-secondary small atl-tabular">Total: @Model.Count</span>
+
+            <span id="total-inspecciones"
+                  class="text-secondary small atl-tabular"
+                  aria-live="polite">
+                Total: @Model.Count
+            </span>
+
+        </div>
+
+        <div id="cargando-inspecciones"
+             class="text-secondary text-center py-3"
+             role="status"
+             hidden>
+
+            <span class="spinner-border spinner-border-sm"
+                  aria-hidden="true"></span>
+
+            Buscando inspecciones...
+        </div>
+
+        <div id="error-inspecciones"
+             class="alert alert-danger m-3"
+             role="alert"
+             hidden>
         </div>
 
         <div class="table-responsive">
+
             <table class="table atl-table">
+
                 <thead>
                     <tr>
                         <th scope="col">Orden de trabajo</th>
                         <th scope="col">Fecha</th>
                         <th scope="col">Kilometraje</th>
                         <th scope="col">Condición general</th>
-                        <th scope="col" class="text-end">Acciones</th>
+                        <th scope="col" class="text-end">
+                            Acciones
+                        </th>
                     </tr>
                 </thead>
-                <tbody data-registros>
+
+                <tbody id="registros-inspecciones">
+
                     @foreach (var registro in Model)
                     {
                         <tr>
-                            <td><span class="atl-badge atl-badge-order">#@registro.OrdenId</span></td>
-                            <td class="atl-tabular text-secondary">@registro.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
-                            <td class="atl-tabular">@registro.Kilometraje.ToString("N0") km</td>
-                            <td>@registro.CondicionGeneral</td>
+                            <td>
+                                <span class="atl-badge atl-badge-order">
+                                    #@registro.OrdenId
+                                </span>
+                            </td>
+
+                            <td class="atl-tabular text-secondary">
+                                @registro.Fecha.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+
+                            <td class="atl-tabular">
+                                @registro.Kilometraje.ToString("N0") km
+                            </td>
+
+                            <td>
+                                @registro.CondicionGeneral
+                            </td>
+
                             <td>
                                 <div class="atl-table-actions">
-                                    <a asp-action="Detalles" asp-route-id="@registro.InspeccionId" class="btn btn-sm btn-outline-primary">Ver detalles</a>
+
+                                    <a asp-action="Detalles"
+                                       asp-route-id="@registro.InspeccionId"
+                                       class="btn btn-sm btn-outline-primary">
+
+                                        Ver detalles
+
+                                    </a>
+
                                 </div>
                             </td>
                         </tr>
                     }
+
                 </tbody>
+
             </table>
+
         </div>
 
-        <div class="atl-empty-state py-4" data-sin-resultados hidden>
-            <div class="atl-empty-title">Sin coincidencias</div>
-            <p class="atl-empty-desc mb-0">No hay registros que coincidan con la búsqueda actual.</p>
+        <div id="sin-resultados-inspecciones"
+             class="atl-empty-state py-4"
+             hidden>
+
+            <div class="atl-empty-title">
+                Sin coincidencias
+            </div>
+
+            <p class="atl-empty-desc mb-0">
+                No hay registros que coincidan con la búsqueda actual.
+            </p>
+
         </div>
     }
+
 </div>
+
+<script>
+    (() => {
+
+        const buscador = document.getElementById(
+            "buscar-inspecciones"
+        );
+
+        if (!buscador) return;
+
+        const tabla = document.getElementById(
+            "registros-inspecciones"
+        );
+
+        const total = document.getElementById(
+            "total-inspecciones"
+        );
+
+        const sinResultados = document.getElementById(
+            "sin-resultados-inspecciones"
+        );
+
+        const cargando = document.getElementById(
+            "cargando-inspecciones"
+        );
+
+        const error = document.getElementById(
+            "error-inspecciones"
+        );
+
+        let temporizador;
+        let controlador;
+        let version = 0;
+
+        // Crear celdas de forma segura.
+        function crearCelda(texto, clase = "") {
+
+            const celda = document.createElement("td");
+
+            celda.className = clase;
+            celda.textContent = texto;
+
+            return celda;
+        }
+
+        // Actualizar la tabla sin recargar la página.
+        function mostrarRegistros(datos) {
+
+            const fragmento = document.createDocumentFragment();
+
+            datos.registros.forEach(registro => {
+
+                const fila = document.createElement("tr");
+
+                const celdaOrden = document.createElement("td");
+
+                const etiquetaOrden = document.createElement("span");
+
+                etiquetaOrden.className =
+                    "atl-badge atl-badge-order";
+
+                etiquetaOrden.textContent =
+                    "#" + registro.ordenId;
+
+                celdaOrden.appendChild(etiquetaOrden);
+                fila.appendChild(celdaOrden);
+
+                fila.appendChild(
+                    crearCelda(
+                        registro.fecha,
+                        "atl-tabular text-secondary"
+                    )
+                );
+
+                fila.appendChild(
+                    crearCelda(
+                        Number(registro.kilometraje)
+                            .toLocaleString("es-HN") + " km",
+                        "atl-tabular"
+                    )
+                );
+
+                fila.appendChild(
+                    crearCelda(registro.condicionGeneral)
+                );
+
+                const celdaAcciones =
+                    document.createElement("td");
+
+                const acciones =
+                    document.createElement("div");
+
+                acciones.className = "atl-table-actions";
+
+                const enlace =
+                    document.createElement("a");
+
+                enlace.className =
+                    "btn btn-sm btn-outline-primary";
+
+                enlace.href = registro.urlDetalles;
+                enlace.textContent = "Ver detalles";
+
+                acciones.appendChild(enlace);
+                celdaAcciones.appendChild(acciones);
+                fila.appendChild(celdaAcciones);
+
+                fragmento.appendChild(fila);
+            });
+
+            tabla.replaceChildren(fragmento);
+
+            total.textContent = "Total: " + datos.total;
+
+            sinResultados.hidden =
+                datos.registros.length !== 0;
+        }
+
+        // Solicitud AJAX al controlador web.
+        async function buscarInspecciones(versionActual) {
+
+            controlador = new AbortController();
+
+            cargando.hidden = false;
+            error.hidden = true;
+
+            try {
+
+                const url = new URL(
+                    buscador.dataset.url,
+                    window.location.origin
+                );
+
+                url.searchParams.set(
+                    "busqueda",
+                    buscador.value.trim()
+                );
+
+                const respuesta = await fetch(url, {
+
+                    method: "GET",
+
+                    headers: {
+                        "Accept": "application/json",
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+
+                    cache: "no-store",
+
+                    signal: controlador.signal
+                });
+
+                if (versionActual !== version) return;
+
+                if (respuesta.status === 401 ||
+                    respuesta.redirected) {
+
+                    window.location.href =
+                        '@Url.Action("Entrar", "Cuenta")';
+
+                    return;
+                }
+
+                if (!respuesta.ok) {
+
+                    throw new Error(
+                        "No se pudieron consultar las inspecciones."
+                    );
+                }
+
+                const datos = await respuesta.json();
+
+                if (versionActual !== version) return;
+
+                mostrarRegistros(datos);
+
+            } catch (excepcion) {
+
+                if (excepcion.name === "AbortError" ||
+                    versionActual !== version) return;
+
+                error.textContent =
+                    "Ocurrió un error al realizar la búsqueda. Inténtalo nuevamente.";
+
+                error.hidden = false;
+
+            } finally {
+
+                if (versionActual === version) {
+                    cargando.hidden = true;
+                }
+            }
+        }
+
+        // Esperar 300 ms después de escribir.
+        buscador.addEventListener("input", () => {
+
+            clearTimeout(temporizador);
+
+            version++;
+
+            if (controlador) {
+                controlador.abort();
+            }
+
+            const versionActual = version;
+
+            temporizador = setTimeout(() => {
+
+                buscarInspecciones(versionActual);
+
+            }, 300);
+        });
+
+    })();
+</script>

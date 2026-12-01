@@ -1,3 +1,4 @@
+
 @model IReadOnlyList<AutoTallerLite.Models.ObservacionOrden>
 @{
     ViewData["Title"] = "Observaciones de órdenes";
@@ -31,23 +32,59 @@
                     <path d="M8 13h6" />
                 </svg>
             </div>
-            <div class="atl-empty-title">Aún no hay observaciones registradas</div>
-            <p class="atl-empty-desc">Agrega notas fechadas para documentar diagnósticos o avances sobre una orden.</p>
-            <a asp-action="Crear" class="btn btn-primary">Registrar primera observación</a>
+            <div class="atl-empty-title">
+                Aún no hay observaciones registradas
+            </div>
+            <p class="atl-empty-desc">
+                Agrega notas fechadas para documentar diagnósticos o avances sobre una orden.
+            </p>
+            <a asp-action="Crear" class="btn btn-primary">
+                Registrar primera observación
+            </a>
         </div>
     }
     else
     {
-        <div class="atl-toolbar" data-busqueda hidden>
+        <div class="atl-toolbar">
             <div class="atl-search-field">
-                <label for="buscar-registros" class="visually-hidden">Buscar observaciones</label>
+                <label for="buscar-observaciones" class="visually-hidden">
+                    Buscar observaciones
+                </label>
+
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="8" />
                     <path d="m21 21-4.3-4.3" />
                 </svg>
-                <input id="buscar-registros" type="search" class="form-control" placeholder="Buscar por orden, fecha o descripción..." />
+
+                <input id="buscar-observaciones"
+                       type="search"
+                       class="form-control"
+                       placeholder="Buscar por orden, fecha o descripción..."
+                       data-url="@Url.Action("Buscar", "ObservacionesOrden")"
+                       autocomplete="off" />
             </div>
-            <span class="text-secondary small atl-tabular">Total: @Model.Count</span>
+
+            <span id="total-observaciones"
+                  class="text-secondary small atl-tabular"
+                  aria-live="polite">
+                Total: @Model.Count
+            </span>
+        </div>
+
+        <div id="cargando-observaciones"
+             class="text-center py-3"
+             role="status"
+             hidden>
+            <span class="spinner-border spinner-border-sm text-primary"></span>
+            <span class="ms-2">Buscando observaciones...</span>
+        </div>
+
+        <div id="error-observaciones"
+             class="alert alert-danger mx-3 mt-3"
+             role="alert"
+             hidden>
+            No se pudieron consultar las observaciones.
+            Intenta nuevamente.
         </div>
 
         <div class="table-responsive">
@@ -60,16 +97,30 @@
                         <th scope="col" class="text-end">Acciones</th>
                     </tr>
                 </thead>
-                <tbody data-registros>
+
+                <tbody id="registros-observaciones">
                     @foreach (var registro in Model)
                     {
                         <tr>
-                            <td><span class="atl-badge atl-badge-order">#@registro.OrdenId</span></td>
-                            <td class="atl-tabular text-secondary">@registro.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <span class="atl-badge atl-badge-order">
+                                    #@registro.OrdenId
+                                </span>
+                            </td>
+
+                            <td class="atl-tabular text-secondary">
+                                @registro.Fecha.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+
                             <td>@registro.Descripcion</td>
+
                             <td>
                                 <div class="atl-table-actions">
-                                    <a asp-action="Detalles" asp-route-id="@registro.ObservacionId" class="btn btn-sm btn-outline-primary">Ver detalles</a>
+                                    <a asp-action="Detalles"
+                                       asp-route-id="@registro.ObservacionId"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Ver detalles
+                                    </a>
                                 </div>
                             </td>
                         </tr>
@@ -78,9 +129,187 @@
             </table>
         </div>
 
-        <div class="atl-empty-state py-4" data-sin-resultados hidden>
+        <div id="sin-resultados-observaciones"
+             class="atl-empty-state py-4"
+             aria-live="polite"
+             hidden>
             <div class="atl-empty-title">Sin coincidencias</div>
-            <p class="atl-empty-desc mb-0">No hay observaciones que coincidan con la búsqueda actual.</p>
+            <p class="atl-empty-desc mb-0">
+                No hay observaciones que coincidan con la búsqueda actual.
+            </p>
         </div>
     }
 </div>
+
+<script>
+    (() => {
+        const buscador = document.getElementById("buscar-observaciones");
+
+        if (!buscador) {
+            return;
+        }
+
+        const tabla = document.getElementById("registros-observaciones");
+        const total = document.getElementById("total-observaciones");
+        const sinResultados = document.getElementById("sin-resultados-observaciones");
+        const cargando = document.getElementById("cargando-observaciones");
+        const error = document.getElementById("error-observaciones");
+
+        let temporizador;
+        let controlador;
+        let version = 0;
+
+        function crearCelda(texto, clase = "") {
+            const celda = document.createElement("td");
+
+            celda.textContent = texto ?? "";
+
+            if (clase) {
+                celda.className = clase;
+            }
+
+            return celda;
+        }
+
+        function mostrarResultados(datos) {
+            const fragmento = document.createDocumentFragment();
+
+            datos.registros.forEach(registro => {
+                const fila = document.createElement("tr");
+
+                // Número de orden
+                const celdaOrden = document.createElement("td");
+                const insignia = document.createElement("span");
+
+                insignia.className = "atl-badge atl-badge-order";
+                insignia.textContent = "#" + registro.ordenId;
+
+                celdaOrden.appendChild(insignia);
+                fila.appendChild(celdaOrden);
+
+                // Fecha
+                fila.appendChild(
+                    crearCelda(
+                        registro.fecha,
+                        "atl-tabular text-secondary"
+                    )
+                );
+
+                // Descripción
+                fila.appendChild(
+                    crearCelda(registro.descripcion)
+                );
+
+                // Botón de detalles
+                const celdaAcciones = document.createElement("td");
+                const acciones = document.createElement("div");
+                const enlace = document.createElement("a");
+
+                acciones.className = "atl-table-actions";
+                enlace.className = "btn btn-sm btn-outline-primary";
+                enlace.href = registro.urlDetalles;
+                enlace.textContent = "Ver detalles";
+
+                acciones.appendChild(enlace);
+                celdaAcciones.appendChild(acciones);
+                fila.appendChild(celdaAcciones);
+
+                fragmento.appendChild(fila);
+            });
+
+            tabla.replaceChildren(fragmento);
+
+            total.textContent = "Total: " + datos.total;
+
+            sinResultados.hidden = datos.registros.length !== 0;
+        }
+
+        async function buscarObservaciones(versionActual) {
+            controlador = new AbortController();
+
+            const url = new URL(
+                buscador.dataset.url,
+                window.location.origin
+            );
+
+            url.searchParams.set(
+                "busqueda",
+                buscador.value.trim()
+            );
+
+            cargando.hidden = false;
+            error.hidden = true;
+
+            try {
+                const respuesta = await fetch(url, {
+                    method: "GET",
+                    headers: {
+                        "Accept": "application/json",
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    cache: "no-store",
+                    signal: controlador.signal
+                });
+
+                if (versionActual !== version) {
+                    return;
+                }
+
+                if (respuesta.status === 401 || respuesta.redirected) {
+                    window.location.href = '@Url.Action("Entrar", "Cuenta")';
+                    return;
+                }
+
+                if (!respuesta.ok) {
+                    throw new Error(
+                        "Error al consultar las observaciones."
+                    );
+                }
+
+                const datos = await respuesta.json();
+
+                if (versionActual !== version) {
+                    return;
+                }
+
+                mostrarResultados(datos);
+            }
+            catch (excepcion) {
+                if (
+                    excepcion.name === "AbortError" ||
+                    versionActual !== version
+                ) {
+                    return;
+                }
+
+                error.hidden = false;
+
+                console.error(
+                    "Error en búsqueda AJAX:",
+                    excepcion
+                );
+            }
+            finally {
+                if (versionActual === version) {
+                    cargando.hidden = true;
+                }
+            }
+        }
+
+        buscador.addEventListener("input", () => {
+            clearTimeout(temporizador);
+
+            version++;
+
+            if (controlador) {
+                controlador.abort();
+            }
+
+            const versionActual = version;
+
+            temporizador = setTimeout(() => {
+                buscarObservaciones(versionActual);
+            }, 300);
+        });
+    })();
+</script>

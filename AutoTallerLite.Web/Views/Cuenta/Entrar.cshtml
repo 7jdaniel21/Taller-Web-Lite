@@ -1,0 +1,76 @@
+@model LoginInput
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="atl-login-card">
+    <section class="atl-login-brand" aria-label="Información del sistema">
+        <div>
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-4" style="background: rgba(255,255,255,0.1); font-size: 0.76rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;">
+                <span style="width: 7px; height: 7px; border-radius: 50%; background-color: #34d399;"></span>
+                <span>Plataforma Administrativa</span>
+            </div>
+
+            <img src="~/img/logo-at-lite.png" asp-append-version="true" alt="Logotipo AutoTaller Lite" class="atl-login-logo mb-3" />
+
+            <p class="mb-0" style="color: rgba(255,255,255,0.85); font-size: 0.94rem;">
+                Control centralizado de clientes, padrón vehicular, mecánicos, seguimiento técnico y facturación con CAI.
+            </p>
+
+            <ul class="atl-login-pillars">
+                <li>
+                    <span class="atl-login-pillar-dot" aria-hidden="true"></span>
+                    <span>Recepción ágil de clientes y vehículos por placa</span>
+                </li>
+                <li>
+                    <span class="atl-login-pillar-dot" aria-hidden="true"></span>
+                    <span>Inspecciones técnicas, kilometraje y observaciones</span>
+                </li>
+                <li>
+                    <span class="atl-login-pillar-dot" aria-hidden="true"></span>
+                    <span>Órdenes de trabajo y control administrativo de CAI</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="pt-4 mt-4 border-top" style="border-color: rgba(255,255,255,0.16) !important; font-size: 0.8rem; color: rgba(255,255,255,0.72);">
+            Acceso exclusivo para personal autorizado del taller.
+        </div>
+    </section>
+
+    <section class="atl-login-form-pane">
+        <div class="mb-4">
+            <h1 class="h3 mb-1">Iniciar sesión</h1>
+            <p class="atl-page-subtitle">Ingresa tus credenciales de administrador para continuar.</p>
+        </div>
+
+        <form asp-action="Entrar" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" role="alert"></div>
+            <input asp-for="ReturnUrl" type="hidden" />
+
+            <div class="mb-3">
+                <label asp-for="NombreUsuario" class="form-label"></label>
+                <input asp-for="NombreUsuario" class="form-control" placeholder="Ej. admin" autocomplete="username" autofocus />
+                <span asp-validation-for="NombreUsuario" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" placeholder="Ingresa tu contraseña" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">
+                <span>Entrar al panel</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" x2="19" y1="12" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                </svg>
+            </button>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

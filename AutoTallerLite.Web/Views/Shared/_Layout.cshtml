@@ -1,0 +1,122 @@
+@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var esPantallaAcceso = !autenticado && string.Equals(controlador, "Cuenta", StringComparison.OrdinalIgnoreCase);
+    var moduloAjax = controlador is "Clientes" or "Vehiculos" or "Mecanicos";
+    var tituloVista = ViewData["Title"]?.ToString() ?? "AutoTaller Lite";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@tituloVista - AutoTaller Lite</title>
+    <link rel="icon" type="image/x-icon" href="~/img/Logotipo-deportivo-AT-LITE-futurista.ico" asp-append-version="true" />
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/AutoTallerLite.Web.styles.css" asp-append-version="true" />
+</head>
+<body>
+    @if (autenticado)
+    {
+        <div class="atl-shell">
+            <aside class="atl-sidebar d-none d-lg-flex" aria-label="Navegación lateral">
+                <a class="atl-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/img/logo-at-lite.png" asp-append-version="true" alt="AutoTaller Lite" class="atl-brand-logo" />
+                    <span class="atl-brand-subtitle">Sistema de Gestión Mecánica</span>
+                </a>
+                <partial name="_SidebarNav" />
+            </aside>
+
+            <div class="offcanvas offcanvas-start atl-offcanvas-sidebar d-lg-none" tabindex="-1" id="menuMovilTaller" aria-labelledby="menuMovilTallerLabel">
+                <div class="offcanvas-header border-bottom py-3 px-3">
+                    <a class="atl-brand p-0 border-0" id="menuMovilTallerLabel" asp-area="" asp-controller="Home" asp-action="Index">
+                        <img src="~/img/logo-at-lite.png" asp-append-version="true" alt="AutoTaller Lite" class="atl-brand-logo atl-brand-logo-sm" />
+                    </a>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar menú"></button>
+                </div>
+                <div class="offcanvas-body p-0 d-flex flex-column">
+                    <partial name="_SidebarNav" />
+                </div>
+            </div>
+
+            <div class="atl-workspace">
+                <header class="atl-topbar">
+                    <div class="atl-topbar-context">
+                        <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menuMovilTaller" aria-controls="menuMovilTaller" aria-label="Abrir menú de navegación">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="4" x2="20" y1="12" y2="12" />
+                                <line x1="4" x2="20" y1="6" y2="6" />
+                                <line x1="4" x2="20" y1="18" y2="18" />
+                            </svg>
+                        </button>
+                        <span class="atl-topbar-crumb">AutoTaller Lite / <span class="atl-topbar-current">@tituloVista</span></span>
+                    </div>
+
+                    <div class="d-none d-sm-flex align-items-center gap-2">
+                        <span class="atl-topbar-badge atl-tabular">
+                            <span class="atl-topbar-dot" aria-hidden="true"></span>
+                            <span>Operación activa · @DateTime.Now.ToString("dd/MM/yyyy")</span>
+                        </span>
+                    </div>
+                </header>
+
+                <div class="atl-main-container">
+                    @if (moduloAjax)
+                    {
+                        <p id="estado-modulo" class="visually-hidden" role="status"></p>
+                        <p id="error-modulo" class="alert alert-danger" role="alert" hidden></p>
+                    }
+
+                    <main role="main" data-modulo-ajax="@(moduloAjax ? "true" : null)">
+                        @RenderBody()
+                    </main>
+                </div>
+
+                <footer class="atl-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span>&copy; 2026 AutoTaller Lite — Sistema de Administración de Taller Mecánico</span>
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy">Política de privacidad</a>
+                </footer>
+            </div>
+        </div>
+    }
+    else if (esPantallaAcceso)
+    {
+        <main role="main" class="atl-auth-shell">
+            @RenderBody()
+        </main>
+    }
+    else
+    {
+        <div class="atl-workspace min-vh-100">
+            <header class="atl-topbar">
+                <a class="atl-brand atl-brand-inline p-0 border-0" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/img/logo-at-lite.png" asp-append-version="true" alt="AutoTaller Lite" class="atl-brand-logo atl-brand-logo-sm" />
+                </a>
+                <a asp-controller="Cuenta" asp-action="Entrar" class="btn btn-primary btn-sm">Iniciar sesión</a>
+            </header>
+
+            <main role="main" class="atl-main-container">
+                @RenderBody()
+            </main>
+
+            <footer class="atl-footer text-center">
+                &copy; 2026 AutoTaller Lite · <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
+            </footer>
+        </div>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @if (moduloAjax)
+    {
+        <partial name="_ValidationScriptsPartial" />
+        <script src="~/js/modulos.js" asp-append-version="true"></script>
+    }
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

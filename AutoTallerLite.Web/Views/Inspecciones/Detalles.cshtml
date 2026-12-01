@@ -1,0 +1,79 @@
+@model Inspeccion
+@{
+    ViewData["Title"] = "Detalles de inspección";
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Detalles de inspección</h1>
+        <p class="atl-page-subtitle">Ficha técnica de revisión #@Model.InspeccionId vinculada a la orden #@Model.OrdenId.</p>
+    </div>
+    <div class="atl-page-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+    </div>
+</div>
+
+<div class="atl-card mb-4">
+    <div class="atl-card-header">
+        <h2 class="atl-card-title">Información de la inspección</h2>
+        <span class="atl-badge atl-badge-order">Orden #@Model.OrdenId</span>
+    </div>
+
+    <div class="atl-card-body">
+        <dl class="row mb-0 atl-dl g-3">
+            <dt class="col-sm-4">Número de inspección</dt>
+            <dd class="col-sm-8 atl-tabular">#@Model.InspeccionId</dd>
+
+            <dt class="col-sm-4">Orden de trabajo</dt>
+            <dd class="col-sm-8 atl-tabular">#@Model.OrdenId</dd>
+
+            <dt class="col-sm-4">Fecha de inspección</dt>
+            <dd class="col-sm-8 atl-tabular">@Model.Fecha.ToString("dd/MM/yyyy HH:mm")</dd>
+
+            <dt class="col-sm-4">Kilometraje</dt>
+            <dd class="col-sm-8 atl-tabular">@Model.Kilometraje.ToString("N0") km</dd>
+
+            <dt class="col-sm-4">Condición general</dt>
+            <dd class="col-sm-8 mb-0">@Model.CondicionGeneral</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="atl-card">
+    <div class="atl-card-header">
+        <h2 class="atl-card-title">Evidencias de la inspección</h2>
+        <span class="text-secondary small atl-tabular">@Model.Evidencias.Count registros</span>
+    </div>
+
+    @if (!Model.Evidencias.Any())
+    {
+        <div class="atl-empty-state py-4">
+            <div class="atl-empty-title">Sin evidencias adjuntas</div>
+            <p class="atl-empty-desc mb-0">Esta inspección todavía no tiene referencias fotográficas ni documentos registrados.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table atl-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Archivo / Referencia</th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col">Fecha de registro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var evidencia in Model.Evidencias.OrderByDescending(e => e.FechaRegistro))
+                    {
+                        <tr>
+                            <td class="font-monospace small">@evidencia.RutaArchivo</td>
+                            <td>@(evidencia.Descripcion ?? "Sin descripción")</td>
+                            <td class="atl-tabular text-secondary">@evidencia.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="AutoTallerLite.csproj" />
+  <Project Path="AutoTallerLite.Shared/AutoTallerLite.Shared.csproj" />
+  <Project Path="AutoTallerLite.Api/AutoTallerLite.Api.csproj" />
+  <Project Path="AutoTallerLite.Web/AutoTallerLite.Web.csproj" />
 </Solution>

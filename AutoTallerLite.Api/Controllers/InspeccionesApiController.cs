@@ -12,17 +12,48 @@ namespace AutoTallerLite.Api.Controllers;
 [Authorize(Roles = Usuario.RolAdministrador)]
 public sealed class InspeccionesApiController(ApplicationDbContext db) : ControllerBase
 {
+
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<Inspeccion>>> Listar()
+    public async Task<ActionResult<IReadOnlyList<Inspeccion>>> Listar(
+        [FromQuery] string? busqueda,
+        CancellationToken ct)
     {
-        var registros = await db.Inspecciones
+        var consulta = db.Inspecciones
             .AsNoTracking()
             .Include(i => i.OrdenTrabajo)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(busqueda))
+        {
+            var texto = busqueda.Trim();
+
+            if (int.TryParse(texto.TrimStart('#'), out int numero))
+            {
+                consulta = consulta.Where(i =>
+                    i.OrdenId == numero ||
+                    i.Kilometraje == numero ||
+                    i.CondicionGeneral.Contains(texto));
+            }
+            else if (DateTime.TryParse(texto, out DateTime fecha))
+            {
+                consulta = consulta.Where(i =>
+                    i.Fecha.Date == fecha.Date ||
+                    i.CondicionGeneral.Contains(texto));
+            }
+            else
+            {
+                consulta = consulta.Where(i =>
+                    i.CondicionGeneral.Contains(texto));
+            }
+        }
+
+        var registros = await consulta
             .OrderByDescending(i => i.Fecha)
-            .ToListAsync();
+            .ToListAsync(ct);
 
         return Ok(registros);
     }
+
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<Inspeccion>> ObtenerPorId(int id)

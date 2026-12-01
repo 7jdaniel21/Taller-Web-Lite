@@ -1,3 +1,5 @@
+
+using System.Globalization;
 using AutoTallerLite.Contracts;
 using AutoTallerLite.Data;
 using AutoTallerLite.Models;
@@ -12,13 +14,47 @@ namespace AutoTallerLite.Api.Controllers;
 [Authorize(Roles = Usuario.RolAdministrador)]
 public sealed class ObservacionesApiController(ApplicationDbContext db) : ControllerBase
 {
+    // Listado y búsqueda de observaciones mediante AJAX
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ObservacionOrden>>> Listar()
+    public async Task<ActionResult<IReadOnlyList<ObservacionOrden>>> Listar(
+        [FromQuery] string? busqueda,
+        CancellationToken ct)
     {
-        var registros = await db.ObservacionesOrden
+        var consulta = db.ObservacionesOrden
             .AsNoTracking()
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(busqueda))
+        {
+            var texto = busqueda.Trim();
+
+            if (int.TryParse(texto.TrimStart('#'), out int numero))
+            {
+                consulta = consulta.Where(o =>
+                    o.OrdenId == numero ||
+                    o.Descripcion.Contains(texto));
+            }
+            else if (DateTime.TryParseExact(
+                texto,
+                new[] { "dd/MM/yyyy", "d/M/yyyy", "yyyy-MM-dd" },
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out DateTime fecha))
+            {
+                consulta = consulta.Where(o =>
+                    o.Fecha.Date == fecha.Date ||
+                    o.Descripcion.Contains(texto));
+            }
+            else
+            {
+                consulta = consulta.Where(o =>
+                    o.Descripcion.Contains(texto));
+            }
+        }
+
+        var registros = await consulta
             .OrderByDescending(o => o.Fecha)
-            .ToListAsync();
+            .ToListAsync(ct);
 
         return Ok(registros);
     }
@@ -34,18 +70,27 @@ public sealed class ObservacionesApiController(ApplicationDbContext db) : Contro
     }
 
     [HttpPost]
-    public async Task<ActionResult<ObservacionOrden>> Crear(ObservacionCreateDto input)
+    public async Task<ActionResult<ObservacionOrden>> Crear(
+        ObservacionCreateDto input)
     {
-        var existeOrden = await db.OrdenesTrabajo.AnyAsync(o => o.OrdenId == input.OrdenId);
+        var existeOrden = await db.OrdenesTrabajo
+            .AnyAsync(o => o.OrdenId == input.OrdenId);
+
         if (!existeOrden)
         {
-            ModelState.AddModelError(nameof(input.OrdenId), "Debe seleccionar una orden de trabajo válida.");
+            ModelState.AddModelError(
+                nameof(input.OrdenId),
+                "Debe seleccionar una orden de trabajo válida.");
+
             return ValidationProblem(ModelState);
         }
 
         if (string.IsNullOrWhiteSpace(input.Descripcion))
         {
-            ModelState.AddModelError(nameof(input.Descripcion), "Debe ingresar una observación.");
+            ModelState.AddModelError(
+                nameof(input.Descripcion),
+                "Debe ingresar una observación.");
+
             return ValidationProblem(ModelState);
         }
 
@@ -57,9 +102,12 @@ public sealed class ObservacionesApiController(ApplicationDbContext db) : Contro
         };
 
         db.ObservacionesOrden.Add(entidad);
+
         await db.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(ObtenerPorId), new { id = entidad.ObservacionId }, entidad);
+        return CreatedAtAction(
+            nameof(ObtenerPorId),
+            new { id = entidad.ObservacionId },
+            entidad);
     }
 }
-

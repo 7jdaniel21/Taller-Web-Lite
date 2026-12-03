@@ -1,3 +1,4 @@
+using AutoTallerLite.Contracts;
 using AutoTallerLite.Data;
 using AutoTallerLite.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -13,59 +14,82 @@ namespace AutoTallerLite.Api.Controllers;
 public sealed class VehiculosApiController(ApplicationDbContext db) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<Vehiculo>>> Listar()
+    public async Task<ActionResult<IReadOnlyList<Vehiculo>>> Listar(
+        [FromQuery] int? clienteId = null,
+        [FromQuery] string? q = null,
+        CancellationToken ct = default)
     {
-        var vehiculos = await db.Vehiculos
+        var consulta = db.Vehiculos
             .AsNoTracking()
             .Include(v => v.Cliente)
+            .AsQueryable();
+
+        if (clienteId.HasValue)
+        {
+            consulta = consulta.Where(v => v.ClienteId == clienteId.Value);
+        }
+
+        foreach (var termino in ConsultaTexto.ObtenerTerminos(q))
+        {
+            var t = termino;
+            var tPlaca = termino.ToUpperInvariant();
+            consulta = consulta.Where(v =>
+                v.Placa.Contains(tPlaca) ||
+                v.Marca.Contains(t) ||
+                v.Modelo.Contains(t) ||
+                v.Cliente.Nombre.Contains(t) ||
+                v.Anio.ToString().Contains(t));
+        }
+
+        var vehiculos = await consulta
             .OrderBy(v => v.Placa)
-            .ToListAsync();
+            .ToListAsync(ct);
 
         return Ok(vehiculos);
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<Vehiculo>> ObtenerPorId(int id)
+    public async Task<ActionResult<Vehiculo>> ObtenerPorId(int id, CancellationToken ct)
     {
         var vehiculo = await db.Vehiculos
             .AsNoTracking()
             .Include(v => v.Cliente)
-            .SingleOrDefaultAsync(v => v.VehiculoId == id);
+            .SingleOrDefaultAsync(v => v.VehiculoId == id, ct);
 
         return vehiculo is null ? NotFound() : Ok(vehiculo);
     }
 
     [HttpPost]
-    public async Task<ActionResult<Vehiculo>> Crear(VehiculoInput input)
+    public async Task<ActionResult<Vehiculo>> Crear(VehiculoInput input, CancellationToken ct)
     {
-        if (!await ValidarVehiculo(input))
+        if (!await ValidarVehiculo(input, null, ct))
             return ValidationProblem(ModelState);
 
         var vehiculo = new Vehiculo();
         AplicarDatos(vehiculo, input);
         db.Vehiculos.Add(vehiculo);
 
-        if (!await GuardarVehiculo())
+        if (!await GuardarVehiculo(ct))
             return ValidationProblem(ModelState);
 
-        await db.Entry(vehiculo).Reference(v => v.Cliente).LoadAsync();
+        await db.Entry(vehiculo).Reference(v => v.Cliente).LoadAsync(ct);
         return CreatedAtAction(nameof(ObtenerPorId), new { id = vehiculo.VehiculoId }, vehiculo);
     }
 
     [HttpPut("{id:int}")]
-    public async Task<ActionResult<Vehiculo>> Editar(int id, VehiculoInput input)
+    public async Task<ActionResult<Vehiculo>> Editar(int id, VehiculoInput input, CancellationToken ct)
     {
-        var vehiculo = await db.Vehiculos.FindAsync(id);
+        var vehiculo = await db.Vehiculos.FindAsync([id], ct);
         if (vehiculo is null)
             return NotFound();
 
-        if (!await ValidarVehiculo(input, id))
+        if (!await ValidarVehiculo(input, id, ct))
             return ValidationProblem(ModelState);
 
         AplicarDatos(vehiculo, input);
         try
         {
-            if (!await GuardarVehiculo())
+            if (!await GuardarVehiculo(ct))
                 return ValidationProblem(ModelState);
         }
         catch (DbUpdateConcurrencyException)
@@ -73,21 +97,21 @@ public sealed class VehiculosApiController(ApplicationDbContext db) : Controller
             return NotFound();
         }
 
-        await db.Entry(vehiculo).Reference(v => v.Cliente).LoadAsync();
+        await db.Entry(vehiculo).Reference(v => v.Cliente).LoadAsync(ct);
         return Ok(vehiculo);
     }
 
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Eliminar(int id)
+    public async Task<IActionResult> Eliminar(int id, CancellationToken ct)
     {
-        var vehiculo = await db.Vehiculos.FindAsync(id);
+        var vehiculo = await db.Vehiculos.FindAsync([id], ct);
         if (vehiculo is null)
             return NotFound();
 
         db.Vehiculos.Remove(vehiculo);
         try
         {
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(ct);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -102,13 +126,13 @@ public sealed class VehiculosApiController(ApplicationDbContext db) : Controller
         return NoContent();
     }
 
-    private async Task<bool> ValidarVehiculo(VehiculoInput input, int? id = null)
+    private async Task<bool> ValidarVehiculo(VehiculoInput input, int? id, CancellationToken ct)
     {
-        if (!await db.Clientes.AnyAsync(c => c.ClienteId == input.ClienteId))
+        if (!await db.Clientes.AnyAsync(c => c.ClienteId == input.ClienteId, ct))
             ModelState.AddModelError(nameof(input.ClienteId), "Selecciona un cliente existente.");
 
         var placa = input.Placa.Trim().ToUpperInvariant();
-        if (await db.Vehiculos.AnyAsync(v => v.Placa == placa && v.VehiculoId != id))
+        if (await db.Vehiculos.AnyAsync(v => v.Placa == placa && v.VehiculoId != id, ct))
             ModelState.AddModelError(nameof(input.Placa), "Esta placa ya está registrada.");
 
         return ModelState.IsValid;
@@ -123,11 +147,11 @@ public sealed class VehiculosApiController(ApplicationDbContext db) : Controller
         vehiculo.Anio = input.Anio;
     }
 
-    private async Task<bool> GuardarVehiculo()
+    private async Task<bool> GuardarVehiculo(CancellationToken ct)
     {
         try
         {
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(ct);
             return true;
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
@@ -142,4 +166,3 @@ public sealed class VehiculosApiController(ApplicationDbContext db) : Controller
         return false;
     }
 }
-

@@ -13,13 +13,38 @@ namespace AutoTallerLite.Api.Controllers;
 public sealed class InspeccionesApiController(ApplicationDbContext db) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<Inspeccion>>> Listar()
+    public async Task<ActionResult<IReadOnlyList<Inspeccion>>> Listar(
+        [FromQuery] int? ordenId = null,
+        [FromQuery] string? q = null,
+        CancellationToken ct = default)
     {
-        var registros = await db.Inspecciones
+        var consulta = db.Inspecciones
             .AsNoTracking()
             .Include(i => i.OrdenTrabajo)
+            .AsQueryable();
+
+        if (ordenId.HasValue)
+        {
+            consulta = consulta.Where(i => i.OrdenId == ordenId.Value);
+        }
+
+        foreach (var termino in ConsultaTexto.ObtenerTerminos(q))
+        {
+            var t = termino;
+            var limpio = termino.TrimStart('#').Replace(",", string.Empty).Replace(".", string.Empty);
+            var esNumero = int.TryParse(limpio, out var numero);
+
+            consulta = limpio.Length > 0
+                ? consulta.Where(i =>
+                    i.CondicionGeneral.Contains(t) ||
+                    (esNumero && i.OrdenId == numero) ||
+                    i.Kilometraje.ToString().Contains(limpio))
+                : consulta.Where(i => i.CondicionGeneral.Contains(t));
+        }
+
+        var registros = await consulta
             .OrderByDescending(i => i.Fecha)
-            .ToListAsync();
+            .ToListAsync(ct);
 
         return Ok(registros);
     }

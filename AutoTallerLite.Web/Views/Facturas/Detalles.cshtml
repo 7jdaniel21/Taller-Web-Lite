@@ -1,0 +1,152 @@
+@model FacturaDetalleDto
+@{
+    ViewData["Title"] = $"Factura {Model.NumeroFactura}";
+    var anulada = Model.Estado == Factura.EstadoAnulada;
+}
+
+<div class="atl-page-header atl-no-print">
+    <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h1 class="mb-0">Factura @Model.NumeroFactura</h1>
+            <span class="atl-badge @(anulada ? "atl-badge-danger" : "atl-badge-success")">@Model.Estado</span>
+        </div>
+        <p class="atl-page-subtitle">Comprobante vinculado a la Orden #@Model.OrdenId · Vehículo @Model.VehiculoPlaca</p>
+    </div>
+    <div class="atl-page-actions">
+        <button type="button" class="btn btn-primary" data-imprimir-factura>
+            Imprimir comprobante
+        </button>
+        <a asp-controller="OrdenesTrabajo" asp-action="Detalles" asp-route-id="@Model.OrdenId" class="btn btn-outline-secondary">
+            Ver orden #@Model.OrdenId
+        </a>
+        @if (!anulada)
+        {
+            <form asp-action="Anular"
+                  asp-route-id="@Model.FacturaId"
+                  method="post"
+                  class="d-inline"
+                  onsubmit="return confirm('¿Confirmas anular administrativamente esta factura? El comprobante conservará su registro histórico.');">
+                <button type="submit" class="btn btn-outline-danger">Anular comprobante</button>
+            </form>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver a facturas</a>
+    </div>
+</div>
+
+@if (TempData["Exito"] is string exito)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-3 atl-no-print" role="alert">
+        @exito
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<div class="atl-card atl-invoice-sheet">
+    <div class="atl-card-body atl-card-body-lg">
+        @if (anulada)
+        {
+            <div class="alert alert-danger py-2 px-3 small mb-4 text-center">
+                COMPROBANTE ANULADO ADMINISTRATIVAMENTE — SIN VALIDEZ PARA COBRO
+            </div>
+        }
+
+        <div class="row g-4 pb-4 mb-4 border-bottom align-items-start">
+            <div class="col-sm-6">
+                <img src="~/img/logo-at-lite.png" asp-append-version="true" alt="AutoTaller Lite" class="atl-invoice-logo mb-2" />
+                <div class="text-secondary small">
+                    <div>AutoTaller Lite — Servicios Mecánicos Automotrices</div>
+                    <div>Tegucigalpa, M.D.C., Honduras</div>
+                </div>
+            </div>
+            <div class="col-sm-6 text-sm-end">
+                <div class="small text-secondary text-uppercase">Factura N.º</div>
+                <div class="fs-5 text-primary atl-tabular mb-1">@Model.NumeroFactura</div>
+                <div class="small text-secondary atl-tabular">Fecha de emisión: @Model.FechaEmision.ToString("dd/MM/yyyy HH:mm")</div>
+                <div class="small text-secondary atl-tabular mt-2">
+                    <div>CAI: @Model.CodigoCAI</div>
+                    <div>Rango autorizado: @Model.RangoAutorizadoTexto</div>
+                    <div>Fecha límite de emisión: @Model.FechaLimiteEmisionCAI.ToString("dd/MM/yyyy")</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 pb-4 mb-4 border-bottom small">
+            <div class="col-md-6">
+                <div class="text-secondary text-uppercase mb-1">Datos del cliente</div>
+                <div>Cliente: <span class="text-dark">@Model.NombreCliente</span></div>
+                <div class="atl-tabular">RTN: @(string.IsNullOrWhiteSpace(Model.RTNCliente) ? "Consumidor final" : Model.RTNCliente)</div>
+                @if (!string.IsNullOrWhiteSpace(Model.DireccionCliente))
+                {
+                    <div>Dirección: @Model.DireccionCliente</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.TelefonoCliente))
+                {
+                    <div class="atl-tabular">Teléfono: @Model.TelefonoCliente</div>
+                }
+            </div>
+            <div class="col-md-6">
+                <div class="text-secondary text-uppercase mb-1">Referencia operativa</div>
+                <div>Orden de trabajo: <span class="atl-tabular">#@Model.OrdenId</span></div>
+                <div>Vehículo: <span class="atl-plate">@Model.VehiculoPlaca</span> @Model.VehiculoDescripcion</div>
+                <div>Técnico responsable: @Model.MecanicoNombre</div>
+            </div>
+        </div>
+
+        <div class="table-responsive mb-4">
+            <table class="table atl-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Descripción del servicio</th>
+                        <th scope="col" class="text-end">Cant.</th>
+                        <th scope="col" class="text-end">Precio unit.</th>
+                        <th scope="col" class="text-end">Descuento</th>
+                        <th scope="col" class="text-end">ISV</th>
+                        <th scope="col" class="text-end">Total línea</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.Detalles)
+                    {
+                        <tr>
+                            <td>@d.Descripcion</td>
+                            <td class="text-end atl-tabular">@d.Cantidad.ToString("N2")</td>
+                            <td class="text-end atl-tabular">L @d.PrecioUnitario.ToString("N2")</td>
+                            <td class="text-end atl-tabular">L @d.Descuento.ToString("N2")</td>
+                            <td class="text-end atl-tabular">L @d.Impuesto.ToString("N2")</td>
+                            <td class="text-end atl-tabular">L @d.SubtotalLinea.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row justify-content-between align-items-end g-3 pt-3 border-top">
+            <div class="col-md-6 small text-secondary">
+                Comprobante administrativo emitido en Lempiras (HNL). Conserve este documento para garantía de taller y control contable.
+            </div>
+            <div class="col-md-5 col-lg-4">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-secondary">Subtotal bruto:</span>
+                    <span class="atl-tabular">L @Model.Subtotal.ToString("N2")</span>
+                </div>
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-secondary">Descuento otorgado:</span>
+                    <span class="atl-tabular">- L @Model.DescuentoTotal.ToString("N2")</span>
+                </div>
+                <div class="d-flex justify-content-between small mb-2 pb-2 border-bottom">
+                    <span class="text-secondary">ISV total:</span>
+                    <span class="atl-tabular">L @Model.ImpuestoTotal.ToString("N2")</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>Total facturado:</span>
+                    <span class="fs-5 text-primary atl-tabular">L @Model.Total.ToString("N2")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/facturacion.js" asp-append-version="true"></script>
+}
+

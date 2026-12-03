@@ -13,12 +13,34 @@ namespace AutoTallerLite.Api.Controllers;
 public sealed class ObservacionesApiController(ApplicationDbContext db) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ObservacionOrden>>> Listar()
+    public async Task<ActionResult<IReadOnlyList<ObservacionOrden>>> Listar(
+        [FromQuery] int? ordenId = null,
+        [FromQuery] string? q = null,
+        CancellationToken ct = default)
     {
-        var registros = await db.ObservacionesOrden
+        var consulta = db.ObservacionesOrden
             .AsNoTracking()
+            .AsQueryable();
+
+        if (ordenId.HasValue)
+        {
+            consulta = consulta.Where(o => o.OrdenId == ordenId.Value);
+        }
+
+        foreach (var termino in ConsultaTexto.ObtenerTerminos(q))
+        {
+            var t = termino;
+            var limpio = termino.TrimStart('#');
+            var esNumero = int.TryParse(limpio, out var numero);
+
+            consulta = consulta.Where(o =>
+                o.Descripcion.Contains(t) ||
+                (esNumero && o.OrdenId == numero));
+        }
+
+        var registros = await consulta
             .OrderByDescending(o => o.Fecha)
-            .ToListAsync();
+            .ToListAsync(ct);
 
         return Ok(registros);
     }

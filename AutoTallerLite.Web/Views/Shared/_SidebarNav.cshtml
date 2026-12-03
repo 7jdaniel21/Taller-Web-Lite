@@ -71,6 +71,31 @@
         </div>
 
         <div class="atl-nav-section">
+            <div class="atl-nav-heading">Operación y servicios</div>
+            <ul class="atl-nav-list">
+                <li>
+                    <a class="@ClaseNav("OrdenesTrabajo")" aria-current="@AriaActual("OrdenesTrabajo")" asp-controller="OrdenesTrabajo" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" x2="8" y1="13" y2="13" />
+                            <line x1="16" x2="8" y1="17" y2="17" />
+                        </svg>
+                        <span>Órdenes de trabajo</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="@ClaseNav("Servicios")" aria-current="@AriaActual("Servicios")" asp-controller="Servicios" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                        <span>Catálogo de servicios</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="atl-nav-section">
             <div class="atl-nav-heading">Seguimiento técnico</div>
             <ul class="atl-nav-list">
                 <li>
@@ -95,6 +120,33 @@
                 </li>
             </ul>
         </div>
+
+        <div class="atl-nav-section">
+            <div class="atl-nav-heading">Facturación y CAI</div>
+            <ul class="atl-nav-list">
+                <li>
+                    <a class="@ClaseNav("Facturas")" aria-current="@AriaActual("Facturas")" asp-controller="Facturas" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+                            <path d="M12 17.5v-11" />
+                        </svg>
+                        <span>Facturas</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="@ClaseNav("Cai")" aria-current="@AriaActual("Cai")" asp-controller="Cai" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                            <line x1="16" x2="16" y1="2" y2="6" />
+                            <line x1="8" x2="8" y1="2" y2="6" />
+                            <line x1="3" x2="21" y1="10" y2="10" />
+                        </svg>
+                        <span>Autorizaciones CAI</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
     </nav>
 }
 
@@ -106,15 +158,24 @@
             <div class="atl-user-role">Administrador del taller</div>
         </div>
     </div>
-    <form asp-controller="Cuenta" asp-action="Salir" method="post">
-        <button type="submit" class="btn btn-outline-secondary btn-sm w-100">
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" x2="9" y1="12" y2="12" />
+    <div class="d-grid gap-2">
+        <a asp-controller="Cuenta" asp-action="CambiarPassword" class="btn btn-outline-secondary btn-sm w-100">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
-            <span>Cerrar sesión</span>
-        </button>
-    </form>
+            <span>Cambiar contraseña</span>
+        </a>
+        <form asp-controller="Cuenta" asp-action="Salir" method="post">
+            <button type="submit" class="btn btn-outline-secondary btn-sm w-100">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" x2="9" y1="12" y2="12" />
+                </svg>
+                <span>Cerrar sesión</span>
+            </button>
+        </form>
+    </div>
 </div>
 

@@ -6,6 +6,9 @@ namespace AutoTallerLite.Models
     [Table("Facturas")]
     public class Factura
     {
+        public const string EstadoEmitida = "Emitida";
+        public const string EstadoAnulada = "Anulada";
+
         [Key]
         public int FacturaId { get; set; }
 
@@ -23,19 +26,24 @@ namespace AutoTallerLite.Models
 
         [Required]
         [StringLength(30)]
+        [Display(Name = "Número de factura")]
         public string NumeroFactura { get; set; } = string.Empty;
 
         [Required]
+        [Display(Name = "Fecha de emisión")]
         public DateTime FechaEmision { get; set; } = DateTime.Now;
 
-        [StringLength(20)]
+        [StringLength(20, ErrorMessage = "El RTN no puede superar los 20 caracteres.")]
+        [Display(Name = "RTN del cliente")]
         public string? RTNCliente { get; set; }
 
-        [Required]
-        [StringLength(160)]
+        [Required(ErrorMessage = "Ingresa el nombre del cliente.")]
+        [StringLength(160, ErrorMessage = "El nombre no puede superar los 160 caracteres.")]
+        [Display(Name = "Nombre o razón social")]
         public string NombreCliente { get; set; } = string.Empty;
 
-        [StringLength(250)]
+        [StringLength(250, ErrorMessage = "La dirección no puede superar los 250 caracteres.")]
+        [Display(Name = "Dirección fiscal")]
         public string? DireccionCliente { get; set; }
 
         [Required]
@@ -52,7 +60,7 @@ namespace AutoTallerLite.Models
 
         [Required]
         [StringLength(20)]
-        public string Estado { get; set; } = "Emitida";
+        public string Estado { get; set; } = EstadoEmitida;
 
         [ForeignKey(nameof(OrdenId))]
         public OrdenTrabajo OrdenTrabajo { get; set; } = null!;

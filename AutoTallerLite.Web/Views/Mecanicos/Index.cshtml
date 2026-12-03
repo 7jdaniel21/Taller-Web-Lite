@@ -13,6 +13,14 @@
     </div>
 </div>
 
+@if (TempData["Exito"] is string exito)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+        @exito
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
 <div class="atl-card">
     @if (Model.Count == 0)
     {
@@ -29,17 +37,31 @@
     }
     else
     {
-        <div class="atl-toolbar" data-busqueda hidden>
-            <div class="atl-search-field">
-                <label for="buscar-registros" class="visually-hidden">Buscar registros</label>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8" />
-                    <path d="m21 21-4.3-4.3" />
-                </svg>
-                <input id="buscar-registros" type="search" class="form-control" placeholder="Buscar por nombre o teléfono..." />
+        <div class="atl-toolbar"
+             data-busqueda
+             data-modulo="mecanicos"
+             data-consulta-url="@Url.Action("Consultar")"
+             hidden>
+            <div class="atl-toolbar-filters">
+                <div class="atl-search-field">
+                    <label for="buscar-registros" class="visually-hidden">Buscar mecánicos</label>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <input id="buscar-registros" name="q" type="search" class="form-control" placeholder="Buscar por nombre o teléfono..." autocomplete="off" />
+                </div>
             </div>
-            <span class="text-secondary small atl-tabular">Total: @Model.Count</span>
+            <div class="atl-toolbar-meta">
+                <span class="atl-ajax-status" data-estado-ajax hidden>
+                    <span class="atl-ajax-spinner" aria-hidden="true"></span>
+                    <span>Consultando...</span>
+                </span>
+                <span class="text-secondary small atl-tabular" data-conteo data-total-base="@Model.Count">Total: @Model.Count</span>
+            </div>
         </div>
+
+        <div class="alert alert-danger m-3 mb-0" role="alert" data-error-ajax hidden></div>
 
         <div class="table-responsive">
             <table class="table atl-table">

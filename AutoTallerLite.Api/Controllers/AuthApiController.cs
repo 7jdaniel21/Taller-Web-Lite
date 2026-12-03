@@ -21,10 +21,10 @@ public sealed class AuthApiController(
 {
     [HttpPost("login")]
     [AllowAnonymous]
-    public async Task<ActionResult<LoginResponseDto>> Login(LoginRequestDto input)
+    public async Task<ActionResult<LoginResponseDto>> Login(LoginRequestDto input, CancellationToken ct)
     {
         var nombre = input.NombreUsuario.Trim();
-        var usuario = await db.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario == nombre);
+        var usuario = await db.Usuarios.FirstOrDefaultAsync(u => u.NombreUsuario == nombre, ct);
         var resultado = usuario is null
             ? PasswordVerificationResult.Failed
             : hasher.VerifyHashedPassword(usuario, usuario.PasswordHash, input.Password);
@@ -39,7 +39,7 @@ public sealed class AuthApiController(
         if (resultado == PasswordVerificationResult.SuccessRehashNeeded)
         {
             usuario.PasswordHash = hasher.HashPassword(usuario, input.Password);
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(ct);
         }
 
         var jwtKey = configuration["Jwt:Key"]!;
@@ -75,5 +75,36 @@ public sealed class AuthApiController(
             Rol = usuario.Rol
         });
     }
-}
 
+    [HttpPost("cambiar-password")]
+    [Authorize(Roles = Usuario.RolAdministrador)]
+    public async Task<IActionResult> CambiarPassword(CambiarPasswordRequestDto input, CancellationToken ct)
+    {
+        var idTexto = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(idTexto, out var usuarioId))
+            return Unauthorized();
+
+        var usuario = await db.Usuarios.FindAsync([usuarioId], ct);
+        if (usuario is null)
+            return Unauthorized();
+
+        var verificacionActual = hasher.VerifyHashedPassword(usuario, usuario.PasswordHash, input.PasswordActual);
+        if (verificacionActual == PasswordVerificationResult.Failed)
+        {
+            ModelState.AddModelError(nameof(input.PasswordActual), "La contraseña actual no es correcta.");
+            return ValidationProblem(ModelState);
+        }
+
+        var esIgual = hasher.VerifyHashedPassword(usuario, usuario.PasswordHash, input.PasswordNueva);
+        if (esIgual != PasswordVerificationResult.Failed)
+        {
+            ModelState.AddModelError(nameof(input.PasswordNueva), "La nueva contraseña debe ser diferente a la actual.");
+            return ValidationProblem(ModelState);
+        }
+
+        usuario.PasswordHash = hasher.HashPassword(usuario, input.PasswordNueva);
+        await db.SaveChangesAsync(ct);
+
+        return NoContent();
+    }
+}

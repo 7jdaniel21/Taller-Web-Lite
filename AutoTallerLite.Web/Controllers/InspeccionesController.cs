@@ -13,13 +13,39 @@ namespace AutoTallerLite.Controllers;
 public sealed class InspeccionesController(TallerApiClient api) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index(int? ordenId = null, CancellationToken ct = default)
     {
-        var respuesta = await api.ListarInspeccionesAsync(ct);
+        var respuesta = await api.ListarInspeccionesAsync(ordenId, null, ct);
         if (respuesta.Unauthorized)
             return await CerrarSesionExpirada();
 
+        if (respuesta.ServiceUnavailable)
+            ViewData["ErrorApi"] = respuesta.MensajeGeneral;
+
+        var ordenes = await api.ListarResumenOrdenesAsync(ct);
+        ViewBag.OrdenesFiltro = new SelectList(
+            ordenes.Value ?? [],
+            nameof(OrdenResumenDto.OrdenId),
+            nameof(OrdenResumenDto.Descripcion),
+            ordenId);
+        ViewData["OrdenFiltroId"] = ordenId;
+
         return View(respuesta.Value ?? []);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Consultar(int? ordenId = null, string? q = null, CancellationToken ct = default)
+    {
+        var respuesta = await api.ListarInspeccionesAsync(ordenId, q, ct);
+        return await this.ResponderConsultaAjaxAsync(respuesta, q, i => new
+        {
+            i.InspeccionId,
+            i.OrdenId,
+            FechaTexto = i.Fecha.ToString("dd/MM/yyyy HH:mm"),
+            KilometrajeTexto = $"{i.Kilometraje:N0} km",
+            i.CondicionGeneral,
+            DetallesUrl = Url.Action(nameof(Detalles), new { id = i.InspeccionId })
+        });
     }
 
     [HttpGet]
@@ -63,8 +89,14 @@ public sealed class InspeccionesController(TallerApiClient api) : Controller
         if (respuesta.Unauthorized)
             return await CerrarSesionExpirada();
 
-        if (respuesta.NotFound || respuesta.Value is null)
+        if (respuesta.NotFound)
             return NotFound();
+
+        if (respuesta.ServiceUnavailable || respuesta.Value is null)
+        {
+            TempData["Error"] = respuesta.MensajeGeneral;
+            return RedirectToAction(nameof(Index));
+        }
 
         return View(respuesta.Value);
     }
@@ -72,6 +104,9 @@ public sealed class InspeccionesController(TallerApiClient api) : Controller
     private async Task<IActionResult> Formulario(Inspeccion registro, CancellationToken ct)
     {
         var ordenes = await api.ListarResumenOrdenesAsync(ct);
+        if (ordenes.ServiceUnavailable)
+            ViewData["ErrorApi"] = ordenes.MensajeGeneral;
+
         ViewData["OrdenId"] = new SelectList(
             ordenes.Value ?? [],
             nameof(OrdenResumenDto.OrdenId),

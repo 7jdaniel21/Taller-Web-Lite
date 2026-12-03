@@ -13,13 +13,38 @@ namespace AutoTallerLite.Controllers;
 public sealed class ObservacionesOrdenController(TallerApiClient api) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index(int? ordenId = null, CancellationToken ct = default)
     {
-        var respuesta = await api.ListarObservacionesAsync(ct);
+        var respuesta = await api.ListarObservacionesAsync(ordenId, null, ct);
         if (respuesta.Unauthorized)
             return await CerrarSesionExpirada();
 
+        if (respuesta.ServiceUnavailable)
+            ViewData["ErrorApi"] = respuesta.MensajeGeneral;
+
+        var ordenes = await api.ListarResumenOrdenesAsync(ct);
+        ViewBag.OrdenesFiltro = new SelectList(
+            ordenes.Value ?? [],
+            nameof(OrdenResumenDto.OrdenId),
+            nameof(OrdenResumenDto.Descripcion),
+            ordenId);
+        ViewData["OrdenFiltroId"] = ordenId;
+
         return View(respuesta.Value ?? []);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Consultar(int? ordenId = null, string? q = null, CancellationToken ct = default)
+    {
+        var respuesta = await api.ListarObservacionesAsync(ordenId, q, ct);
+        return await this.ResponderConsultaAjaxAsync(respuesta, q, o => new
+        {
+            o.ObservacionId,
+            o.OrdenId,
+            FechaTexto = o.Fecha.ToString("dd/MM/yyyy HH:mm"),
+            o.Descripcion,
+            DetallesUrl = Url.Action(nameof(Detalles), new { id = o.ObservacionId })
+        });
     }
 
     [HttpGet]
@@ -69,8 +94,14 @@ public sealed class ObservacionesOrdenController(TallerApiClient api) : Controll
         if (respuesta.Unauthorized)
             return await CerrarSesionExpirada();
 
-        if (respuesta.NotFound || respuesta.Value is null)
+        if (respuesta.NotFound)
             return NotFound();
+
+        if (respuesta.ServiceUnavailable || respuesta.Value is null)
+        {
+            TempData["Error"] = respuesta.MensajeGeneral;
+            return RedirectToAction(nameof(Index));
+        }
 
         return View(respuesta.Value);
     }
@@ -78,6 +109,9 @@ public sealed class ObservacionesOrdenController(TallerApiClient api) : Controll
     private async Task CargarOrdenes(int? seleccionada, CancellationToken ct)
     {
         var ordenes = await api.ListarResumenOrdenesAsync(ct);
+        if (ordenes.ServiceUnavailable)
+            ViewData["ErrorApi"] = ordenes.MensajeGeneral;
+
         ViewBag.Ordenes = new SelectList(
             ordenes.Value ?? [],
             nameof(OrdenResumenDto.OrdenId),

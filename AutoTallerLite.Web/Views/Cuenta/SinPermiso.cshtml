@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Acceso restringido";
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Acceso no autorizado</h1>
+        <p class="atl-page-subtitle">Tu cuenta actual no cuenta con los permisos necesarios para abrir esta sección.</p>
+    </div>
+</div>
+
+<div class="atl-card atl-danger-card atl-danger-narrow">
+    <div class="atl-card-body atl-card-body-lg">
+        <p class="mb-4">
+            Esta operación está reservada al perfil de <strong>Administrador</strong> del taller.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Ir al inicio</a>
+            <a asp-controller="Cuenta" asp-action="Entrar" class="btn btn-outline-secondary">Cambiar de cuenta</a>
+        </div>
+    </div>
+</div>
+

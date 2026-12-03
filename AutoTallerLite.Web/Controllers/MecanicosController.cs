@@ -18,7 +18,24 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
         if (respuesta.Unauthorized)
             return await CerrarSesionExpirada();
 
+        if (respuesta.ServiceUnavailable)
+            ViewData["ErrorApi"] = respuesta.MensajeGeneral;
+
         return View(respuesta.Value ?? []);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Consultar(string? q = null, CancellationToken ct = default)
+    {
+        var respuesta = await api.ListarMecanicosAsync(q, ct);
+        return await this.ResponderConsultaAjaxAsync(respuesta, q, m => new
+        {
+            m.MecanicoId,
+            m.Nombre,
+            m.Telefono,
+            EditarUrl = Url.Action(nameof(Editar), new { id = m.MecanicoId }),
+            EliminarUrl = Url.Action(nameof(Eliminar), new { id = m.MecanicoId })
+        });
     }
 
     [HttpGet]
@@ -45,6 +62,7 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
             return Formulario("Crear", input);
         }
 
+        TempData["Exito"] = "Mecánico registrado correctamente.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -55,8 +73,14 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
         if (respuesta.Unauthorized)
             return await CerrarSesionExpirada();
 
-        if (respuesta.NotFound || respuesta.Value is null)
+        if (respuesta.NotFound)
             return NotFound();
+
+        if (respuesta.ServiceUnavailable || respuesta.Value is null)
+        {
+            TempData["Error"] = respuesta.MensajeGeneral;
+            return RedirectToAction(nameof(Index));
+        }
 
         return Formulario("Editar", respuesta.Value);
     }
@@ -86,6 +110,7 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
             return Formulario("Editar", input);
         }
 
+        TempData["Exito"] = "Datos del mecánico actualizados correctamente.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -96,8 +121,14 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
         if (respuesta.Unauthorized)
             return await CerrarSesionExpirada();
 
-        if (respuesta.NotFound || respuesta.Value is null)
+        if (respuesta.NotFound)
             return NotFound();
+
+        if (respuesta.ServiceUnavailable || respuesta.Value is null)
+        {
+            TempData["Error"] = respuesta.MensajeGeneral;
+            return RedirectToAction(nameof(Index));
+        }
 
         return View(respuesta.Value);
     }
@@ -122,6 +153,7 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
             return View(nameof(Eliminar), actual.Value);
         }
 
+        TempData["Exito"] = "Mecánico eliminado correctamente.";
         return RedirectToAction(nameof(Index));
     }
 

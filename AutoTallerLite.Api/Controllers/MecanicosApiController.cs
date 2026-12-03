@@ -14,12 +14,23 @@ namespace AutoTallerLite.Api.Controllers;
 public sealed class MecanicosApiController(ApplicationDbContext db) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<Mecanico>>> Listar()
+    public async Task<ActionResult<IReadOnlyList<Mecanico>>> Listar(
+        [FromQuery] string? q = null,
+        CancellationToken ct = default)
     {
-        var registros = await db.Mecanicos
-            .AsNoTracking()
+        var consulta = db.Mecanicos.AsNoTracking().AsQueryable();
+
+        foreach (var termino in ConsultaTexto.ObtenerTerminos(q))
+        {
+            var t = termino;
+            consulta = consulta.Where(m =>
+                m.Nombre.Contains(t) ||
+                m.Telefono.Contains(t));
+        }
+
+        var registros = await consulta
             .OrderBy(r => r.Nombre)
-            .ToListAsync();
+            .ToListAsync(ct);
 
         return Ok(registros);
     }

@@ -28,20 +28,11 @@ public sealed class CuentaController(TallerApiClient api) : Controller
         if (!ModelState.IsValid)
             return View(input);
 
-        ApiResult<LoginResponseDto> respuesta;
-        try
+        var respuesta = await api.LoginAsync(new LoginRequestDto
         {
-            respuesta = await api.LoginAsync(new LoginRequestDto
-            {
-                NombreUsuario = input.NombreUsuario,
-                Password = input.Password
-            }, ct);
-        }
-        catch (HttpRequestException)
-        {
-            ModelState.AddModelError(string.Empty, "No se pudo conectar con AutoTallerLite.Api. Verifica que el proyecto API esté en ejecución.");
-            return View(input);
-        }
+            NombreUsuario = input.NombreUsuario,
+            Password = input.Password
+        }, ct);
 
         if (!respuesta.IsSuccess || respuesta.Value is null)
         {
@@ -70,17 +61,51 @@ public sealed class CuentaController(TallerApiClient api) : Controller
         return IrAlDestino(input.ReturnUrl);
     }
 
+    [HttpGet]
+    [Authorize(Roles = Usuario.RolAdministrador)]
+    public IActionResult CambiarPassword() =>
+        View(new CambiarPasswordRequestDto());
+
+    [HttpPost]
+    [Authorize(Roles = Usuario.RolAdministrador)]
+    public async Task<IActionResult> CambiarPassword(CambiarPasswordRequestDto input, CancellationToken ct)
+    {
+        if (!ModelState.IsValid)
+            return View(input);
+
+        var respuesta = await api.CambiarPasswordAsync(input, ct);
+        if (respuesta.Unauthorized)
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return RedirectToAction(nameof(Entrar));
+        }
+
+        if (!respuesta.IsSuccess)
+        {
+            respuesta.AplicarErroresEn(ModelState);
+            return View(input);
+        }
+
+        TempData["Exito"] = "Tu contraseña ha sido actualizada correctamente.";
+        return RedirectToAction(nameof(CambiarPassword));
+    }
+
     [HttpPost]
     [Authorize]
     public async Task<IActionResult> Salir()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        TempData["Info"] = "Has cerrado sesión correctamente.";
         return RedirectToAction(nameof(Entrar));
     }
 
     [HttpGet]
     [AllowAnonymous]
-    public IActionResult SinPermiso() => StatusCode(StatusCodes.Status403Forbidden);
+    public IActionResult SinPermiso()
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View();
+    }
 
     private IActionResult IrAlDestino(string? returnUrl)
     {

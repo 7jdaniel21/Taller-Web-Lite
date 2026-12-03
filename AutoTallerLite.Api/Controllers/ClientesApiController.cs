@@ -14,25 +14,82 @@ namespace AutoTallerLite.Api.Controllers;
 public sealed class ClientesApiController(ApplicationDbContext db) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<Cliente>>> Listar()
+    public async Task<ActionResult<IReadOnlyList<Cliente>>> Listar(
+        [FromQuery] string? q = null,
+        CancellationToken ct = default)
     {
-        var registros = await db.Clientes
-            .AsNoTracking()
+        var consulta = FiltrarClientes(db.Clientes.AsNoTracking(), q);
+        var registros = await consulta
             .OrderBy(r => r.Nombre)
-            .ToListAsync();
+            .ToListAsync(ct);
 
         return Ok(registros);
     }
 
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<Cliente>> ObtenerPorId(int id)
+    [HttpGet("resumen")]
+    public async Task<ActionResult<IReadOnlyList<ClienteResumenDto>>> ListarResumen(
+        [FromQuery] string? q = null,
+        CancellationToken ct = default)
     {
-        var registro = await db.Clientes.AsNoTracking().FirstOrDefaultAsync(c => c.ClienteId == id);
+        var consulta = FiltrarClientes(db.Clientes.AsNoTracking(), q);
+        var registros = await consulta
+            .OrderBy(c => c.Nombre)
+            .Select(c => new ClienteResumenDto
+            {
+                ClienteId = c.ClienteId,
+                Nombre = c.Nombre,
+                Telefono = c.Telefono,
+                Correo = c.Correo,
+                CantidadVehiculos = db.Vehiculos.Count(v => v.ClienteId == c.ClienteId)
+            })
+            .ToListAsync(ct);
+
+        return Ok(registros);
+    }
+
+    private static IQueryable<Cliente> FiltrarClientes(IQueryable<Cliente> consulta, string? q)
+    {
+        foreach (var termino in ConsultaTexto.ObtenerTerminos(q))
+        {
+            var t = termino;
+            consulta = consulta.Where(c =>
+                c.Nombre.Contains(t) ||
+                c.Telefono.Contains(t) ||
+                (c.Correo != null && c.Correo.Contains(t)));
+        }
+
+        return consulta;
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<Cliente>> ObtenerPorId(int id, CancellationToken ct)
+    {
+        var registro = await db.Clientes.AsNoTracking().FirstOrDefaultAsync(c => c.ClienteId == id, ct);
         return registro is null ? NotFound() : Ok(registro);
     }
 
+    [HttpGet("{id:int}/detalle")]
+    public async Task<ActionResult<ClienteDetalleDto>> ObtenerDetalle(int id, CancellationToken ct)
+    {
+        var cliente = await db.Clientes.AsNoTracking().FirstOrDefaultAsync(c => c.ClienteId == id, ct);
+        if (cliente is null)
+            return NotFound();
+
+        var vehiculos = await db.Vehiculos
+            .AsNoTracking()
+            .Where(v => v.ClienteId == id)
+            .OrderBy(v => v.Placa)
+            .ToListAsync(ct);
+
+        return Ok(new ClienteDetalleDto
+        {
+            Cliente = cliente,
+            Vehiculos = vehiculos
+        });
+    }
+
     [HttpPost]
-    public async Task<ActionResult<Cliente>> Crear(ClienteUpsertDto input)
+    public async Task<ActionResult<Cliente>> Crear(ClienteUpsertDto input, CancellationToken ct)
     {
         var entidad = new Cliente
         {
@@ -42,15 +99,15 @@ public sealed class ClientesApiController(ApplicationDbContext db) : ControllerB
         };
 
         db.Clientes.Add(entidad);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(ct);
 
         return CreatedAtAction(nameof(ObtenerPorId), new { id = entidad.ClienteId }, entidad);
     }
 
     [HttpPut("{id:int}")]
-    public async Task<ActionResult<Cliente>> Editar(int id, ClienteUpsertDto input)
+    public async Task<ActionResult<Cliente>> Editar(int id, ClienteUpsertDto input, CancellationToken ct)
     {
-        var registro = await db.Clientes.FindAsync(id);
+        var registro = await db.Clientes.FindAsync([id], ct);
         if (registro is null)
             return NotFound();
 
@@ -60,7 +117,7 @@ public sealed class ClientesApiController(ApplicationDbContext db) : ControllerB
 
         try
         {
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(ct);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -71,16 +128,16 @@ public sealed class ClientesApiController(ApplicationDbContext db) : ControllerB
     }
 
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Eliminar(int id)
+    public async Task<IActionResult> Eliminar(int id, CancellationToken ct)
     {
-        var registro = await db.Clientes.FindAsync(id);
+        var registro = await db.Clientes.FindAsync([id], ct);
         if (registro is null)
             return NotFound();
 
         db.Clientes.Remove(registro);
         try
         {
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(ct);
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -95,4 +152,3 @@ public sealed class ClientesApiController(ApplicationDbContext db) : ControllerB
         return NoContent();
     }
 }
-

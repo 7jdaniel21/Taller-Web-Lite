@@ -3,41 +3,10 @@
     const panel = document.querySelector(selector);
     const estado = document.querySelector("#estado-modulo");
     const error = document.querySelector("#error-modulo");
-    let consulta = "";
     let cargando = false;
 
-    function normalizar(texto) {
-        return texto.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("es");
-    }
-
-    function filtrar() {
-        const filas = panel.querySelectorAll("[data-registros] tr");
-        const terminos = normalizar(consulta.trim()).split(/\s+/);
-        let visibles = 0;
-
-        for (const fila of filas) {
-            const datos = Array.from(fila.cells).slice(0, -1)
-                .map(celda => celda.textContent).join(" ");
-            const texto = normalizar(datos);
-            fila.hidden = !terminos.every(termino => texto.includes(termino));
-            if (!fila.hidden) visibles++;
-        }
-
-        panel.querySelector("[data-sin-resultados]").hidden = visibles !== 0;
-        estado.textContent = visibles === 1 ? "1 resultado." : `${visibles} resultados.`;
-    }
-
     function activarContenido() {
-        const campo = panel.querySelector("[data-busqueda] input");
-        if (campo) {
-            campo.closest("[data-busqueda]").hidden = false;
-            campo.value = consulta;
-            campo.addEventListener("input", () => {
-                consulta = campo.value;
-                filtrar();
-            });
-            filtrar();
-        }
+        window.AutoTallerAjax?.activar(panel);
 
         const formulario = panel.querySelector("form");
         if (formulario && window.jQuery?.validator?.unobtrusive) {
@@ -104,8 +73,8 @@
 
     panel.addEventListener("click", evento => {
         const enlace = evento.target.closest("a[href]");
-        if (!enlace || evento.defaultPrevented || evento.button !== 0 || evento.metaKey ||
-            evento.ctrlKey || evento.shiftKey || evento.altKey || enlace.origin !== location.origin) return;
+        if (!enlace || enlace.hasAttribute("data-sin-ajax") || evento.defaultPrevented || evento.button !== 0 ||
+            evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey || enlace.origin !== location.origin) return;
 
         evento.preventDefault();
         void cargar(enlace.href);

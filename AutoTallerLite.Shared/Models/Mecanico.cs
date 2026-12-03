@@ -9,12 +9,14 @@ namespace AutoTallerLite.Models
         [Key]
         public int MecanicoId { get; set; }
 
-        [Required]
-        [StringLength(120)]
+        [Required(ErrorMessage = "Ingresa el nombre del mecánico.")]
+        [StringLength(120, ErrorMessage = "El nombre no puede superar los 120 caracteres.")]
+        [Display(Name = "Nombre completo")]
         public string Nombre { get; set; } = string.Empty;
 
-        [Required]
-        [StringLength(20)]
+        [Required(ErrorMessage = "Ingresa el teléfono del mecánico.")]
+        [StringLength(20, ErrorMessage = "El teléfono no puede superar los 20 caracteres.")]
+        [Display(Name = "Teléfono")]
         public string Telefono { get; set; } = string.Empty;
     }
 }

@@ -1,0 +1,29 @@
+@model CAI
+@{
+    ViewData["Title"] = "Eliminar autorización CAI";
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Eliminar autorización CAI</h1>
+        <p class="atl-page-subtitle">Confirma la eliminación permanente del registro seleccionado.</p>
+    </div>
+</div>
+
+<div class="atl-card atl-danger-card atl-danger-narrow">
+    <div class="atl-card-body atl-card-body-lg">
+        <p class="mb-3">
+            ¿Confirmas que deseas eliminar la autorización CAI <strong class="atl-tabular">@Model.CodigoCAI</strong>
+            (rango <span class="atl-tabular">@Model.RangoInicial – @Model.RangoFinal</span>)?
+            Solo podrá eliminarse si aún no respalda ninguna factura emitida.
+        </p>
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" role="alert"></div>
+
+        <form asp-action="Eliminar" asp-route-id="@Model.CAIId" method="post" class="d-flex flex-wrap gap-2 pt-2 border-top">
+            <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+

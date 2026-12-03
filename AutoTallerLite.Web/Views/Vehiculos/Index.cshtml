@@ -1,6 +1,9 @@
 @model IReadOnlyList<Vehiculo>
 @{
     ViewData["Title"] = "Vehículos";
+    var clienteFiltroId = ViewData["ClienteFiltroId"] as int?;
+    var clientesFiltro = ViewBag.ClientesFiltro as SelectList;
+    var filtroActivo = clienteFiltroId.HasValue;
 }
 
 <div class="atl-page-header">
@@ -9,12 +12,23 @@
         <p class="atl-page-subtitle">Padrón de unidades registradas con placa única y propietario asociado.</p>
     </div>
     <div class="atl-page-actions">
-        <a asp-action="Crear" class="btn btn-primary">+ Agregar vehículo</a>
+        <a asp-action="Crear"
+           asp-route-clienteId="@clienteFiltroId"
+           data-sincronizar-filtro="clienteId"
+           class="btn btn-primary">+ Agregar vehículo</a>
     </div>
 </div>
 
+@if (TempData["Exito"] is string exito)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+        @exito
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
 <div class="atl-card">
-    @if (Model.Count == 0)
+    @if (Model.Count == 0 && !filtroActivo)
     {
         <div class="atl-empty-state">
             <div class="atl-empty-icon" aria-hidden="true">
@@ -27,22 +41,57 @@
             </div>
             <div class="atl-empty-title">Aún no hay vehículos registrados</div>
             <p class="atl-empty-desc">Asocia un automóvil a un cliente existente para habilitar órdenes de trabajo e inspecciones.</p>
-            <a asp-action="Crear" class="btn btn-primary">Registrar primer vehículo</a>
+            <a asp-action="Crear" asp-route-clienteId="@clienteFiltroId" class="btn btn-primary">Registrar primer vehículo</a>
         </div>
     }
     else
     {
-        <div class="atl-toolbar" data-busqueda hidden>
-            <div class="atl-search-field">
-                <label for="buscar-registros" class="visually-hidden">Buscar registros</label>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8" />
-                    <path d="m21 21-4.3-4.3" />
-                </svg>
-                <input id="buscar-registros" type="search" class="form-control" placeholder="Buscar por placa, marca, modelo, año o propietario..." />
+        <div class="atl-toolbar"
+             data-busqueda
+             data-modulo="vehiculos"
+             data-consulta-url="@Url.Action("Consultar")"
+             hidden>
+            <div class="atl-toolbar-filters">
+                <div class="atl-search-field">
+                    <label for="buscar-registros" class="visually-hidden">Buscar vehículos</label>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <input id="buscar-registros" name="q" type="search" class="form-control" placeholder="Buscar por placa, marca, modelo, año o propietario..." autocomplete="off" />
+                </div>
+
+                @if (clientesFiltro is not null)
+                {
+                    <div>
+                        <label for="filtro-propietario" class="visually-hidden">Filtrar por propietario</label>
+                        <select id="filtro-propietario"
+                                name="clienteId"
+                                class="form-select atl-filter-select"
+                                data-filtro="clienteId"
+                                asp-items="clientesFiltro">
+                            <option value="">Todos los propietarios</option>
+                        </select>
+                    </div>
+                }
             </div>
-            <span class="text-secondary small atl-tabular">Total: @Model.Count</span>
+
+            <div class="atl-toolbar-meta">
+                <span class="atl-ajax-status" data-estado-ajax hidden>
+                    <span class="atl-ajax-spinner" aria-hidden="true"></span>
+                    <span>Consultando...</span>
+                </span>
+                <span class="text-secondary small atl-tabular"
+                      data-conteo
+                      data-total-base="@(filtroActivo ? "" : Model.Count.ToString())">
+                    @(filtroActivo
+                        ? (Model.Count == 1 ? "1 coincidencia" : $"{Model.Count} coincidencias")
+                        : $"Total: {Model.Count}")
+                </span>
+            </div>
         </div>
+
+        <div class="alert alert-danger m-3 mb-0" role="alert" data-error-ajax hidden></div>
 
         <div class="table-responsive">
             <table class="table atl-table">
@@ -64,7 +113,15 @@
                         <td>@registro.Marca</td>
                         <td>@registro.Modelo</td>
                         <td class="atl-tabular text-secondary">@registro.Anio</td>
-                        <td>@registro.Cliente.Nombre</td>
+                        <td>
+                            <a asp-controller="Clientes"
+                               asp-action="Detalles"
+                               asp-route-id="@registro.ClienteId"
+                               data-sin-ajax
+                               class="text-primary">
+                                @registro.Cliente.Nombre
+                            </a>
+                        </td>
                         <td>
                             <div class="atl-table-actions">
                                 <a asp-action="Editar" asp-route-id="@registro.VehiculoId" class="btn btn-sm btn-outline-primary">Editar</a>
@@ -77,9 +134,9 @@
             </table>
         </div>
 
-        <div class="atl-empty-state py-4" data-sin-resultados hidden>
+        <div class="atl-empty-state py-4" data-sin-resultados hidden="@(Model.Count != 0)">
             <div class="atl-empty-title">Sin coincidencias</div>
-            <p class="atl-empty-desc mb-0">No hay vehículos que coincidan con la búsqueda actual.</p>
+            <p class="atl-empty-desc mb-0">No hay vehículos que coincidan con la consulta actual.</p>
         </div>
     }
 </div>

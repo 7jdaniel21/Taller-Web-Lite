@@ -1,0 +1,29 @@
+@model OrdenListadoDto
+@{
+    ViewData["Title"] = $"Eliminar orden #{Model.OrdenId}";
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Eliminar orden #@Model.OrdenId</h1>
+        <p class="atl-page-subtitle">Confirma la eliminación permanente del registro seleccionado.</p>
+    </div>
+</div>
+
+<div class="atl-card atl-danger-card atl-danger-narrow">
+    <div class="atl-card-body atl-card-body-lg">
+        <p class="mb-3">
+            ¿Confirmas que deseas eliminar la <strong>Orden #@Model.OrdenId</strong> del vehículo
+            <span class="atl-plate">@Model.VehiculoPlaca</span> (@Model.Servicio)?
+            Esta acción solo se completará si no registra historial de estados, inspecciones, observaciones ni facturas.
+        </p>
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" role="alert"></div>
+
+        <form asp-action="Eliminar" asp-route-id="@Model.OrdenId" method="post" class="d-flex flex-wrap gap-2 pt-2 border-top">
+            <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
+            <a asp-action="Detalles" asp-route-id="@Model.OrdenId" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+

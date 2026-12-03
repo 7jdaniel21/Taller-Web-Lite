@@ -70,6 +70,14 @@
                     }
 
                     <main role="main" data-modulo-ajax="@(moduloAjax ? "true" : null)">
+                        @if (ViewData["ErrorApi"] is string errorApi)
+                        {
+                            <div class="alert alert-danger mb-3" role="alert">@errorApi</div>
+                        }
+                        @if (TempData["Error"] is string tempError)
+                        {
+                            <div class="alert alert-danger mb-3" role="alert">@tempError</div>
+                        }
                         @RenderBody()
                     </main>
                 </div>
@@ -110,6 +118,7 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/consultas-ajax.js" asp-append-version="true"></script>
 
     @if (moduloAjax)
     {

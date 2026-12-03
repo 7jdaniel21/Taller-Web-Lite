@@ -12,18 +12,58 @@ namespace AutoTallerLite.Controllers;
 public sealed class VehiculosController(TallerApiClient api) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index(int? clienteId = null, CancellationToken ct = default)
     {
-        var respuesta = await api.ListarVehiculosAsync(ct);
+        var respuesta = await api.ListarVehiculosAsync(clienteId, ct);
         if (respuesta.Unauthorized)
             return await CerrarSesionExpirada();
+
+        if (respuesta.ServiceUnavailable)
+            ViewData["ErrorApi"] = respuesta.MensajeGeneral;
+
+        var clientes = await api.ListarClientesAsync(ct);
+        var listaClientes = clientes.Value ?? [];
+        ViewBag.ClientesFiltro = new SelectList(
+            listaClientes,
+            nameof(Cliente.ClienteId),
+            nameof(Cliente.Nombre),
+            clienteId);
+
+        if (clienteId.HasValue)
+        {
+            ViewData["ClienteFiltroId"] = clienteId.Value;
+            ViewData["ClienteFiltroNombre"] = listaClientes.FirstOrDefault(c => c.ClienteId == clienteId.Value)?.Nombre;
+        }
 
         return View(respuesta.Value ?? []);
     }
 
     [HttpGet]
-    public Task<IActionResult> Crear(CancellationToken ct) =>
-        MostrarFormulario("Crear", new VehiculoInput(), null, ct);
+    public async Task<IActionResult> Consultar(int? clienteId = null, string? q = null, CancellationToken ct = default)
+    {
+        var respuesta = await api.ListarVehiculosAsync(clienteId, q, ct);
+        return await this.ResponderConsultaAjaxAsync(respuesta, q, v => new
+        {
+            v.VehiculoId,
+            v.Placa,
+            v.Marca,
+            v.Modelo,
+            v.Anio,
+            v.ClienteId,
+            ClienteNombre = v.Cliente?.Nombre ?? $"Cliente #{v.ClienteId}",
+            ClienteDetallesUrl = Url.Action("Detalles", "Clientes", new { id = v.ClienteId }),
+            EditarUrl = Url.Action(nameof(Editar), new { id = v.VehiculoId }),
+            EliminarUrl = Url.Action(nameof(Eliminar), new { id = v.VehiculoId })
+        });
+    }
+
+    [HttpGet]
+    public Task<IActionResult> Crear(int? clienteId = null, CancellationToken ct = default) =>
+        MostrarFormulario("Crear", new VehiculoInput
+        {
+            ClienteId = clienteId ?? 0,
+            Anio = DateTime.Now.Year
+        }, null, ct);
 
     [HttpPost]
     public async Task<IActionResult> Crear(VehiculoInput input, CancellationToken ct)
@@ -41,6 +81,7 @@ public sealed class VehiculosController(TallerApiClient api) : Controller
             return await MostrarFormulario("Crear", input, null, ct);
         }
 
+        TempData["Exito"] = "Vehículo registrado correctamente.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -51,8 +92,14 @@ public sealed class VehiculosController(TallerApiClient api) : Controller
         if (respuesta.Unauthorized)
             return await CerrarSesionExpirada();
 
-        if (respuesta.NotFound || respuesta.Value is null)
+        if (respuesta.NotFound)
             return NotFound();
+
+        if (respuesta.ServiceUnavailable || respuesta.Value is null)
+        {
+            TempData["Error"] = respuesta.MensajeGeneral;
+            return RedirectToAction(nameof(Index));
+        }
 
         var vehiculo = respuesta.Value;
         return await MostrarFormulario("Editar", new VehiculoInput
@@ -84,6 +131,7 @@ public sealed class VehiculosController(TallerApiClient api) : Controller
             return await MostrarFormulario("Editar", input, id, ct);
         }
 
+        TempData["Exito"] = "Vehículo actualizado correctamente.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -94,8 +142,14 @@ public sealed class VehiculosController(TallerApiClient api) : Controller
         if (respuesta.Unauthorized)
             return await CerrarSesionExpirada();
 
-        if (respuesta.NotFound || respuesta.Value is null)
+        if (respuesta.NotFound)
             return NotFound();
+
+        if (respuesta.ServiceUnavailable || respuesta.Value is null)
+        {
+            TempData["Error"] = respuesta.MensajeGeneral;
+            return RedirectToAction(nameof(Index));
+        }
 
         return View(respuesta.Value);
     }
@@ -120,6 +174,7 @@ public sealed class VehiculosController(TallerApiClient api) : Controller
             return View(nameof(Eliminar), actual.Value);
         }
 
+        TempData["Exito"] = "Vehículo eliminado correctamente.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -130,6 +185,9 @@ public sealed class VehiculosController(TallerApiClient api) : Controller
         CancellationToken ct)
     {
         var clientes = await api.ListarClientesAsync(ct);
+        if (clientes.ServiceUnavailable)
+            ViewData["ErrorApi"] = clientes.MensajeGeneral;
+
         ViewBag.Clientes = new SelectList(
             clientes.Value ?? [],
             nameof(Cliente.ClienteId),

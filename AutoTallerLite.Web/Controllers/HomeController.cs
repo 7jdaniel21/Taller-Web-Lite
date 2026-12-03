@@ -20,6 +20,11 @@ public sealed class HomeController(TallerApiClient api) : Controller
             return RedirectToAction("Entrar", "Cuenta");
         }
 
+        if (respuesta.ServiceUnavailable)
+        {
+            ViewData["ErrorApi"] = respuesta.MensajeGeneral;
+        }
+
         return View(respuesta.Value ?? new DashboardViewModel());
     }
 

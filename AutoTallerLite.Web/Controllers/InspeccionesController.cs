@@ -1,3 +1,4 @@
+
 using AutoTallerLite.ApiClients;
 using AutoTallerLite.Contracts;
 using AutoTallerLite.Models;
@@ -33,6 +34,48 @@ public sealed class InspeccionesController(TallerApiClient api) : Controller
         return View(respuesta.Value ?? []);
     }
 
+    // Búsqueda de inspecciones mediante AJAX
+    [HttpGet]
+    public async Task<IActionResult> Buscar(
+        string? busqueda, CancellationToken ct)
+    {
+        var respuesta = await api.BuscarInspeccionesAsync(busqueda, ct);
+
+        if (respuesta.Unauthorized)
+        {
+            await HttpContext.SignOutAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme);
+
+            return Unauthorized();
+        }
+
+        if (!respuesta.IsSuccess)
+        {
+            return StatusCode(502, new
+            {
+                mensaje = "No se pudieron consultar las inspecciones."
+            });
+        }
+
+        var registros = respuesta.Value ?? [];
+
+        return Json(new
+        {
+            total = registros.Count,
+            registros = registros.Select(i => new
+            {
+                inspeccionId = i.InspeccionId,
+                ordenId = i.OrdenId,
+                fecha = i.Fecha.ToString("dd/MM/yyyy HH:mm"),
+                kilometraje = i.Kilometraje,
+                condicionGeneral = i.CondicionGeneral,
+                urlDetalles = Url.Action(
+                    nameof(Detalles),
+                    new { id = i.InspeccionId })
+            })
+        });
+    }
+
     [HttpGet]
     public async Task<IActionResult> Consultar(int? ordenId = null, string? q = null, CancellationToken ct = default)
     {
@@ -59,15 +102,17 @@ public sealed class InspeccionesController(TallerApiClient api) : Controller
         CancellationToken ct)
     {
         ModelState.Remove(nameof(Inspeccion.OrdenTrabajo));
+
         if (!ModelState.IsValid)
             return await Formulario(input, ct);
 
-        var respuesta = await api.CrearInspeccionAsync(new InspeccionCreateDto
-        {
-            OrdenId = input.OrdenId,
-            Kilometraje = input.Kilometraje,
-            CondicionGeneral = input.CondicionGeneral
-        }, ct);
+        var respuesta = await api.CrearInspeccionAsync(
+            new InspeccionCreateDto
+            {
+                OrdenId = input.OrdenId,
+                Kilometraje = input.Kilometraje,
+                CondicionGeneral = input.CondicionGeneral
+            }, ct);
 
         if (respuesta.Unauthorized)
             return await CerrarSesionExpirada();
@@ -79,13 +124,16 @@ public sealed class InspeccionesController(TallerApiClient api) : Controller
         }
 
         TempData["Exito"] = "Inspección registrada correctamente.";
+
         return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
-    public async Task<IActionResult> Detalles(int id, CancellationToken ct)
+    public async Task<IActionResult> Detalles(
+        int id, CancellationToken ct)
     {
         var respuesta = await api.ObtenerInspeccionAsync(id, ct);
+
         if (respuesta.Unauthorized)
             return await CerrarSesionExpirada();
 
@@ -101,7 +149,8 @@ public sealed class InspeccionesController(TallerApiClient api) : Controller
         return View(respuesta.Value);
     }
 
-    private async Task<IActionResult> Formulario(Inspeccion registro, CancellationToken ct)
+    private async Task<IActionResult> Formulario(
+        Inspeccion registro, CancellationToken ct)
     {
         var ordenes = await api.ListarResumenOrdenesAsync(ct);
         if (ordenes.ServiceUnavailable)
@@ -112,6 +161,7 @@ public sealed class InspeccionesController(TallerApiClient api) : Controller
             nameof(OrdenResumenDto.OrdenId),
             nameof(OrdenResumenDto.Descripcion),
             registro.OrdenId);
+
         ViewData["Accion"] = "Crear";
 
         return View("Formulario", registro);
@@ -119,7 +169,9 @@ public sealed class InspeccionesController(TallerApiClient api) : Controller
 
     private async Task<IActionResult> CerrarSesionExpirada()
     {
-        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignOutAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme);
+
         return RedirectToAction("Entrar", "Cuenta");
     }
 }

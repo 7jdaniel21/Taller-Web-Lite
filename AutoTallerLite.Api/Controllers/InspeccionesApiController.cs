@@ -1,3 +1,4 @@
+using System.Globalization;
 using AutoTallerLite.Contracts;
 using AutoTallerLite.Data;
 using AutoTallerLite.Models;
@@ -16,6 +17,7 @@ public sealed class InspeccionesApiController(ApplicationDbContext db) : Control
     public async Task<ActionResult<IReadOnlyList<Inspeccion>>> Listar(
         [FromQuery] int? ordenId = null,
         [FromQuery] string? q = null,
+        [FromQuery] string? busqueda = null,
         CancellationToken ct = default)
     {
         var consulta = db.Inspecciones
@@ -28,18 +30,38 @@ public sealed class InspeccionesApiController(ApplicationDbContext db) : Control
             consulta = consulta.Where(i => i.OrdenId == ordenId.Value);
         }
 
-        foreach (var termino in ConsultaTexto.ObtenerTerminos(q))
+        var textoConsulta = !string.IsNullOrWhiteSpace(q) ? q : busqueda;
+        foreach (var termino in ConsultaTexto.ObtenerTerminos(textoConsulta))
         {
             var t = termino;
             var limpio = termino.TrimStart('#').Replace(",", string.Empty).Replace(".", string.Empty);
             var esNumero = int.TryParse(limpio, out var numero);
+            var esFecha = DateTime.TryParseExact(
+                t,
+                ["dd/MM/yyyy", "d/M/yyyy", "yyyy-MM-dd"],
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out var fecha);
 
-            consulta = limpio.Length > 0
-                ? consulta.Where(i =>
+            if (esFecha)
+            {
+                var inicioDia = fecha.Date;
+                var finDia = inicioDia.AddDays(1);
+                consulta = consulta.Where(i =>
+                    (i.Fecha >= inicioDia && i.Fecha < finDia) ||
+                    i.CondicionGeneral.Contains(t));
+            }
+            else if (limpio.Length > 0)
+            {
+                consulta = consulta.Where(i =>
                     i.CondicionGeneral.Contains(t) ||
                     (esNumero && i.OrdenId == numero) ||
-                    i.Kilometraje.ToString().Contains(limpio))
-                : consulta.Where(i => i.CondicionGeneral.Contains(t));
+                    i.Kilometraje.ToString().Contains(limpio));
+            }
+            else
+            {
+                consulta = consulta.Where(i => i.CondicionGeneral.Contains(t));
+            }
         }
 
         var registros = await consulta
@@ -50,21 +72,21 @@ public sealed class InspeccionesApiController(ApplicationDbContext db) : Control
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<Inspeccion>> ObtenerPorId(int id)
+    public async Task<ActionResult<Inspeccion>> ObtenerPorId(int id, CancellationToken ct)
     {
         var registro = await db.Inspecciones
             .AsNoTracking()
             .Include(i => i.OrdenTrabajo)
             .Include(i => i.Evidencias)
-            .FirstOrDefaultAsync(i => i.InspeccionId == id);
+            .FirstOrDefaultAsync(i => i.InspeccionId == id, ct);
 
         return registro is null ? NotFound() : Ok(registro);
     }
 
     [HttpPost]
-    public async Task<ActionResult<Inspeccion>> Crear(InspeccionCreateDto input)
+    public async Task<ActionResult<Inspeccion>> Crear(InspeccionCreateDto input, CancellationToken ct)
     {
-        var ordenExiste = await db.OrdenesTrabajo.AnyAsync(o => o.OrdenId == input.OrdenId);
+        var ordenExiste = await db.OrdenesTrabajo.AnyAsync(o => o.OrdenId == input.OrdenId, ct);
         if (!ordenExiste)
         {
             ModelState.AddModelError(nameof(input.OrdenId), "Debe seleccionar una orden de trabajo válida.");
@@ -86,9 +108,8 @@ public sealed class InspeccionesApiController(ApplicationDbContext db) : Control
         };
 
         db.Inspecciones.Add(entidad);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(ct);
 
         return CreatedAtAction(nameof(ObtenerPorId), new { id = entidad.InspeccionId }, entidad);
     }
 }
-

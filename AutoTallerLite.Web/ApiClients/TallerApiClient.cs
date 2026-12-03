@@ -157,6 +157,7 @@ public sealed class TallerApiClient(HttpClient http)
     public Task<ApiResult> EliminarMecanicoAsync(int id, CancellationToken ct = default) =>
         EliminarAsync($"api/mecanicos/{id}", ct);
 
+
     // Inspecciones
     public Task<ApiResult<IReadOnlyList<Inspeccion>>> ListarInspeccionesAsync(CancellationToken ct = default) =>
         ListarInspeccionesAsync(null, null, ct);
@@ -166,11 +167,27 @@ public sealed class TallerApiClient(HttpClient http)
             ConstruirRutaConQuery("api/inspecciones", ("ordenId", ordenId?.ToString()), ("q", q)),
             ct);
 
+    // Búsqueda de inspecciones mediante AJAX
+    public Task<ApiResult<IReadOnlyList<Inspeccion>>> BuscarInspeccionesAsync(
+        string? busqueda, CancellationToken ct = default)
+    {
+        var ruta = "api/inspecciones";
+
+        if (!string.IsNullOrWhiteSpace(busqueda))
+        {
+            ruta += $"?busqueda={Uri.EscapeDataString(busqueda.Trim())}";
+        }
+
+        return ObtenerAsync<IReadOnlyList<Inspeccion>>(ruta, ct);
+    }
+
     public Task<ApiResult<Inspeccion>> ObtenerInspeccionAsync(int id, CancellationToken ct = default) =>
         ObtenerAsync<Inspeccion>($"api/inspecciones/{id}", ct);
 
     public Task<ApiResult<Inspeccion>> CrearInspeccionAsync(InspeccionCreateDto input, CancellationToken ct = default) =>
         EnviarConRespuestaAsync<InspeccionCreateDto, Inspeccion>(HttpMethod.Post, "api/inspecciones", input, ct);
+
+
 
     // Observaciones de órdenes
     public Task<ApiResult<IReadOnlyList<ObservacionOrden>>> ListarObservacionesAsync(CancellationToken ct = default) =>
@@ -180,6 +197,20 @@ public sealed class TallerApiClient(HttpClient http)
         ObtenerAsync<IReadOnlyList<ObservacionOrden>>(
             ConstruirRutaConQuery("api/observaciones", ("ordenId", ordenId?.ToString()), ("q", q)),
             ct);
+
+    // Búsqueda de observaciones mediante AJAX
+    public Task<ApiResult<IReadOnlyList<ObservacionOrden>>> BuscarObservacionesAsync(
+        string? busqueda, CancellationToken ct = default)
+    {
+        var ruta = "api/observaciones";
+
+        if (!string.IsNullOrWhiteSpace(busqueda))
+        {
+            ruta += $"?busqueda={Uri.EscapeDataString(busqueda.Trim())}";
+        }
+
+        return ObtenerAsync<IReadOnlyList<ObservacionOrden>>(ruta, ct);
+    }
 
     public Task<ApiResult<ObservacionOrden>> ObtenerObservacionAsync(int id, CancellationToken ct = default) =>
         ObtenerAsync<ObservacionOrden>($"api/observaciones/{id}", ct);
@@ -312,6 +343,7 @@ public sealed class TallerApiClient(HttpClient http)
             return ApiResult<TResponse>.Indisponible("El servicio API tardó demasiado en responder.");
         }
     }
+
 
     private async Task<ApiResult<TResponse>> EnviarConRespuestaAsync<TRequest, TResponse>(
         HttpMethod metodo,

@@ -1,3 +1,4 @@
+using System.Globalization;
 using AutoTallerLite.Contracts;
 using AutoTallerLite.Data;
 using AutoTallerLite.Models;
@@ -16,6 +17,7 @@ public sealed class ObservacionesApiController(ApplicationDbContext db) : Contro
     public async Task<ActionResult<IReadOnlyList<ObservacionOrden>>> Listar(
         [FromQuery] int? ordenId = null,
         [FromQuery] string? q = null,
+        [FromQuery] string? busqueda = null,
         CancellationToken ct = default)
     {
         var consulta = db.ObservacionesOrden
@@ -27,15 +29,33 @@ public sealed class ObservacionesApiController(ApplicationDbContext db) : Contro
             consulta = consulta.Where(o => o.OrdenId == ordenId.Value);
         }
 
-        foreach (var termino in ConsultaTexto.ObtenerTerminos(q))
+        var textoConsulta = !string.IsNullOrWhiteSpace(q) ? q : busqueda;
+        foreach (var termino in ConsultaTexto.ObtenerTerminos(textoConsulta))
         {
             var t = termino;
             var limpio = termino.TrimStart('#');
             var esNumero = int.TryParse(limpio, out var numero);
+            var esFecha = DateTime.TryParseExact(
+                t,
+                ["dd/MM/yyyy", "d/M/yyyy", "yyyy-MM-dd"],
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out var fecha);
 
-            consulta = consulta.Where(o =>
-                o.Descripcion.Contains(t) ||
-                (esNumero && o.OrdenId == numero));
+            if (esFecha)
+            {
+                var inicioDia = fecha.Date;
+                var finDia = inicioDia.AddDays(1);
+                consulta = consulta.Where(o =>
+                    (o.Fecha >= inicioDia && o.Fecha < finDia) ||
+                    o.Descripcion.Contains(t));
+            }
+            else
+            {
+                consulta = consulta.Where(o =>
+                    o.Descripcion.Contains(t) ||
+                    (esNumero && o.OrdenId == numero));
+            }
         }
 
         var registros = await consulta
@@ -46,19 +66,19 @@ public sealed class ObservacionesApiController(ApplicationDbContext db) : Contro
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<ObservacionOrden>> ObtenerPorId(int id)
+    public async Task<ActionResult<ObservacionOrden>> ObtenerPorId(int id, CancellationToken ct)
     {
         var registro = await db.ObservacionesOrden
             .AsNoTracking()
-            .FirstOrDefaultAsync(o => o.ObservacionId == id);
+            .FirstOrDefaultAsync(o => o.ObservacionId == id, ct);
 
         return registro is null ? NotFound() : Ok(registro);
     }
 
     [HttpPost]
-    public async Task<ActionResult<ObservacionOrden>> Crear(ObservacionCreateDto input)
+    public async Task<ActionResult<ObservacionOrden>> Crear(ObservacionCreateDto input, CancellationToken ct)
     {
-        var existeOrden = await db.OrdenesTrabajo.AnyAsync(o => o.OrdenId == input.OrdenId);
+        var existeOrden = await db.OrdenesTrabajo.AnyAsync(o => o.OrdenId == input.OrdenId, ct);
         if (!existeOrden)
         {
             ModelState.AddModelError(nameof(input.OrdenId), "Debe seleccionar una orden de trabajo válida.");
@@ -79,9 +99,8 @@ public sealed class ObservacionesApiController(ApplicationDbContext db) : Contro
         };
 
         db.ObservacionesOrden.Add(entidad);
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(ct);
 
         return CreatedAtAction(nameof(ObtenerPorId), new { id = entidad.ObservacionId }, entidad);
     }
 }
-

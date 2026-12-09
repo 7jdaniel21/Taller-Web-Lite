@@ -40,6 +40,7 @@ public sealed class ClientesApiController(ApplicationDbContext db) : ControllerB
                 Nombre = c.Nombre,
                 Telefono = c.Telefono,
                 Correo = c.Correo,
+                Ciudad = c.Ciudad,
                 CantidadVehiculos = db.Vehiculos.Count(v => v.ClienteId == c.ClienteId)
             })
             .ToListAsync(ct);
@@ -55,7 +56,8 @@ public sealed class ClientesApiController(ApplicationDbContext db) : ControllerB
             consulta = consulta.Where(c =>
                 c.Nombre.Contains(t) ||
                 c.Telefono.Contains(t) ||
-                (c.Correo != null && c.Correo.Contains(t)));
+                (c.Correo != null && c.Correo.Contains(t)) ||
+                (c.Ciudad != null && c.Ciudad.Contains(t)));
         }
 
         return consulta;
@@ -95,7 +97,9 @@ public sealed class ClientesApiController(ApplicationDbContext db) : ControllerB
         {
             Nombre = input.Nombre.Trim(),
             Telefono = input.Telefono.Trim(),
-            Correo = string.IsNullOrWhiteSpace(input.Correo) ? null : input.Correo.Trim()
+            Correo = string.IsNullOrWhiteSpace(input.Correo) ? null : input.Correo.Trim(),
+            Direccion = string.IsNullOrWhiteSpace(input.Direccion) ? null : input.Direccion.Trim(),
+            Ciudad = string.IsNullOrWhiteSpace(input.Ciudad) ? null : input.Ciudad.Trim()
         };
 
         db.Clientes.Add(entidad);
@@ -114,6 +118,8 @@ public sealed class ClientesApiController(ApplicationDbContext db) : ControllerB
         registro.Nombre = input.Nombre.Trim();
         registro.Telefono = input.Telefono.Trim();
         registro.Correo = string.IsNullOrWhiteSpace(input.Correo) ? null : input.Correo.Trim();
+        registro.Direccion = string.IsNullOrWhiteSpace(input.Direccion) ? null : input.Direccion.Trim();
+        registro.Ciudad = string.IsNullOrWhiteSpace(input.Ciudad) ? null : input.Ciudad.Trim();
 
         try
         {

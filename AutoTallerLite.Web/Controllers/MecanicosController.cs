@@ -33,6 +33,8 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
             m.MecanicoId,
             m.Nombre,
             m.Telefono,
+            m.Correo,
+            m.Especialidad,
             EditarUrl = Url.Action(nameof(Editar), new { id = m.MecanicoId }),
             EliminarUrl = Url.Action(nameof(Eliminar), new { id = m.MecanicoId })
         });
@@ -42,7 +44,7 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
     public IActionResult Crear() => Formulario("Crear", new Mecanico());
 
     [HttpPost]
-    public async Task<IActionResult> Crear([Bind("Nombre,Telefono")] Mecanico input, CancellationToken ct)
+    public async Task<IActionResult> Crear([Bind("Nombre,Telefono,Correo,Especialidad")] Mecanico input, CancellationToken ct)
     {
         if (!ModelState.IsValid)
             return Formulario("Crear", input);
@@ -50,7 +52,9 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
         var respuesta = await api.CrearMecanicoAsync(new MecanicoUpsertDto
         {
             Nombre = input.Nombre,
-            Telefono = input.Telefono
+            Telefono = input.Telefono,
+            Correo = input.Correo,
+            Especialidad = input.Especialidad
         }, ct);
 
         if (respuesta.Unauthorized)
@@ -86,7 +90,7 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Editar(int id, [Bind("Nombre,Telefono")] Mecanico input, CancellationToken ct)
+    public async Task<IActionResult> Editar(int id, [Bind("Nombre,Telefono,Correo,Especialidad")] Mecanico input, CancellationToken ct)
     {
         input.MecanicoId = id;
         if (!ModelState.IsValid)
@@ -95,7 +99,9 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
         var respuesta = await api.EditarMecanicoAsync(id, new MecanicoUpsertDto
         {
             Nombre = input.Nombre,
-            Telefono = input.Telefono
+            Telefono = input.Telefono,
+            Correo = input.Correo,
+            Especialidad = input.Especialidad
         }, ct);
 
         if (respuesta.Unauthorized)

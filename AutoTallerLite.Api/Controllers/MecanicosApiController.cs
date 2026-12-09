@@ -25,7 +25,9 @@ public sealed class MecanicosApiController(ApplicationDbContext db) : Controller
             var t = termino;
             consulta = consulta.Where(m =>
                 m.Nombre.Contains(t) ||
-                m.Telefono.Contains(t));
+                m.Telefono.Contains(t) ||
+                (m.Correo != null && m.Correo.Contains(t)) ||
+                (m.Especialidad != null && m.Especialidad.Contains(t)));
         }
 
         var registros = await consulta
@@ -48,7 +50,9 @@ public sealed class MecanicosApiController(ApplicationDbContext db) : Controller
         var entidad = new Mecanico
         {
             Nombre = input.Nombre.Trim(),
-            Telefono = input.Telefono.Trim()
+            Telefono = input.Telefono.Trim(),
+            Correo = string.IsNullOrWhiteSpace(input.Correo) ? null : input.Correo.Trim(),
+            Especialidad = string.IsNullOrWhiteSpace(input.Especialidad) ? null : input.Especialidad.Trim()
         };
 
         db.Mecanicos.Add(entidad);
@@ -66,6 +70,8 @@ public sealed class MecanicosApiController(ApplicationDbContext db) : Controller
 
         registro.Nombre = input.Nombre.Trim();
         registro.Telefono = input.Telefono.Trim();
+        registro.Correo = string.IsNullOrWhiteSpace(input.Correo) ? null : input.Correo.Trim();
+        registro.Especialidad = string.IsNullOrWhiteSpace(input.Especialidad) ? null : input.Especialidad.Trim();
 
         try
         {

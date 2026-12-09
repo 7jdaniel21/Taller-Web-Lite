@@ -52,7 +52,7 @@
                         <circle cx="11" cy="11" r="8" />
                         <path d="m21 21-4.3-4.3" />
                     </svg>
-                    <input id="buscar-registros" name="q" type="search" class="form-control" placeholder="Buscar por nombre, teléfono o correo..." autocomplete="off" />
+                    <input id="buscar-registros" name="q" type="search" class="form-control" placeholder="Buscar cliente o ciudad..." autocomplete="off" />
                 </div>
             </div>
             <div class="atl-toolbar-meta">
@@ -81,7 +81,13 @@
                 @foreach (var registro in Model)
                 {
                     <tr>
-                        <td>@registro.Nombre</td>
+                        <td>
+                            @registro.Nombre
+                            @if (!string.IsNullOrWhiteSpace(registro.Ciudad))
+                            {
+                                <div class="small text-secondary">@registro.Ciudad</div>
+                            }
+                        </td>
                         <td class="atl-tabular">@registro.Telefono</td>
                         <td class="text-secondary">@(string.IsNullOrWhiteSpace(registro.Correo) ? "—" : registro.Correo)</td>
                         <td>

@@ -34,6 +34,7 @@ public sealed class ClientesController(TallerApiClient api) : Controller
             c.Nombre,
             c.Telefono,
             Correo = string.IsNullOrWhiteSpace(c.Correo) ? null : c.Correo,
+            c.Ciudad,
             c.CantidadVehiculos,
             DetallesUrl = Url.Action(nameof(Detalles), new { id = c.ClienteId }),
             EditarUrl = Url.Action(nameof(Editar), new { id = c.ClienteId }),
@@ -64,7 +65,7 @@ public sealed class ClientesController(TallerApiClient api) : Controller
     public IActionResult Crear() => Formulario("Crear", new Cliente());
 
     [HttpPost]
-    public async Task<IActionResult> Crear([Bind("Nombre,Telefono,Correo")] Cliente input, CancellationToken ct)
+    public async Task<IActionResult> Crear([Bind("Nombre,Telefono,Correo,Direccion,Ciudad")] Cliente input, CancellationToken ct)
     {
         if (!ModelState.IsValid)
             return Formulario("Crear", input);
@@ -73,7 +74,9 @@ public sealed class ClientesController(TallerApiClient api) : Controller
         {
             Nombre = input.Nombre,
             Telefono = input.Telefono,
-            Correo = input.Correo
+            Correo = input.Correo,
+            Direccion = input.Direccion,
+            Ciudad = input.Ciudad
         }, ct);
 
         if (respuesta.Unauthorized)
@@ -109,7 +112,7 @@ public sealed class ClientesController(TallerApiClient api) : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Editar(int id, [Bind("Nombre,Telefono,Correo")] Cliente input, CancellationToken ct)
+    public async Task<IActionResult> Editar(int id, [Bind("Nombre,Telefono,Correo,Direccion,Ciudad")] Cliente input, CancellationToken ct)
     {
         input.ClienteId = id;
         if (!ModelState.IsValid)
@@ -119,7 +122,9 @@ public sealed class ClientesController(TallerApiClient api) : Controller
         {
             Nombre = input.Nombre,
             Telefono = input.Telefono,
-            Correo = input.Correo
+            Correo = input.Correo,
+            Direccion = input.Direccion,
+            Ciudad = input.Ciudad
         }, ct);
 
         if (respuesta.Unauthorized)

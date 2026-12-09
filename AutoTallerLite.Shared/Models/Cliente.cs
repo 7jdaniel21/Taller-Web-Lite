@@ -23,5 +23,12 @@ namespace AutoTallerLite.Models
         [EmailAddress(ErrorMessage = "Ingresa un correo electrónico válido.")]
         [Display(Name = "Correo electrónico")]
         public string? Correo { get; set; }
+
+        [StringLength(250, ErrorMessage = "La dirección no puede superar los 250 caracteres.")]
+        [Display(Name = "Dirección")]
+        public string? Direccion { get; set; }
+
+        [StringLength(100, ErrorMessage = "La ciudad no puede superar los 100 caracteres.")]
+        public string? Ciudad { get; set; }
     }
 }

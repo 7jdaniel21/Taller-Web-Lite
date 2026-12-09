@@ -29,7 +29,13 @@
             <dd class="col-sm-9 atl-tabular">@cliente.Telefono</dd>
 
             <dt class="col-sm-3">Correo electrónico</dt>
-            <dd class="col-sm-9 mb-0">@(string.IsNullOrWhiteSpace(cliente.Correo) ? "No registrado" : cliente.Correo)</dd>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(cliente.Correo) ? "No registrado" : cliente.Correo)</dd>
+
+            <dt class="col-sm-3">Dirección</dt>
+            <dd class="col-sm-9">@(cliente.Direccion ?? "No registrada")</dd>
+
+            <dt class="col-sm-3">Ciudad</dt>
+            <dd class="col-sm-9 mb-0">@(cliente.Ciudad ?? "No registrada")</dd>
         </dl>
     </div>
 </div>

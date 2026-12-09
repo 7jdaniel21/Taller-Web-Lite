@@ -237,12 +237,13 @@
 
     registrar("clientes", (item, { escapar: esc }) => {
         const correo = item.correo ? esc(item.correo) : "—";
+        const ciudad = item.ciudad ? `<div class="small text-secondary">${esc(item.ciudad)}</div>` : "";
         const cantidad = Number(item.cantidadVehiculos ?? 0);
         const claseBadge = cantidad > 0 ? "atl-badge-order" : "bg-light text-secondary border";
         const unidad = cantidad === 1 ? "unidad" : "unidades";
 
         return `<tr>
-            <td>${esc(item.nombre)}</td>
+            <td>${esc(item.nombre)}${ciudad}</td>
             <td class="atl-tabular">${esc(item.telefono)}</td>
             <td class="text-secondary">${correo}</td>
             <td><span class="atl-badge ${claseBadge}">${cantidad} ${unidad}</span></td>
@@ -274,7 +275,11 @@
 
     registrar("mecanicos", (item, { escapar: esc }) => `<tr>
         <td>${esc(item.nombre)}</td>
-        <td class="atl-tabular">${esc(item.telefono)}</td>
+        <td>
+            <span class="atl-tabular">${esc(item.telefono)}</span>
+            ${item.correo ? `<div class="small text-secondary">${esc(item.correo)}</div>` : ""}
+        </td>
+        <td>${item.especialidad ? esc(item.especialidad) : "—"}</td>
         <td>
             <div class="atl-table-actions">
                 <a href="${esc(item.editarUrl)}" class="btn btn-sm btn-outline-primary">Editar</a>

@@ -65,6 +65,12 @@ public sealed class ClienteUpsertDto
     [StringLength(160, ErrorMessage = "El correo no puede superar los 160 caracteres.")]
     [EmailAddress(ErrorMessage = "Ingresa un correo electrónico válido.")]
     public string? Correo { get; set; }
+
+    [StringLength(250, ErrorMessage = "La dirección no puede superar los 250 caracteres.")]
+    public string? Direccion { get; set; }
+
+    [StringLength(100, ErrorMessage = "La ciudad no puede superar los 100 caracteres.")]
+    public string? Ciudad { get; set; }
 }
 
 public sealed class ClienteResumenDto
@@ -73,6 +79,7 @@ public sealed class ClienteResumenDto
     public string Nombre { get; init; } = string.Empty;
     public string Telefono { get; init; } = string.Empty;
     public string? Correo { get; init; }
+    public string? Ciudad { get; init; }
     public int CantidadVehiculos { get; init; }
 }
 
@@ -91,6 +98,13 @@ public sealed class MecanicoUpsertDto
     [Required(ErrorMessage = "Ingresa el teléfono del mecánico.")]
     [StringLength(20, ErrorMessage = "El teléfono no puede superar los 20 caracteres.")]
     public string Telefono { get; set; } = string.Empty;
+
+    [StringLength(160, ErrorMessage = "El correo no puede superar los 160 caracteres.")]
+    [EmailAddress(ErrorMessage = "Ingresa un correo electrónico válido.")]
+    public string? Correo { get; set; }
+
+    [StringLength(120, ErrorMessage = "La especialidad no puede superar los 120 caracteres.")]
+    public string? Especialidad { get; set; }
 }
 
 public sealed class InspeccionCreateDto

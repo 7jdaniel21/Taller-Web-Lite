@@ -8,7 +8,7 @@
 <div class="atl-page-header">
     <div>
         <h1>@ViewData["Title"]</h1>
-        <p class="atl-page-subtitle">Registra los datos básicos de contacto del técnico.</p>
+        <p class="atl-page-subtitle">Registra los datos de contacto y la especialidad del técnico.</p>
     </div>
 </div>
 
@@ -23,10 +23,23 @@
                 <span asp-validation-for="Nombre" class="text-danger small"></span>
             </div>
 
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="Telefono" class="form-label">Teléfono</label>
+                    <input asp-for="Telefono" type="tel" class="form-control atl-tabular" placeholder="Ej. 9876-5432" />
+                    <span asp-validation-for="Telefono" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Correo" class="form-label">Correo electrónico (opcional)</label>
+                    <input asp-for="Correo" type="email" class="form-control" placeholder="ejemplo@correo.com" />
+                    <span asp-validation-for="Correo" class="text-danger small"></span>
+                </div>
+            </div>
+
             <div class="mb-4">
-                <label asp-for="Telefono" class="form-label">Teléfono</label>
-                <input asp-for="Telefono" type="tel" class="form-control atl-tabular" placeholder="Ej. 9876-5432" />
-                <span asp-validation-for="Telefono" class="text-danger small"></span>
+                <label asp-for="Especialidad" class="form-label">Especialidad (opcional)</label>
+                <input asp-for="Especialidad" class="form-control" placeholder="Ej. Electricidad automotriz" />
+                <span asp-validation-for="Especialidad" class="text-danger small"></span>
             </div>
 
             <div class="d-flex flex-wrap gap-2 pt-2 border-top">

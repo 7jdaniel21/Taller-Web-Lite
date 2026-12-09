@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>AutoTallerLite</RootNamespace>
+    <UserSecretsId>937b2977-b44a-4ec5-9b2d-c2a93dac2b88</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

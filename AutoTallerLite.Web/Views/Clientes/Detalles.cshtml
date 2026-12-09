@@ -86,6 +86,13 @@
                             <td class="atl-tabular text-secondary">@vehiculo.Anio</td>
                             <td>
                                 <div class="atl-table-actions">
+                                    <a asp-controller="OrdenesTrabajo"
+                                       asp-action="Crear"
+                                       asp-route-vehiculoId="@vehiculo.VehiculoId"
+                                       data-sin-ajax
+                                       class="btn btn-sm btn-outline-primary">
+                                        Nueva orden
+                                    </a>
                                     <a asp-controller="Vehiculos"
                                        asp-action="Editar"
                                        asp-route-id="@vehiculo.VehiculoId"

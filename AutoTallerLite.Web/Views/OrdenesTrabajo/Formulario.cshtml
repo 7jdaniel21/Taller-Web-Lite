@@ -3,6 +3,8 @@
     var accion = (string)ViewData["Accion"]!;
     var ordenId = ViewData["OrdenId"] as int?;
     var tieneServiciosDesglosados = ViewData["TieneServiciosDesglosados"] as bool? ?? false;
+    var faltanVehiculos = ViewData["FaltanVehiculos"] is true;
+    var faltanMecanicos = ViewData["FaltanMecanicos"] is true;
     ViewData["Title"] = accion == "Crear" ? "Nueva orden de trabajo" : $"Editar orden #{ordenId}";
 }
 
@@ -25,6 +27,10 @@
                         <option value="0">Selecciona un vehículo...</option>
                     </select>
                     <span asp-validation-for="VehiculoId" class="text-danger small"></span>
+                    @if (faltanVehiculos)
+                    {
+                        <div class="form-text">Registra un <a asp-controller="Vehiculos" asp-action="Crear">vehículo</a> para crear una orden.</div>
+                    }
                 </div>
 
                 <div class="col-md-5">
@@ -33,6 +39,10 @@
                         <option value="0">Selecciona un mecánico...</option>
                     </select>
                     <span asp-validation-for="MecanicoId" class="text-danger small"></span>
+                    @if (faltanMecanicos)
+                    {
+                        <div class="form-text">Registra un <a asp-controller="Mecanicos" asp-action="Crear">mecánico</a> para asignarlo a la orden.</div>
+                    }
                 </div>
             </div>
 
@@ -78,7 +88,7 @@
             </div>
 
             <div class="d-flex flex-wrap gap-2 pt-2 border-top">
-                <button type="submit" class="btn btn-primary">Guardar orden</button>
+                <button type="submit" class="btn btn-primary" disabled="@(faltanVehiculos || faltanMecanicos)">Guardar orden</button>
                 @if (ordenId.HasValue)
                 {
                     <a asp-action="Detalles" asp-route-id="@ordenId.Value" class="btn btn-outline-secondary">Cancelar</a>

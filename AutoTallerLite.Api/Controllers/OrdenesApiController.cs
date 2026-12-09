@@ -134,7 +134,8 @@ public sealed class OrdenesApiController(ApplicationDbContext db) : ControllerBa
 
         await using var transaccion = await db.Database.BeginTransactionAsync(ct);
         db.OrdenesTrabajo.Add(entidad);
-        await db.SaveChangesAsync(ct);
+        if (!await GuardarAsignacion(ct))
+            return ValidationProblem(ModelState);
 
         if (!string.Equals(estadoInicial, OrdenTrabajo.EstadoPendiente, StringComparison.Ordinal))
         {
@@ -209,7 +210,15 @@ public sealed class OrdenesApiController(ApplicationDbContext db) : ControllerBa
             });
         }
 
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            if (!await GuardarAsignacion(ct))
+                return ValidationProblem(ModelState);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return NotFound();
+        }
 
         var actualizado = await ProyectarListado(db.OrdenesTrabajo.AsNoTracking().Where(o => o.OrdenId == id))
             .FirstAsync(ct);
@@ -378,6 +387,27 @@ public sealed class OrdenesApiController(ApplicationDbContext db) : ControllerBa
             ModelState.AddModelError(nameof(OrdenUpsertDto.Estado), "Selecciona un estado válido (Pendiente, En proceso o Finalizada).");
 
         return ModelState.IsValid;
+    }
+
+    private async Task<bool> GuardarAsignacion(CancellationToken ct)
+    {
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            return true;
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 547 } sql)
+        {
+            // La referencia puede eliminarse entre la validación y el guardado.
+            if (sql.Message.Contains("FK_OrdenesTrabajo_Vehiculos_VehiculoId", StringComparison.Ordinal))
+                ModelState.AddModelError(nameof(OrdenUpsertDto.VehiculoId), "Selecciona un vehículo registrado.");
+            else if (sql.Message.Contains("FK_OrdenesTrabajo_Mecanicos_MecanicoId", StringComparison.Ordinal))
+                ModelState.AddModelError(nameof(OrdenUpsertDto.MecanicoId), "Selecciona un mecánico registrado.");
+            else
+                throw;
+
+            return false;
+        }
     }
 
     private static IQueryable<OrdenListadoDto> ProyectarListado(IQueryable<OrdenTrabajo> consulta) =>

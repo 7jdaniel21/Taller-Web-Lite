@@ -295,8 +295,14 @@ public sealed class OrdenesTrabajoController(TallerApiClient api) : Controller
         var vehiculos = await api.ListarVehiculosAsync(null, ct);
         var mecanicos = await api.ListarMecanicosAsync(ct);
 
+        if (vehiculos.Unauthorized || mecanicos.Unauthorized)
+            return await CerrarSesionExpirada();
+
         if (vehiculos.ServiceUnavailable || mecanicos.ServiceUnavailable)
             ViewData["ErrorApi"] = vehiculos.MensajeGeneral ?? mecanicos.MensajeGeneral;
+
+        ViewData["FaltanVehiculos"] = vehiculos.IsSuccess && vehiculos.Value?.Count == 0;
+        ViewData["FaltanMecanicos"] = mecanicos.IsSuccess && mecanicos.Value?.Count == 0;
 
         var opcionesVehiculos = (vehiculos.Value ?? [])
             .Select(v => new

@@ -22,18 +22,30 @@ internal static class AdminSetup
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<Usuario>>();
 
-        await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
-        if (await db.Usuarios.AnyAsync())
+        var strategy = db.Database.CreateExecutionStrategy();
+        var creado = await strategy.ExecuteAsync(async () =>
+        {
+            db.ChangeTracker.Clear();
+
+            await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            if (await db.Usuarios.AnyAsync())
+            {
+                return false;
+            }
+
+            var admin = new Usuario { NombreUsuario = nombre, Rol = Usuario.RolAdministrador };
+            admin.PasswordHash = hasher.HashPassword(admin, password);
+            db.Usuarios.Add(admin);
+            await db.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return true;
+        });
+
+        if (!creado)
         {
             Console.Error.WriteLine("Ya hay un usuario registrado.");
             return 1;
         }
-
-        var admin = new Usuario { NombreUsuario = nombre, Rol = Usuario.RolAdministrador };
-        admin.PasswordHash = hasher.HashPassword(admin, password);
-        db.Usuarios.Add(admin);
-        await db.SaveChangesAsync();
-        await transaction.CommitAsync();
 
         Console.WriteLine("Administrador creado.");
         return 0;

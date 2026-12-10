@@ -1,0 +1,224 @@
+@model FacturaCreateDto
+@using System.Globalization
+@{
+    var previa = (FacturaPreviaOrdenDto)ViewBag.Previa;
+    ViewData["Title"] = $"Emitir factura · Orden #{previa.OrdenId}";
+    var hayCaiVigente = previa.CaisVigentes.Count > 0;
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Emitir factura</h1>
+        <p class="atl-page-subtitle">@previa.OrdenResumen · Propietario: @previa.NombreCliente</p>
+    </div>
+    <div class="atl-page-actions">
+        <a asp-controller="OrdenesTrabajo" asp-action="Detalles" asp-route-id="@previa.OrdenId" class="btn btn-outline-secondary">Volver a la orden</a>
+    </div>
+</div>
+
+@if (!hayCaiVigente)
+{
+    <div class="alert alert-danger d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4" role="alert">
+        <span>No existe ninguna autorización CAI activa y vigente con correlativos disponibles para emitir comprobantes.</span>
+        <a asp-controller="Cai" asp-action="Crear" class="btn btn-sm btn-danger">+ Registrar autorización CAI</a>
+    </div>
+}
+
+<form asp-action="Crear" method="post" id="formulario-factura" data-formulario-factura>
+    <input type="hidden" asp-for="OrdenId" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-3" role="alert"></div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="atl-card h-100">
+                <div class="atl-card-header">
+                    <h2 class="atl-card-title">Datos del cliente en el comprobante</h2>
+                </div>
+                <div class="atl-card-body">
+                    <div class="mb-3">
+                        <label asp-for="NombreCliente" class="form-label"></label>
+                        <input asp-for="NombreCliente" class="form-control" />
+                        <span asp-validation-for="NombreCliente" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-sm-5">
+                            <label asp-for="RTNCliente" class="form-label"></label>
+                            <input asp-for="RTNCliente" class="form-control atl-tabular" placeholder="Ej. 08011990123456" />
+                            <span asp-validation-for="RTNCliente" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-7">
+                            <label asp-for="DireccionCliente" class="form-label"></label>
+                            <input asp-for="DireccionCliente" class="form-control" placeholder="Ej. Col. Palmira, Tegucigalpa" />
+                            <span asp-validation-for="DireccionCliente" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="atl-card h-100">
+                <div class="atl-card-header">
+                    <h2 class="atl-card-title">Control de numeración CAI</h2>
+                </div>
+                <div class="atl-card-body">
+                    <div class="mb-3">
+                        <label asp-for="CAIId" class="form-label"></label>
+                        <select asp-for="CAIId" class="form-select atl-tabular" data-selector-cai disabled="@(!hayCaiVigente)">
+                            @if (!hayCaiVigente)
+                            {
+                                <option value="0">Sin autorizaciones CAI vigentes</option>
+                            }
+                            else
+                            {
+                                @foreach (var cai in previa.CaisVigentes)
+                                {
+                                    <option value="@cai.CAIId"
+                                            data-proximo="@cai.ProximoNumeroFactura"
+                                            data-vence="@cai.FechaLimiteEmision.ToString("dd/MM/yyyy")"
+                                            data-disponibles="@cai.CorrelativosDisponibles">
+                                        @cai.CodigoCAI (Vence @cai.FechaLimiteEmision.ToString("dd/MM/yyyy"))
+                                    </option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="CAIId" class="text-danger small"></span>
+                    </div>
+
+                    @if (hayCaiVigente)
+                    {
+                        var seleccionado = previa.CaisVigentes.FirstOrDefault(c => c.CAIId == Model.CAIId) ?? previa.CaisVigentes[0];
+                        <div class="p-3 rounded border bg-light bg-opacity-50 small">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-secondary">Próximo correlativo a asignar:</span>
+                                <span class="atl-tabular text-primary" data-cai-proximo>@seleccionado.ProximoNumeroFactura</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-secondary">Vigencia y disponibilidad:</span>
+                                <span class="atl-tabular" data-cai-meta>Hasta @seleccionado.FechaLimiteEmision.ToString("dd/MM/yyyy") · @seleccionado.CorrelativosDisponibles disponibles</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="atl-card mb-4">
+        <div class="atl-card-header">
+            <h2 class="atl-card-title">Detalle de servicios y conceptos a facturar</h2>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-agregar-linea>+ Agregar concepto</button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table atl-table">
+                <thead>
+                    <tr>
+                        <th scope="col" style="min-width: 260px;">Descripción del servicio</th>
+                        <th scope="col" style="width: 110px;">Cantidad</th>
+                        <th scope="col" style="width: 150px;">Precio unit. (L)</th>
+                        <th scope="col" style="width: 140px;">Descuento (L)</th>
+                        <th scope="col" style="width: 145px;">ISV</th>
+                        <th scope="col" class="text-end" style="width: 145px;">Total línea</th>
+                        <th scope="col" class="text-end" style="width: 70px;"></th>
+                    </tr>
+                </thead>
+                <tbody data-lineas-factura>
+                    @for (var i = 0; i < Model.Detalles.Count; i++)
+                    {
+                        var linea = Model.Detalles[i];
+                        <tr data-linea-item>
+                            <td>
+                                <input name="Detalles[@i].Descripcion"
+                                       value="@linea.Descripcion"
+                                       data-campo="Descripcion"
+                                       class="form-control form-control-sm"
+                                       maxlength="250"
+                                       placeholder="Descripción del trabajo o servicio"
+                                       required />
+                            </td>
+                            <td>
+                                <input name="Detalles[@i].Cantidad"
+                                       value="@linea.Cantidad.ToString("0.00", CultureInfo.InvariantCulture)"
+                                       data-campo="Cantidad"
+                                       type="number"
+                                       step="0.01"
+                                       min="0.01"
+                                       class="form-control form-control-sm atl-tabular"
+                                       required />
+                            </td>
+                            <td>
+                                <input name="Detalles[@i].PrecioUnitario"
+                                       value="@linea.PrecioUnitario.ToString("0.00", CultureInfo.InvariantCulture)"
+                                       data-campo="PrecioUnitario"
+                                       type="number"
+                                       step="0.01"
+                                       min="0"
+                                       class="form-control form-control-sm atl-tabular"
+                                       required />
+                            </td>
+                            <td>
+                                <input name="Detalles[@i].Descuento"
+                                       value="@linea.Descuento.ToString("0.00", CultureInfo.InvariantCulture)"
+                                       data-campo="Descuento"
+                                       type="number"
+                                       step="0.01"
+                                       min="0"
+                                       class="form-control form-control-sm atl-tabular"
+                                       required />
+                            </td>
+                            <td>
+                                <select name="Detalles[@i].PorcentajeImpuesto"
+                                        data-campo="PorcentajeImpuesto"
+                                        class="form-select form-select-sm atl-tabular">
+                                    <option value="15" selected="@(linea.PorcentajeImpuesto == 15m ? "selected" : null)">15% ISV</option>
+                                    <option value="0" selected="@(linea.PorcentajeImpuesto == 0m ? "selected" : null)">0% Exento</option>
+                                    <option value="18" selected="@(linea.PorcentajeImpuesto == 18m ? "selected" : null)">18% ISV</option>
+                                </select>
+                            </td>
+                            <td class="text-end atl-tabular" data-total-linea>L 0.00</td>
+                            <td class="text-end">
+                                <button type="button" class="btn btn-sm btn-outline-danger" data-quitar-linea title="Quitar concepto">&times;</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="atl-card-body border-top bg-light bg-opacity-50">
+            <div class="row justify-content-end">
+                <div class="col-md-5 col-lg-4">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-secondary">Subtotal bruto:</span>
+                        <span class="atl-tabular" data-resumen-subtotal>L 0.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-secondary">Descuento total:</span>
+                        <span class="atl-tabular" data-resumen-descuento>- L 0.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-2 pb-2 border-bottom">
+                        <span class="text-secondary">Impuesto total (ISV):</span>
+                        <span class="atl-tabular" data-resumen-impuesto>L 0.00</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Total a facturar:</span>
+                        <span class="fs-5 text-primary atl-tabular" data-resumen-total>L 0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary" disabled="@(!hayCaiVigente)">Emitir comprobante fiscal</button>
+        <a asp-controller="OrdenesTrabajo" asp-action="Detalles" asp-route-id="@previa.OrdenId" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/facturacion.js" asp-append-version="true"></script>
+}
+

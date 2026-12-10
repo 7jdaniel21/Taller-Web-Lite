@@ -1,0 +1,214 @@
+@model PortalClienteResumenDto
+@{
+    ViewData["Title"] = "Mi seguimiento";
+
+    string ClaseEstado(string estado) => estado switch
+    {
+        OrdenTrabajo.EstadoFinalizada => "atl-badge atl-badge-success",
+        OrdenTrabajo.EstadoEnProceso => "atl-badge atl-badge-progress",
+        _ => "atl-badge atl-badge-pending"
+    };
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Bienvenido, @(string.IsNullOrWhiteSpace(Model.ClienteNombre) ? User.Identity?.Name : Model.ClienteNombre)</h1>
+        <p class="atl-page-subtitle">Consulta en tiempo real el estado, línea de tiempo, evidencias fotográficas y facturas de tus vehículos.</p>
+    </div>
+</div>
+
+<section class="atl-kpi-grid mb-4" aria-label="Resumen de mi cuenta">
+    <div class="atl-kpi-card">
+        <div>
+            <div class="atl-kpi-label">Mis vehículos</div>
+            <div class="atl-kpi-value">@Model.TotalVehiculos</div>
+            <div class="atl-kpi-meta">Registrados en el taller</div>
+        </div>
+    </div>
+    <div class="atl-kpi-card">
+        <div>
+            <div class="atl-kpi-label">En taller ahora</div>
+            <div class="atl-kpi-value">@Model.OrdenesActivas</div>
+            <div class="atl-kpi-meta">Pendientes o en reparación</div>
+        </div>
+    </div>
+    <div class="atl-kpi-card">
+        <div>
+            <div class="atl-kpi-label">Finalizadas</div>
+            <div class="atl-kpi-value">@Model.OrdenesFinalizadas</div>
+            <div class="atl-kpi-meta">Historial completado</div>
+        </div>
+    </div>
+    <div class="atl-kpi-card atl-kpi-accent">
+        <div>
+            <div class="atl-kpi-label">Mis facturas</div>
+            <div class="atl-kpi-value">@Model.TotalFacturas</div>
+            <div class="atl-kpi-meta">Comprobantes emitidos</div>
+        </div>
+    </div>
+</section>
+
+<section class="atl-card mb-4" id="mis-ordenes">
+    <div class="atl-card-header">
+        <h2 class="atl-card-title">
+            <span>Seguimiento de mis reparaciones</span>
+            <span class="atl-badge atl-badge-order">@Model.Ordenes.Count</span>
+        </h2>
+        <span class="small text-secondary">Haz clic en cualquier orden para ver la línea de tiempo y evidencias del proceso.</span>
+    </div>
+
+    @if (Model.Ordenes.Count == 0)
+    {
+        <div class="atl-empty-state py-5">
+            <div class="atl-empty-title">Aún no tienes órdenes de trabajo registradas</div>
+            <p class="atl-empty-desc mb-0">Cuando ingreses un vehículo al taller, aquí podrás seguir cada etapa en vivo.</p>
+        </div>
+    }
+    else
+    {
+        <div class="atl-card-body">
+            <div class="row g-3">
+                @foreach (var orden in Model.Ordenes)
+                {
+                    <div class="col-lg-6">
+                        <article class="atl-track-card h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <span class="atl-badge atl-badge-order me-1">Orden #@orden.OrdenId</span>
+                                        <span class="atl-plate">@orden.VehiculoPlaca</span>
+                                    </div>
+                                    <span class="@ClaseEstado(orden.Estado)">
+                                        @(orden.FacturaEmitidaId.HasValue ? "Lista / Facturada" : orden.Estado)
+                                    </span>
+                                </div>
+
+                                <h3 class="h6 mb-1">@orden.VehiculoDescripcion</h3>
+                                <p class="small text-secondary mb-2">@orden.Servicio</p>
+
+                                <div class="small text-secondary mb-3">
+                                    <div><strong>Mecánico asignado:</strong> @orden.MecanicoNombre</div>
+                                    <div class="atl-tabular"><strong>Última actualización:</strong> @orden.UltimaActualizacion.ToString("dd/MM/yyyy HH:mm")</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span class="text-secondary">Progreso del servicio</span>
+                                        <span class="atl-tabular fw-semibold">@orden.PorcentajeProgreso%</span>
+                                    </div>
+                                    <div class="atl-progress-track">
+                                        <div class="atl-progress-fill @(orden.PorcentajeProgreso >= 90 ? "is-success" : string.Empty)" style="width: @orden.PorcentajeProgreso%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+                                <span class="small text-secondary atl-tabular">
+                                    @orden.TotalEvidencias evidencias · L @orden.Costo.ToString("N2")
+                                </span>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @if (orden.FacturaEmitidaId.HasValue)
+                                    {
+                                        <a asp-action="Factura" asp-route-id="@orden.FacturaEmitidaId.Value" class="btn btn-sm btn-outline-secondary">
+                                            Ver factura
+                                        </a>
+                                    }
+                                    <a asp-action="Orden" asp-route-id="@orden.OrdenId" class="btn btn-sm btn-primary">
+                                        Ver timeline y evidencias &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-5" id="mis-vehiculos">
+        <div class="atl-card h-100">
+            <div class="atl-card-header">
+                <h2 class="atl-card-title">Mis vehículos (@Model.Vehiculos.Count)</h2>
+            </div>
+            @if (Model.Vehiculos.Count == 0)
+            {
+                <div class="atl-empty-state py-4">
+                    <div class="atl-empty-title">Sin vehículos registrados</div>
+                    <p class="atl-empty-desc mb-0">El taller registrará tus vehículos al momento de la recepción.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table atl-table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Placa</th>
+                                <th scope="col">Vehículo</th>
+                                <th scope="col" class="text-end">Año</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var v in Model.Vehiculos)
+                            {
+                                <tr>
+                                    <td><span class="atl-plate">@v.Placa</span></td>
+                                    <td>@v.Marca @v.Modelo</td>
+                                    <td class="text-end atl-tabular">@v.Anio</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-7" id="mis-facturas">
+        <div class="atl-card h-100">
+            <div class="atl-card-header">
+                <h2 class="atl-card-title">Mis facturas (@Model.Facturas.Count)</h2>
+            </div>
+            @if (Model.Facturas.Count == 0)
+            {
+                <div class="atl-empty-state py-4">
+                    <div class="atl-empty-title">Sin facturas emitidas</div>
+                    <p class="atl-empty-desc mb-0">Tus comprobantes fiscales aparecerán aquí cuando finalice una reparación.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table atl-table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Número</th>
+                                <th scope="col">Fecha</th>
+                                <th scope="col">Orden</th>
+                                <th scope="col" class="text-end">Total</th>
+                                <th scope="col" class="text-end">Comprobante</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var f in Model.Facturas)
+                            {
+                                <tr>
+                                    <td class="font-monospace small">@f.NumeroFactura</td>
+                                    <td class="atl-tabular text-secondary">@f.FechaEmision.ToString("dd/MM/yyyy")</td>
+                                    <td><span class="atl-badge atl-badge-order">#@f.OrdenId</span></td>
+                                    <td class="text-end atl-tabular">L @f.Total.ToString("N2")</td>
+                                    <td class="text-end">
+                                        <a asp-action="Factura" asp-route-id="@f.FacturaId" class="btn btn-sm btn-outline-primary">Ver / Imprimir</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,118 @@
+@model ClienteDetalleDto
+@{
+    ViewData["Title"] = "Detalles de cliente";
+    var cliente = Model.Cliente;
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>@cliente.Nombre</h1>
+        <p class="atl-page-subtitle">Expediente de propietario #@cliente.ClienteId y padrón de vehículos asociados.</p>
+    </div>
+    <div class="atl-page-actions">
+        <a asp-action="Editar" asp-route-id="@cliente.ClienteId" class="btn btn-outline-primary">Editar cliente</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+    </div>
+</div>
+
+<div class="atl-card mb-4">
+    <div class="atl-card-header">
+        <h2 class="atl-card-title">Información de contacto</h2>
+        <span class="atl-badge atl-badge-order">Cliente #@cliente.ClienteId</span>
+    </div>
+    <div class="atl-card-body">
+        <dl class="row mb-0 atl-dl g-3">
+            <dt class="col-sm-3">Nombre completo</dt>
+            <dd class="col-sm-9">@cliente.Nombre</dd>
+
+            <dt class="col-sm-3">Teléfono</dt>
+            <dd class="col-sm-9 atl-tabular">@cliente.Telefono</dd>
+
+            <dt class="col-sm-3">Correo electrónico</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(cliente.Correo) ? "No registrado" : cliente.Correo)</dd>
+
+            <dt class="col-sm-3">Dirección</dt>
+            <dd class="col-sm-9">@(cliente.Direccion ?? "No registrada")</dd>
+
+            <dt class="col-sm-3">Ciudad</dt>
+            <dd class="col-sm-9 mb-0">@(cliente.Ciudad ?? "No registrada")</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="atl-card">
+    <div class="atl-card-header">
+        <h2 class="atl-card-title">
+            <span>Vehículos registrados</span>
+            <span class="atl-badge atl-badge-order">@Model.Vehiculos.Count</span>
+        </h2>
+        <a asp-controller="Vehiculos"
+           asp-action="Crear"
+           asp-route-clienteId="@cliente.ClienteId"
+           data-sin-ajax
+           class="btn btn-sm btn-primary">
+            + Agregar vehículo a este cliente
+        </a>
+    </div>
+
+    @if (Model.Vehiculos.Count == 0)
+    {
+        <div class="atl-empty-state py-4">
+            <div class="atl-empty-title">Este cliente aún no tiene vehículos</div>
+            <p class="atl-empty-desc">Registra un vehículo asociado a @cliente.Nombre para habilitar órdenes de trabajo.</p>
+            <a asp-controller="Vehiculos"
+               asp-action="Crear"
+               asp-route-clienteId="@cliente.ClienteId"
+               data-sin-ajax
+               class="btn btn-outline-primary btn-sm">
+                Registrar vehículo
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table atl-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Placa</th>
+                        <th scope="col">Marca</th>
+                        <th scope="col">Modelo</th>
+                        <th scope="col">Año</th>
+                        <th scope="col" class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vehiculo in Model.Vehiculos)
+                    {
+                        <tr>
+                            <td><span class="atl-plate">@vehiculo.Placa</span></td>
+                            <td>@vehiculo.Marca</td>
+                            <td>@vehiculo.Modelo</td>
+                            <td class="atl-tabular text-secondary">@vehiculo.Anio</td>
+                            <td>
+                                <div class="atl-table-actions">
+                                    <a asp-controller="OrdenesTrabajo"
+                                       asp-action="Crear"
+                                       asp-route-vehiculoId="@vehiculo.VehiculoId"
+                                       data-sin-ajax
+                                       class="btn btn-sm btn-outline-primary">
+                                        + Nueva orden
+                                    </a>
+                                    <a asp-controller="Vehiculos"
+                                       asp-action="Editar"
+                                       asp-route-id="@vehiculo.VehiculoId"
+                                       data-sin-ajax
+                                       class="btn btn-sm btn-outline-primary">
+                                        Editar vehículo
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+

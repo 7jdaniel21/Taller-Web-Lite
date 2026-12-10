@@ -1,0 +1,325 @@
+@using System.Security.Claims
+@{
+    var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var accionActual = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var nombreUsuario = User.Identity?.Name ?? "usuario";
+    var rolActual = User.FindFirstValue(ClaimTypes.Role) ?? Usuario.RolAdministrador;
+    var etiquetaRol = Usuario.ObtenerEtiquetaRol(rolActual);
+    var inicialUsuario = nombreUsuario.Length > 0 ? nombreUsuario[..1].ToUpperInvariant() : "U";
+
+    string ClaseNav(string controlador, string? accion = null)
+    {
+        var coincideCtrl = string.Equals(controladorActual, controlador, StringComparison.OrdinalIgnoreCase);
+        var coincideAcc = accion is null || string.Equals(accionActual, accion, StringComparison.OrdinalIgnoreCase);
+        return coincideCtrl && coincideAcc ? "atl-nav-link active" : "atl-nav-link";
+    }
+
+    string? AriaActual(string controlador, string? accion = null)
+    {
+        var coincideCtrl = string.Equals(controladorActual, controlador, StringComparison.OrdinalIgnoreCase);
+        var coincideAcc = accion is null || string.Equals(accionActual, accion, StringComparison.OrdinalIgnoreCase);
+        return coincideCtrl && coincideAcc ? "page" : null;
+    }
+}
+
+@if (User.IsInRole(Usuario.RolAdministrador))
+{
+    <nav class="atl-nav-scroll" aria-label="Menú de módulos del taller">
+        <div class="atl-nav-section">
+            <div class="atl-nav-heading">General</div>
+            <ul class="atl-nav-list">
+                <li>
+                    <a class="@ClaseNav("Home")" aria-current="@AriaActual("Home")" asp-controller="Home" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="7" height="9" x="3" y="3" rx="1" />
+                            <rect width="7" height="5" x="14" y="3" rx="1" />
+                            <rect width="7" height="9" x="14" y="12" rx="1" />
+                            <rect width="7" height="5" x="3" y="16" rx="1" />
+                        </svg>
+                        <span>Panel de inicio</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="atl-nav-section">
+            <div class="atl-nav-heading">Gestión y recepción</div>
+            <ul class="atl-nav-list">
+                <li>
+                    <a class="@ClaseNav("Clientes")" aria-current="@AriaActual("Clientes")" asp-controller="Clientes" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                        <span>Clientes</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="@ClaseNav("Vehiculos")" aria-current="@AriaActual("Vehiculos")" asp-controller="Vehiculos" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+                            <circle cx="7" cy="17" r="2" />
+                            <path d="M9 17h6" />
+                            <circle cx="17" cy="17" r="2" />
+                        </svg>
+                        <span>Vehículos</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="@ClaseNav("Mecanicos")" aria-current="@AriaActual("Mecanicos")" asp-controller="Mecanicos" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                        </svg>
+                        <span>Mecánicos</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="atl-nav-section">
+            <div class="atl-nav-heading">Operación y servicios</div>
+            <ul class="atl-nav-list">
+                <li>
+                    <a class="@ClaseNav("OrdenesTrabajo")" aria-current="@AriaActual("OrdenesTrabajo")" asp-controller="OrdenesTrabajo" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" x2="8" y1="13" y2="13" />
+                            <line x1="16" x2="8" y1="17" y2="17" />
+                        </svg>
+                        <span>Órdenes de trabajo</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="@ClaseNav("Servicios")" aria-current="@AriaActual("Servicios")" asp-controller="Servicios" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                        <span>Catálogo de servicios</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="atl-nav-section">
+            <div class="atl-nav-heading">Seguimiento técnico</div>
+            <ul class="atl-nav-list">
+                <li>
+                    <a class="@ClaseNav("Inspecciones")" aria-current="@AriaActual("Inspecciones")" asp-controller="Inspecciones" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                            <path d="m9 14 2 2 4-4" />
+                        </svg>
+                        <span>Inspecciones</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="@ClaseNav("ObservacionesOrden")" aria-current="@AriaActual("ObservacionesOrden")" asp-controller="ObservacionesOrden" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                            <path d="M8 9h8" />
+                            <path d="M8 13h6" />
+                        </svg>
+                        <span>Observaciones</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="atl-nav-section">
+            <div class="atl-nav-heading">Facturación y CAI</div>
+            <ul class="atl-nav-list">
+                <li>
+                    <a class="@ClaseNav("Facturas")" aria-current="@AriaActual("Facturas")" asp-controller="Facturas" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+                            <path d="M12 17.5v-11" />
+                        </svg>
+                        <span>Facturas</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="@ClaseNav("Cai")" aria-current="@AriaActual("Cai")" asp-controller="Cai" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                            <line x1="16" x2="16" y1="2" y2="6" />
+                            <line x1="8" x2="8" y1="2" y2="6" />
+                            <line x1="3" x2="21" y1="10" y2="10" />
+                        </svg>
+                        <span>Autorizaciones CAI</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="atl-nav-section">
+            <div class="atl-nav-heading">Seguridad y documentos</div>
+            <ul class="atl-nav-list">
+                <li>
+                    <a class="@(controladorActual == "Usuarios" && accionActual != "GestorDocumental" ? "atl-nav-link active" : "atl-nav-link")"
+                       aria-current="@(controladorActual == "Usuarios" && accionActual != "GestorDocumental" ? "page" : null)"
+                       asp-controller="Usuarios"
+                       asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <path d="m9 12 2 2 4-4" />
+                        </svg>
+                        <span>Usuarios y roles</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="@ClaseNav("Usuarios", "GestorDocumental")"
+                       aria-current="@AriaActual("Usuarios", "GestorDocumental")"
+                       asp-controller="Usuarios"
+                       asp-action="GestorDocumental">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+                        </svg>
+                        <span>Gestor File Browser</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+}
+else if (User.IsInRole(Usuario.RolMecanico))
+{
+    var estadoQuery = Context.Request.Query["estado"].ToString();
+    <nav class="atl-nav-scroll" aria-label="Menú del portal de mecánico">
+        <div class="atl-nav-section">
+            <div class="atl-nav-heading">Portal del mecánico</div>
+            <ul class="atl-nav-list">
+                <li>
+                    <a class="@(controladorActual == "PortalMecanico" && string.IsNullOrEmpty(estadoQuery) ? "atl-nav-link active" : "atl-nav-link")"
+                       asp-controller="PortalMecanico"
+                       asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                        </svg>
+                        <span>Mis órdenes asignadas</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="@(estadoQuery == OrdenTrabajo.EstadoPendiente ? "atl-nav-link active" : "atl-nav-link")"
+                       asp-controller="PortalMecanico"
+                       asp-action="Index"
+                       asp-route-estado="@OrdenTrabajo.EstadoPendiente">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                        <span>Pendientes</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="@(estadoQuery == OrdenTrabajo.EstadoEnProceso ? "atl-nav-link active" : "atl-nav-link")"
+                       asp-controller="PortalMecanico"
+                       asp-action="Index"
+                       asp-route-estado="@OrdenTrabajo.EstadoEnProceso">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                        </svg>
+                        <span>En proceso</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="@(estadoQuery == OrdenTrabajo.EstadoFinalizada ? "atl-nav-link active" : "atl-nav-link")"
+                       asp-controller="PortalMecanico"
+                       asp-action="Index"
+                       asp-route-estado="@OrdenTrabajo.EstadoFinalizada">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                        <span>Finalizadas</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+}
+else if (User.IsInRole(Usuario.RolCliente))
+{
+    <nav class="atl-nav-scroll" aria-label="Menú del portal del cliente">
+        <div class="atl-nav-section">
+            <div class="atl-nav-heading">Portal del cliente</div>
+            <ul class="atl-nav-list">
+                <li>
+                    <a class="@ClaseNav("PortalCliente", "Index")" asp-controller="PortalCliente" asp-action="Index">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                            <path d="M3 3v5h5" />
+                            <path d="M12 7v5l4 2" />
+                        </svg>
+                        <span>Mi seguimiento</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="atl-nav-link" href="@Url.Action("Index", "PortalCliente")#mis-ordenes">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" x2="8" y1="13" y2="13" />
+                            <line x1="16" x2="8" y1="17" y2="17" />
+                        </svg>
+                        <span>Mis reparaciones</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="atl-nav-link" href="@Url.Action("Index", "PortalCliente")#mis-vehiculos">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+                            <circle cx="7" cy="17" r="2" />
+                            <path d="M9 17h6" />
+                            <circle cx="17" cy="17" r="2" />
+                        </svg>
+                        <span>Mis vehículos</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="atl-nav-link" href="@Url.Action("Index", "PortalCliente")#mis-facturas">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+                            <path d="M12 17.5v-11" />
+                        </svg>
+                        <span>Mis facturas</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+}
+
+<div class="atl-sidebar-footer mt-auto">
+    <div class="atl-user-chip">
+        <span class="atl-user-avatar" aria-hidden="true">@inicialUsuario</span>
+        <div class="atl-user-meta">
+            <div class="atl-user-name">@nombreUsuario</div>
+            <div class="atl-user-role">@etiquetaRol</div>
+        </div>
+    </div>
+    <div class="d-grid gap-2">
+        <a asp-controller="Cuenta" asp-action="CambiarPassword" class="btn btn-outline-secondary btn-sm w-100">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>Cambiar contraseña</span>
+        </a>
+        <form asp-controller="Cuenta" asp-action="Salir" method="post">
+            <button type="submit" class="btn btn-outline-secondary btn-sm w-100">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" x2="9" y1="12" y2="12" />
+                </svg>
+                <span>Cerrar sesión</span>
+            </button>
+        </form>
+    </div>
+</div>

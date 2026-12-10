@@ -1,0 +1,340 @@
+@model OrdenDetalleDto
+@using System.Globalization
+@{
+    var orden = Model.Orden;
+    ViewData["Title"] = $"Orden #{orden.OrdenId}";
+    var catalogo = ViewBag.CatalogoServicios as IReadOnlyList<Servicio> ?? [];
+    var facturada = Model.FacturaEmitidaId.HasValue;
+
+    ViewData["PuedeSubirEvidencias"] = true;
+    ViewData["EvidenciasReturnUrl"] = Url.Action("Detalles", "OrdenesTrabajo", new { id = orden.OrdenId });
+
+    string ClaseEstado(string estado) => estado switch
+    {
+        OrdenTrabajo.EstadoFinalizada => "atl-badge atl-badge-success",
+        OrdenTrabajo.EstadoEnProceso => "atl-badge atl-badge-progress",
+        _ => "atl-badge atl-badge-pending"
+    };
+}
+
+<div class="atl-page-header">
+    <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h1 class="mb-0">Orden de trabajo #@orden.OrdenId</h1>
+            <span class="@ClaseEstado(orden.Estado)">@orden.Estado</span>
+        </div>
+        <p class="atl-page-subtitle">Registrada el @orden.Fecha.ToString("dd/MM/yyyy HH:mm") · @orden.VehiculoPlaca — @orden.VehiculoDescripcion</p>
+    </div>
+    <div class="atl-page-actions">
+        @if (facturada)
+        {
+            <a asp-controller="Facturas"
+               asp-action="Detalles"
+               asp-route-id="@Model.FacturaEmitidaId!.Value"
+               class="btn btn-primary">
+                Ver factura (@Model.NumeroFacturaEmitida)
+            </a>
+        }
+        else if (orden.Estado == OrdenTrabajo.EstadoFinalizada)
+        {
+            <a asp-controller="Facturas"
+               asp-action="Crear"
+               asp-route-ordenId="@orden.OrdenId"
+               class="btn btn-primary">
+                Generar factura
+            </a>
+        }
+
+        <a asp-action="Editar" asp-route-id="@orden.OrdenId" class="btn btn-outline-primary">Editar</a>
+        @if (!facturada)
+        {
+            <a asp-action="Eliminar" asp-route-id="@orden.OrdenId" class="btn btn-outline-danger">Eliminar</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+    </div>
+</div>
+
+@if (TempData["Exito"] is string exito)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+        @exito
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<partial name="_OrdenStepper" model="Model" />
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="atl-card h-100">
+            <div class="atl-card-header">
+                <h2 class="atl-card-title">Información general de la reparación</h2>
+                <span class="atl-tabular text-primary">Costo estimado: L @orden.Costo.ToString("N2")</span>
+            </div>
+            <div class="atl-card-body">
+                <dl class="row mb-0 atl-dl g-3">
+                    <dt class="col-sm-4">Propietario</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="Clientes" asp-action="Detalles" asp-route-id="@orden.ClienteId" class="text-primary">
+                            @orden.ClienteNombre
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-4">Vehículo</dt>
+                    <dd class="col-sm-8">
+                        <span class="atl-plate me-1">@orden.VehiculoPlaca</span>
+                        <span>@orden.VehiculoDescripcion</span>
+                    </dd>
+
+                    <dt class="col-sm-4">Mecánico asignado</dt>
+                    <dd class="col-sm-8">@orden.MecanicoNombre</dd>
+
+                    <dt class="col-sm-4">Resumen de trabajo</dt>
+                    <dd class="col-sm-8">@orden.Servicio</dd>
+
+                    <dt class="col-sm-4">Seguimiento vinculado</dt>
+                    <dd class="col-sm-8 mb-0 d-flex flex-wrap gap-2">
+                        <a asp-controller="Inspecciones" asp-action="Index" asp-route-ordenId="@orden.OrdenId" class="btn btn-sm btn-outline-secondary">
+                            Inspecciones (@Model.TotalInspecciones)
+                        </a>
+                        <a asp-controller="ObservacionesOrden" asp-action="Index" asp-route-ordenId="@orden.OrdenId" class="btn btn-sm btn-outline-secondary">
+                            Observaciones (@Model.TotalObservaciones)
+                        </a>
+                        <a href="#evidencias-orden" class="btn btn-sm btn-outline-secondary">
+                            Evidencias (@Model.TotalEvidencias)
+                        </a>
+                        <a href="#timeline-proceso" class="btn btn-sm btn-outline-secondary">
+                            Timeline (@Model.Timeline.Count)
+                        </a>
+                        <a href="#historial-estados" class="btn btn-sm btn-outline-secondary">
+                            Historial de estados (@Model.TotalCambiosEstado)
+                        </a>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="atl-card h-100">
+            <div class="atl-card-header">
+                <h2 class="atl-card-title">Actualizar estado operativo</h2>
+            </div>
+            <div class="atl-card-body">
+                @if (facturada)
+                {
+                    <p class="text-secondary small mb-3">
+                        Esta orden ya cuenta con la factura activa <strong>@Model.NumeroFacturaEmitida</strong> y permanece cerrada en estado <strong>Finalizada</strong>.
+                    </p>
+                    <a asp-controller="Facturas"
+                       asp-action="Detalles"
+                       asp-route-id="@Model.FacturaEmitidaId!.Value"
+                       class="btn btn-outline-primary btn-sm">
+                        Consultar e imprimir comprobante
+                    </a>
+                }
+                else
+                {
+                    <form asp-action="CambiarEstado" asp-route-id="@orden.OrdenId" method="post">
+                        <div class="mb-3">
+                            <label for="estado-nuevo" class="form-label">Estado de la orden</label>
+                            <select id="estado-nuevo" name="EstadoNuevo" class="form-select">
+                                @foreach (var est in OrdenTrabajo.EstadosPermitidos)
+                                {
+                                    <option value="@est" selected="@(est == orden.Estado ? "selected" : null)">@est</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="observacion-estado" class="form-label">Observación para el historial (opcional)</label>
+                            <input id="observacion-estado" name="Observacion" class="form-control" maxlength="250" placeholder="Ej. Repuestos instalados y prueba de ruta completada" />
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary w-100">Guardar cambio de estado</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="atl-card mb-4">
+    <div class="atl-card-header">
+        <h2 class="atl-card-title">
+            <span>Desglose de servicios aplicados</span>
+            <span class="atl-badge atl-badge-order">@Model.Servicios.Count</span>
+        </h2>
+        <span class="small text-secondary">Al detallar servicios, el costo estimado de la orden se sincroniza con el subtotal.</span>
+    </div>
+
+    @if (Model.Servicios.Count == 0)
+    {
+        <div class="atl-empty-state py-4">
+            <div class="atl-empty-title">Sin servicios detallados aún</div>
+            <p class="atl-empty-desc mb-0">Agrega uno o varios servicios del catálogo para desglosar la orden y trasladarlos automáticamente a la factura.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table atl-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Servicio del catálogo</th>
+                        <th scope="col">Detalle específico</th>
+                        <th scope="col" class="text-end">Costo estimado</th>
+                        @if (!facturada)
+                        {
+                            <th scope="col" class="text-end">Acción</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Servicios)
+                    {
+                        <tr>
+                            <td>@item.ServicioNombre</td>
+                            <td class="text-secondary">@(string.IsNullOrWhiteSpace(item.Detalle) ? "—" : item.Detalle)</td>
+                            <td class="text-end atl-tabular">L @item.CostoEstimado.ToString("N2")</td>
+                            @if (!facturada)
+                            {
+                                <td class="text-end">
+                                    <form asp-action="QuitarServicio"
+                                          asp-route-id="@orden.OrdenId"
+                                          asp-route-ordenServicioId="@item.OrdenServicioId"
+                                          method="post"
+                                          class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button>
+                                    </form>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="border-top">
+                        <td colspan="2" class="text-end text-secondary">Suma de servicios detallados:</td>
+                        <td class="text-end atl-tabular text-primary">L @Model.Servicios.Sum(x => x.CostoEstimado).ToString("N2")</td>
+                        @if (!facturada)
+                        {
+                            <td></td>
+                        }
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+
+    @if (!facturada)
+    {
+        <div class="atl-card-body border-top bg-light bg-opacity-50">
+            @if (catalogo.Count == 0)
+            {
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span class="text-secondary small">Aún no hay servicios registrados en el catálogo para asociar a esta orden.</span>
+                    <a asp-controller="Servicios" asp-action="Crear" class="btn btn-sm btn-outline-primary">+ Crear servicio en catálogo</a>
+                </div>
+            }
+            else
+            {
+                <form asp-action="AgregarServicio" asp-route-id="@orden.OrdenId" method="post" class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label for="selector-servicio-orden" class="form-label">Agregar servicio del catálogo</label>
+                        <select id="selector-servicio-orden" name="ServicioId" class="form-select" data-selector-servicio required>
+                            <option value="">Selecciona un servicio...</option>
+                            @foreach (var srv in catalogo)
+                            {
+                                <option value="@srv.ServicioId"
+                                        data-precio="@srv.PrecioReferencia.ToString("0.00", CultureInfo.InvariantCulture)">
+                                    @srv.Nombre — Ref. L @srv.PrecioReferencia.ToString("N2")
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="detalle-servicio-orden" class="form-label">Nota específica (opcional)</label>
+                        <input id="detalle-servicio-orden" name="Detalle" class="form-control" maxlength="250" placeholder="Ej. Incluye limpieza de mordazas" />
+                    </div>
+                    <div class="col-md-3">
+                        <label for="costo-servicio-orden" class="form-label">Costo estimado (L)</label>
+                        <div class="d-flex gap-2">
+                            <input id="costo-servicio-orden"
+                                   name="CostoEstimado"
+                                   type="number"
+                                   step="0.01"
+                                   min="0"
+                                   value="0.00"
+                                   data-costo-servicio
+                                   class="form-control atl-tabular"
+                                   required />
+                            <button type="submit" class="btn btn-primary flex-shrink-0">Agregar</button>
+                        </div>
+                    </div>
+                </form>
+            }
+        </div>
+    }
+</div>
+
+<partial name="_OrdenEvidencias" model="Model" />
+
+<div class="mb-4">
+    <partial name="_OrdenTimeline" model="Model" />
+</div>
+
+<div class="atl-card" id="historial-estados">
+    <div class="atl-card-header">
+        <h2 class="atl-card-title">
+            <span>Historial de cambios de estado</span>
+            <span class="atl-badge atl-badge-order">@Model.HistorialEstados.Count</span>
+        </h2>
+        <span class="small text-secondary">Registro cronológico de transiciones operativas de la orden.</span>
+    </div>
+
+    @if (Model.HistorialEstados.Count == 0)
+    {
+        <div class="atl-empty-state py-4">
+            <div class="atl-empty-title">Sin transiciones de estado registradas</div>
+            <p class="atl-empty-desc mb-0">
+                La orden permanece en su estado inicial (<strong>@orden.Estado</strong>) desde su registro el @orden.Fecha.ToString("dd/MM/yyyy HH:mm").
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table atl-table">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Fecha y hora</th>
+                        <th scope="col">Transición</th>
+                        <th scope="col">Observación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.HistorialEstados.Count; i++)
+                    {
+                        var cambio = Model.HistorialEstados[i];
+                        <tr>
+                            <td class="atl-tabular text-secondary">@(i + 1)</td>
+                            <td class="atl-tabular text-secondary">@cambio.FechaCambio.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <div class="d-inline-flex flex-wrap align-items-center gap-2">
+                                    <span class="@ClaseEstado(cambio.EstadoAnterior)">@cambio.EstadoAnterior</span>
+                                    <span class="text-secondary" aria-hidden="true">&rarr;</span>
+                                    <span class="@ClaseEstado(cambio.EstadoNuevo)">@cambio.EstadoNuevo</span>
+                                </div>
+                            </td>
+                            <td class="text-secondary">@(string.IsNullOrWhiteSpace(cambio.Observacion) ? "—" : cambio.Observacion)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/facturacion.js" asp-append-version="true"></script>
+}
+

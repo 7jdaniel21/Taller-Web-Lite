@@ -1,0 +1,61 @@
+@model Cliente
+@{
+    var accion = (string)ViewData["Accion"]!;
+    var id = accion == "Editar" ? (int?)Model.ClienteId : null;
+    ViewData["Title"] = accion == "Crear" ? "Agregar cliente" : "Editar cliente";
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="atl-page-subtitle">Completa la información personal y de contacto del propietario.</p>
+    </div>
+</div>
+
+<div class="atl-card atl-form-narrow">
+    <div class="atl-card-body atl-card-body-lg">
+        <form asp-action="@accion" asp-route-id="@id" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label">Nombre completo</label>
+                <input asp-for="Nombre" class="form-control" placeholder="Ej. Carlos Roberto Martínez" />
+                <span asp-validation-for="Nombre" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="Telefono" class="form-label">Teléfono</label>
+                    <input asp-for="Telefono" type="tel" class="form-control atl-tabular" placeholder="Ej. 9988-7766" />
+                    <span asp-validation-for="Telefono" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Correo" class="form-label">Correo electrónico</label>
+                    <input asp-for="Correo" type="email" class="form-control" placeholder="ejemplo@correo.com" />
+                    <span asp-validation-for="Correo" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <fieldset class="mb-4">
+                <legend class="h6 mb-3">Ubicación <span class="fw-normal text-secondary">(opcional)</span></legend>
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label asp-for="Direccion" class="form-label"></label>
+                        <input asp-for="Direccion" class="form-control" placeholder="Ej. Colonia y calle" />
+                        <span asp-validation-for="Direccion" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Ciudad" class="form-label"></label>
+                        <input asp-for="Ciudad" class="form-control" placeholder="Ej. Tegucigalpa" />
+                        <span asp-validation-for="Ciudad" class="text-danger small"></span>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                <button type="submit" class="btn btn-primary">Guardar cliente</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,175 @@
+@model IReadOnlyList<OrdenListadoDto>
+@{
+    ViewData["Title"] = "Órdenes de trabajo";
+    var estadosFiltro = ViewBag.EstadosFiltro as SelectList;
+    var mecanicosFiltro = ViewBag.MecanicosFiltro as SelectList;
+    var filtroActivo = ViewData["FiltroActivo"] as bool? ?? false;
+
+    string ClaseEstado(string estado) => estado switch
+    {
+        OrdenTrabajo.EstadoFinalizada => "atl-badge atl-badge-success",
+        OrdenTrabajo.EstadoEnProceso => "atl-badge atl-badge-progress",
+        _ => "atl-badge atl-badge-pending"
+    };
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Órdenes de trabajo</h1>
+        <p class="atl-page-subtitle">Control central de reparaciones asignadas por vehículo, mecánico, estado y facturación.</p>
+    </div>
+    <div class="atl-page-actions">
+        <a asp-controller="Servicios" asp-action="Index" class="btn btn-outline-secondary">Catálogo de servicios</a>
+        <a asp-action="Crear" class="btn btn-primary">+ Nueva orden</a>
+    </div>
+</div>
+
+@if (TempData["Exito"] is string exito)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+        @exito
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<div class="atl-card">
+    @if (Model.Count == 0 && !filtroActivo)
+    {
+        <div class="atl-empty-state">
+            <div class="atl-empty-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" x2="8" y1="13" y2="13" />
+                    <line x1="16" x2="8" y1="17" y2="17" />
+                </svg>
+            </div>
+            <div class="atl-empty-title">Aún no hay órdenes de trabajo registradas</div>
+            <p class="atl-empty-desc">Crea una orden asignando un vehículo y un mecánico para iniciar el seguimiento de reparación.</p>
+            <a asp-action="Crear" class="btn btn-primary">Crear primera orden</a>
+        </div>
+    }
+    else
+    {
+        <div class="atl-toolbar"
+             data-busqueda
+             data-modulo="ordenes"
+             data-consulta-url="@Url.Action("Consultar")"
+             hidden>
+            <div class="atl-toolbar-filters">
+                <div class="atl-search-field">
+                    <label for="buscar-registros" class="visually-hidden">Buscar órdenes</label>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <input id="buscar-registros" name="q" type="search" class="form-control" placeholder="Buscar por #orden, placa, cliente, mecánico o servicio..." autocomplete="off" />
+                </div>
+
+                @if (estadosFiltro is not null)
+                {
+                    <div>
+                        <label for="filtro-estado-orden" class="visually-hidden">Filtrar por estado</label>
+                        <select id="filtro-estado-orden"
+                                name="estado"
+                                class="form-select atl-filter-select"
+                                data-filtro="estado"
+                                asp-items="estadosFiltro">
+                            <option value="">Todos los estados</option>
+                        </select>
+                    </div>
+                }
+
+                @if (mecanicosFiltro is not null)
+                {
+                    <div>
+                        <label for="filtro-mecanico-orden" class="visually-hidden">Filtrar por mecánico</label>
+                        <select id="filtro-mecanico-orden"
+                                name="mecanicoId"
+                                class="form-select atl-filter-select"
+                                data-filtro="mecanicoId"
+                                asp-items="mecanicosFiltro">
+                            <option value="">Todos los mecánicos</option>
+                        </select>
+                    </div>
+                }
+            </div>
+
+            <div class="atl-toolbar-meta">
+                <span class="atl-ajax-status" data-estado-ajax hidden>
+                    <span class="atl-ajax-spinner" aria-hidden="true"></span>
+                    <span>Consultando...</span>
+                </span>
+                <span class="text-secondary small atl-tabular"
+                      data-conteo
+                      data-total-base="@(filtroActivo ? "" : Model.Count.ToString())">
+                    @(filtroActivo
+                        ? (Model.Count == 1 ? "1 coincidencia" : $"{Model.Count} coincidencias")
+                        : $"Total: {Model.Count}")
+                </span>
+            </div>
+        </div>
+
+        <div class="alert alert-danger m-3 mb-0" role="alert" data-error-ajax hidden></div>
+
+        <div class="table-responsive">
+            <table class="table atl-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Orden</th>
+                        <th scope="col">Vehículo / Cliente</th>
+                        <th scope="col">Mecánico</th>
+                        <th scope="col">Servicio resumido</th>
+                        <th scope="col">Costo est.</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col" class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody data-registros>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="atl-badge atl-badge-order">#@item.OrdenId</span>
+                                <div class="small text-secondary atl-tabular mt-1">@item.Fecha.ToString("dd/MM/yyyy HH:mm")</div>
+                            </td>
+                            <td>
+                                <div><span class="atl-plate">@item.VehiculoPlaca</span> <span class="small text-secondary">@item.VehiculoDescripcion</span></div>
+                                <div class="small text-secondary">@item.ClienteNombre</div>
+                            </td>
+                            <td>@item.MecanicoNombre</td>
+                            <td>
+                                <div>@item.Servicio</div>
+                                @if (item.CantidadServicios > 0)
+                                {
+                                    <span class="small text-secondary">@item.CantidadServicios @(item.CantidadServicios == 1 ? "servicio detallado" : "servicios detallados")</span>
+                                }
+                            </td>
+                            <td class="atl-tabular">L @item.Costo.ToString("N2")</td>
+                            <td><span class="@ClaseEstado(item.Estado)">@item.Estado</span></td>
+                            <td>
+                                <div class="atl-table-actions">
+                                    <a asp-action="Detalles" asp-route-id="@item.OrdenId" class="btn btn-sm btn-outline-primary">Gestionar</a>
+                                    @if (item.FacturaEmitidaId.HasValue)
+                                    {
+                                        <a asp-controller="Facturas" asp-action="Detalles" asp-route-id="@item.FacturaEmitidaId.Value" class="btn btn-sm btn-outline-secondary">Factura</a>
+                                    }
+                                    else if (item.Estado == OrdenTrabajo.EstadoFinalizada)
+                                    {
+                                        <a asp-controller="Facturas" asp-action="Crear" asp-route-ordenId="@item.OrdenId" class="btn btn-sm btn-primary">Facturar</a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="atl-empty-state py-4" data-sin-resultados hidden="@(Model.Count != 0)">
+            <div class="atl-empty-title">Sin coincidencias</div>
+            <p class="atl-empty-desc mb-0">No hay órdenes de trabajo que coincidan con la consulta actual.</p>
+        </div>
+    }
+</div>
+

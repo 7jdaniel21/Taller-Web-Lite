@@ -1,0 +1,59 @@
+@model IReadOnlyList<OrdenListadoDto>
+@{
+    ViewData["Title"] = "Seleccionar orden a facturar";
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Emitir factura desde orden</h1>
+        <p class="atl-page-subtitle">Selecciona una orden de trabajo en estado Finalizada pendiente de facturación.</p>
+    </div>
+    <div class="atl-page-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver a facturas</a>
+    </div>
+</div>
+
+<div class="atl-card">
+    @if (Model.Count == 0)
+    {
+        <div class="atl-empty-state">
+            <div class="atl-empty-title">No hay órdenes finalizadas pendientes de facturar</div>
+            <p class="atl-empty-desc">Para emitir un comprobante, primero marca una orden de trabajo como <strong>Finalizada</strong> en el módulo de Órdenes.</p>
+            <a asp-controller="OrdenesTrabajo" asp-action="Index" class="btn btn-primary">Ir a Órdenes de trabajo</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table atl-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Orden</th>
+                        <th scope="col">Vehículo / Propietario</th>
+                        <th scope="col">Servicio resumido</th>
+                        <th scope="col">Costo estimado</th>
+                        <th scope="col" class="text-end">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><span class="atl-badge atl-badge-order">#@item.OrdenId</span></td>
+                            <td>
+                                <div><span class="atl-plate">@item.VehiculoPlaca</span> <span class="small text-secondary">@item.VehiculoDescripcion</span></div>
+                                <div class="small text-secondary">@item.ClienteNombre</div>
+                            </td>
+                            <td>@item.Servicio</td>
+                            <td class="atl-tabular">L @item.Costo.ToString("N2")</td>
+                            <td class="text-end">
+                                <a asp-action="Crear" asp-route-ordenId="@item.OrdenId" class="btn btn-sm btn-primary">Preparar factura &rarr;</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+

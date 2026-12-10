@@ -1,0 +1,30 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error del sistema";
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Ocurrió un problema inesperado</h1>
+        <p class="atl-page-subtitle">No fue posible completar la solicitud en este momento.</p>
+    </div>
+</div>
+
+<div class="atl-card atl-danger-card atl-form-narrow">
+    <div class="atl-card-body atl-card-body-lg">
+        <p class="mb-3">
+            Verifica que <strong>AutoTallerLite.Api</strong> y la base de datos SQL Server estén en ejecución e inténtalo nuevamente.
+        </p>
+
+        @if (Model.ShowRequestId)
+        {
+            <p class="small text-secondary mb-4">
+                Identificador de seguimiento: <code class="atl-tabular">@Model.RequestId</code>
+            </p>
+        }
+
+        <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Volver al panel de inicio</a>
+        </div>
+    </div>
+</div>

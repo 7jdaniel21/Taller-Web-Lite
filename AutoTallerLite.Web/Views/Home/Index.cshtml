@@ -1,0 +1,203 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Panel de inicio";
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Administración del taller</h1>
+        <p class="atl-page-subtitle">Resumen operativo de flota, órdenes de reparación, seguimiento técnico y facturación CAI.</p>
+    </div>
+    <div class="atl-page-actions">
+        <a asp-controller="Vehiculos" asp-action="Crear" class="btn btn-outline-primary">
+            <span>+ Registrar vehículo</span>
+        </a>
+        <a asp-controller="OrdenesTrabajo" asp-action="Crear" class="btn btn-primary">
+            <span>+ Nueva orden de trabajo</span>
+        </a>
+    </div>
+</div>
+
+<section aria-label="Indicadores generales" class="atl-kpi-grid">
+    <a asp-controller="OrdenesTrabajo" asp-action="Index" class="atl-kpi-card">
+        <div>
+            <div class="atl-kpi-label">Órdenes de trabajo</div>
+            <div class="atl-kpi-value">@Model.TotalOrdenes</div>
+            <div class="atl-kpi-meta atl-tabular">@Model.OrdenesPendientes pend. · @Model.OrdenesEnProceso en proc. · @Model.OrdenesFinalizadas fin.</div>
+        </div>
+        <span class="atl-kpi-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" x2="8" y1="13" y2="13" />
+                <line x1="16" x2="8" y1="17" y2="17" />
+            </svg>
+        </span>
+    </a>
+
+    <a asp-controller="Vehiculos" asp-action="Index" class="atl-kpi-card">
+        <div>
+            <div class="atl-kpi-label">Flota y clientes</div>
+            <div class="atl-kpi-value">@Model.TotalVehiculos</div>
+            <div class="atl-kpi-meta atl-tabular">@Model.TotalClientes clientes · @Model.TotalMecanicos mecánicos</div>
+        </div>
+        <span class="atl-kpi-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+                <circle cx="7" cy="17" r="2" />
+                <path d="M9 17h6" />
+                <circle cx="17" cy="17" r="2" />
+            </svg>
+        </span>
+    </a>
+
+    <a asp-controller="Servicios" asp-action="Index" class="atl-kpi-card">
+        <div>
+            <div class="atl-kpi-label">Catálogo y seguimiento</div>
+            <div class="atl-kpi-value">@Model.TotalServicios</div>
+            <div class="atl-kpi-meta atl-tabular">@Model.TotalInspecciones inspecciones · @Model.TotalObservaciones notas</div>
+        </div>
+        <span class="atl-kpi-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+            </svg>
+        </span>
+    </a>
+
+    <a asp-controller="Facturas" asp-action="Index" class="atl-kpi-card atl-kpi-accent">
+        <div>
+            <div class="atl-kpi-label">Facturas emitidas</div>
+            <div class="atl-kpi-value">@Model.TotalFacturasEmitidas</div>
+            <div class="atl-kpi-meta">@(Model.HayCaiVigente ? "CAI activo y vigente" : "Requiere CAI vigente")</div>
+        </div>
+        <span class="atl-kpi-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+                <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" />
+                <path d="M12 17.5v-11" />
+            </svg>
+        </span>
+    </a>
+</section>
+
+<section class="mb-4" aria-labelledby="modulos-titulo">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 id="modulos-titulo" class="h5 mb-0">Módulos operativos</h2>
+    </div>
+
+    <div class="atl-module-grid">
+        <a asp-controller="OrdenesTrabajo" asp-action="Index" class="atl-module-card">
+            <div>
+                <div class="atl-module-card-title">Órdenes de trabajo</div>
+                <p class="atl-module-card-desc">Asigna vehículos y mecánicos, desglosa servicios aplicados y controla estados de reparación.</p>
+            </div>
+            <span class="atl-module-card-cta">Gestionar órdenes &rarr;</span>
+        </a>
+
+        <a asp-controller="Servicios" asp-action="Index" class="atl-module-card">
+            <div>
+                <div class="atl-module-card-title">Catálogo de servicios</div>
+                <p class="atl-module-card-desc">Administra los tipos de servicio y precios de referencia en Lempiras para cotizar órdenes.</p>
+            </div>
+            <span class="atl-module-card-cta">Abrir catálogo &rarr;</span>
+        </a>
+
+        <a asp-controller="Facturas" asp-action="Index" class="atl-module-card">
+            <div>
+                <div class="atl-module-card-title">Facturación</div>
+                <p class="atl-module-card-desc">Emite comprobantes desde órdenes finalizadas con cálculo de ISV e impresión limpia.</p>
+            </div>
+            <span class="atl-module-card-cta">Ver comprobantes &rarr;</span>
+        </a>
+
+        <a asp-controller="Cai" asp-action="Index" class="atl-module-card">
+            <div>
+                <div class="atl-module-card-title">Autorizaciones CAI</div>
+                <p class="atl-module-card-desc">Controla códigos CAI, rangos de correlativos autorizados y fechas límite de emisión.</p>
+            </div>
+            <span class="atl-module-card-cta">Administrar CAI &rarr;</span>
+        </a>
+
+        <a asp-controller="Clientes" asp-action="Index" class="atl-module-card">
+            <div>
+                <div class="atl-module-card-title">Clientes y vehículos</div>
+                <p class="atl-module-card-desc">Directorio de propietarios registrados y padrón vehicular con validación de placa única.</p>
+            </div>
+            <span class="atl-module-card-cta">Abrir directorio &rarr;</span>
+        </a>
+
+        <a asp-controller="Inspecciones" asp-action="Index" class="atl-module-card">
+            <div>
+                <div class="atl-module-card-title">Inspecciones y observaciones</div>
+                <p class="atl-module-card-desc">Consulta revisiones de ingreso, kilometraje y bitácora de hallazgos técnicos por orden.</p>
+            </div>
+            <span class="atl-module-card-cta">Ver seguimiento &rarr;</span>
+        </a>
+
+        <a asp-controller="Usuarios" asp-action="Index" class="atl-module-card">
+            <div>
+                <div class="atl-module-card-title">Usuarios y roles</div>
+                <p class="atl-module-card-desc">Asigna cuentas de Administrador, Mecánico y Cliente vinculadas a sus expedientes y portales.</p>
+            </div>
+            <span class="atl-module-card-cta">Gestionar accesos &rarr;</span>
+        </a>
+
+        <a asp-controller="Usuarios" asp-action="GestorDocumental" class="atl-module-card">
+            <div>
+                <div class="atl-module-card-title">Gestor documental File Browser</div>
+                <p class="atl-module-card-desc">Supervisa el almacenamiento de evidencias fotográficas/PDF y abre File Browser Open Source.</p>
+            </div>
+            <span class="atl-module-card-cta">Ver estado documental &rarr;</span>
+        </a>
+    </div>
+</section>
+
+<section class="atl-card" aria-labelledby="inspecciones-recientes-titulo">
+    <div class="atl-card-header">
+        <h2 id="inspecciones-recientes-titulo" class="atl-card-title">Últimas inspecciones registradas</h2>
+        <a asp-controller="Inspecciones" asp-action="Crear" class="btn btn-sm btn-outline-primary">Registrar inspección</a>
+    </div>
+
+    @if (Model.UltimasInspecciones.Count == 0)
+    {
+        <div class="atl-empty-state py-4">
+            <div class="atl-empty-title">Sin inspecciones recientes</div>
+            <p class="atl-empty-desc mb-0">Cuando se registren revisiones de vehículos aparecerán aquí en orden cronológico.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table atl-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Orden</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Kilometraje</th>
+                        <th scope="col">Condición general</th>
+                        <th scope="col" class="text-end">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.UltimasInspecciones)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="OrdenesTrabajo"
+                                   asp-action="Detalles"
+                                   asp-route-id="@item.OrdenId"
+                                   class="atl-badge atl-badge-order">#@item.OrdenId</a>
+                            </td>
+                            <td class="atl-tabular text-secondary">@item.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="atl-tabular">@item.Kilometraje.ToString("N0") km</td>
+                            <td>@item.CondicionGeneral</td>
+                            <td class="text-end">
+                                <a asp-controller="Inspecciones" asp-action="Detalles" asp-route-id="@item.InspeccionId" class="btn btn-sm btn-outline-primary">Ver ficha</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

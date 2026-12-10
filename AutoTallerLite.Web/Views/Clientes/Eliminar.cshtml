@@ -1,0 +1,27 @@
+@model Cliente
+@{
+    ViewData["Title"] = "Eliminar cliente";
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Eliminar cliente</h1>
+        <p class="atl-page-subtitle">Confirma la eliminación permanente del registro seleccionado.</p>
+    </div>
+</div>
+
+<div class="atl-card atl-danger-card atl-danger-narrow">
+    <div class="atl-card-body atl-card-body-lg">
+        <p class="mb-3">
+            ¿Confirmas que deseas eliminar al cliente <strong>@Model.Nombre</strong>?
+            Esta acción solo se completará si no tiene vehículos ni facturas asociadas.
+        </p>
+
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" role="alert"></div>
+
+        <form asp-action="Eliminar" asp-route-id="@Model.ClienteId" method="post" class="d-flex flex-wrap gap-2 pt-2 border-top">
+            <button type="submit" class="btn btn-danger">Confirmar eliminación</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>

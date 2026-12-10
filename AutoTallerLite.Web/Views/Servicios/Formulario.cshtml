@@ -1,0 +1,52 @@
+@model Servicio
+@{
+    var accion = (string)ViewData["Accion"]!;
+    var id = accion == "Editar" ? (int?)Model.ServicioId : null;
+    ViewData["Title"] = accion == "Crear" ? "Agregar servicio" : "Editar servicio";
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="atl-page-subtitle">Define el nombre comercial, alcance técnico y precio sugerido en Lempiras.</p>
+    </div>
+</div>
+
+<div class="atl-card atl-form-narrow">
+    <div class="atl-card-body atl-card-body-lg">
+        <form asp-action="@accion" asp-route-id="@id" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label"></label>
+                <input asp-for="Nombre" class="form-control" placeholder="Ej. Cambio de aceite sintético y filtro" />
+                <span asp-validation-for="Nombre" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Descripcion" class="form-label"></label>
+                <textarea asp-for="Descripcion" class="form-control" rows="3" placeholder="Detalle opcional de las tareas incluidas..."></textarea>
+                <span asp-validation-for="Descripcion" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="PrecioReferencia" class="form-label"></label>
+                <div class="input-group">
+                    <span class="input-group-text">L</span>
+                    <input asp-for="PrecioReferencia" type="number" step="0.01" min="0" class="form-control atl-tabular" placeholder="0.00" />
+                </div>
+                <span asp-validation-for="PrecioReferencia" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                <button type="submit" class="btn btn-primary">Guardar servicio</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

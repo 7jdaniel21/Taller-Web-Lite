@@ -1,0 +1,112 @@
+@model FacturaDetalleDto
+@{
+    ViewData["Title"] = $"Factura {Model.NumeroFactura}";
+    var anulada = Model.Estado == Factura.EstadoAnulada;
+}
+
+<div class="atl-page-header atl-no-print">
+    <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h1 class="mb-0">Comprobante @Model.NumeroFactura</h1>
+            <span class="atl-badge @(anulada ? "atl-badge-pending" : "atl-badge-success")">@Model.Estado</span>
+        </div>
+        <p class="atl-page-subtitle">Emitido el @Model.FechaEmision.ToString("dd/MM/yyyy HH:mm") · Orden #@Model.OrdenId</p>
+    </div>
+    <div class="atl-page-actions">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir comprobante</button>
+        <a asp-action="Orden" asp-route-id="@Model.OrdenId" class="btn btn-outline-primary">Ver seguimiento</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver a mi portal</a>
+    </div>
+</div>
+
+<div class="atl-card atl-invoice-sheet">
+    <div class="atl-card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-4 border-bottom">
+            <div>
+                <img src="~/img/logo-at-lite.png" asp-append-version="true" alt="AutoTaller Lite" style="height: 42px;" class="mb-2" />
+                <div class="small text-secondary">AutoTaller Lite — Servicios de Mecánica Automotriz</div>
+                <div class="small text-secondary">CAI: <span class="font-monospace">@Model.CodigoCAI</span></div>
+                <div class="small text-secondary">Rango autorizado: <span class="font-monospace">@Model.RangoAutorizadoTexto</span></div>
+                <div class="small text-secondary">Fecha límite emisión: @Model.FechaLimiteEmisionCAI.ToString("dd/MM/yyyy")</div>
+            </div>
+            <div class="text-sm-end">
+                <div class="text-uppercase small text-secondary fw-semibold">Factura</div>
+                <div class="h5 font-monospace mb-1">@Model.NumeroFactura</div>
+                <div class="small text-secondary atl-tabular">Fecha: @Model.FechaEmision.ToString("dd/MM/yyyy HH:mm")</div>
+                <div class="small text-secondary">Estado: <strong>@Model.Estado</strong></div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4 small">
+            <div class="col-md-6">
+                <div class="text-uppercase text-secondary fw-semibold mb-1">Facturado a</div>
+                <div class="fw-semibold text-dark">@Model.NombreCliente</div>
+                @if (!string.IsNullOrWhiteSpace(Model.RTNCliente))
+                {
+                    <div>RTN: <span class="font-monospace">@Model.RTNCliente</span></div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.DireccionCliente))
+                {
+                    <div>@Model.DireccionCliente</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.TelefonoCliente))
+                {
+                    <div>Tel: @Model.TelefonoCliente</div>
+                }
+            </div>
+            <div class="col-md-6 text-md-end">
+                <div class="text-uppercase text-secondary fw-semibold mb-1">Vehículo y orden</div>
+                <div>Orden #@Model.OrdenId · <span class="atl-plate">@Model.VehiculoPlaca</span></div>
+                <div>@Model.VehiculoDescripcion</div>
+                <div class="text-secondary">Mecánico: @Model.MecanicoNombre</div>
+            </div>
+        </div>
+
+        <div class="table-responsive mb-4">
+            <table class="table atl-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Descripción</th>
+                        <th scope="col" class="text-end">Cant.</th>
+                        <th scope="col" class="text-end">Precio unit.</th>
+                        <th scope="col" class="text-end">Desc.</th>
+                        <th scope="col" class="text-end">ISV</th>
+                        <th scope="col" class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.Detalles)
+                    {
+                        <tr>
+                            <td>@d.Descripcion</td>
+                            <td class="text-end atl-tabular">@d.Cantidad.ToString("N2")</td>
+                            <td class="text-end atl-tabular">L @d.PrecioUnitario.ToString("N2")</td>
+                            <td class="text-end atl-tabular">L @d.Descuento.ToString("N2")</td>
+                            <td class="text-end atl-tabular">L @d.Impuesto.ToString("N2")</td>
+                            <td class="text-end atl-tabular">L @d.SubtotalLinea.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row justify-content-end">
+            <div class="col-md-5">
+                <dl class="row mb-0 small">
+                    <dt class="col-6 text-secondary">Subtotal</dt>
+                    <dd class="col-6 text-end atl-tabular">L @Model.Subtotal.ToString("N2")</dd>
+
+                    <dt class="col-6 text-secondary">Descuentos</dt>
+                    <dd class="col-6 text-end atl-tabular">- L @Model.DescuentoTotal.ToString("N2")</dd>
+
+                    <dt class="col-6 text-secondary">ISV</dt>
+                    <dd class="col-6 text-end atl-tabular">L @Model.ImpuestoTotal.ToString("N2")</dd>
+
+                    <dt class="col-6 fs-6 border-top pt-2 mt-1">Total a pagar</dt>
+                    <dd class="col-6 text-end fs-6 fw-bold text-primary border-top pt-2 mt-1 atl-tabular">L @Model.Total.ToString("N2")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+

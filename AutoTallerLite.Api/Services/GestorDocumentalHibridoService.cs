@@ -172,7 +172,7 @@ public sealed class GestorDocumentalHibridoService(
             try
             {
                 using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                cts.CancelAfter(TimeSpan.FromSeconds(2));
+                cts.CancelAfter(TimeSpan.FromSeconds(60));
                 using var resp = await http.GetAsync($"{baseUrl}/health", cts.Token);
                 fileBrowserDisponible = resp.IsSuccessStatusCode;
             }

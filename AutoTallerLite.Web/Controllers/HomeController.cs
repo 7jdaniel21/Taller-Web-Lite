@@ -39,6 +39,7 @@ public sealed class HomeController(TallerApiClient api) : Controller
 
     public IActionResult Privacy() => View();
 
+    [IgnoreAntiforgeryToken]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

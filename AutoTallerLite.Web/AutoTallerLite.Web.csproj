@@ -6,10 +6,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>AutoTallerLite</RootNamespace>
     <UserSecretsId>937b2977-b44a-4ec5-9b2d-c2a93dac2b88</UserSecretsId>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\AutoTallerLite.Shared\AutoTallerLite.Shared.csproj" />
+    <ProjectReference Include="..\AutoTallerLite.Api\AutoTallerLite.Api.csproj" />
   </ItemGroup>
 
 </Project>

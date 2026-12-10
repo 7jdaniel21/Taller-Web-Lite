@@ -10,3 +10,12 @@ obj/
 # Configuración local
 *.userosscache
 *.sln.docstates
+**/appsettings.Production.json
+**/App_Data/
+
+# Evidencias cargadas localmente en entorno de desarrollo
+AutoTallerLite.Web/wwwroot/uploads/
+AutoTallerLite.Api/Storage/filebrowser/*
+!AutoTallerLite.Api/Storage/filebrowser/.gitkeep
+AutoTallerLite.Web/Storage/filebrowser/*
+filebrowser-data/

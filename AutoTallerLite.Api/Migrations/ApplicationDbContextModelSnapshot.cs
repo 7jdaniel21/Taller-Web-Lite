@@ -165,20 +165,52 @@ namespace AutoTallerLite.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
+                    b.Property<string>("Etapa")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasDefaultValue("En proceso");
+
                     b.Property<DateTime>("FechaRegistro")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("InspeccionId")
+                    b.Property<int?>("InspeccionId")
                         .HasColumnType("int");
+
+                    b.Property<string>("NombreOriginal")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int?>("OrdenId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProveedorAlmacenamiento")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasDefaultValue("Local");
 
                     b.Property<string>("RutaArchivo")
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<int?>("SubidoPorUsuarioId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TipoContenido")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.HasKey("EvidenciaId");
 
                     b.HasIndex("InspeccionId");
+
+                    b.HasIndex("OrdenId");
+
+                    b.HasIndex("SubidoPorUsuarioId");
 
                     b.ToTable("EvidenciasInspeccion");
                 });
@@ -478,6 +510,22 @@ namespace AutoTallerLite.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UsuarioId"));
 
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int?>("ClienteId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<int?>("MecanicoId")
+                        .HasColumnType("int");
+
                     b.Property<string>("NombreUsuario")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -496,6 +544,13 @@ namespace AutoTallerLite.Migrations
                         .HasDefaultValue("Administrador");
 
                     b.HasKey("UsuarioId");
+
+                    b.HasIndex("ClienteId");
+
+                    b.HasIndex("MecanicoId");
+
+                    b.HasIndex("NombreUsuario")
+                        .IsUnique();
 
                     b.ToTable("Usuarios");
                 });
@@ -555,10 +610,23 @@ namespace AutoTallerLite.Migrations
                     b.HasOne("AutoTallerLite.Models.Inspeccion", "Inspeccion")
                         .WithMany("Evidencias")
                         .HasForeignKey("InspeccionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("AutoTallerLite.Models.OrdenTrabajo", "OrdenTrabajo")
+                        .WithMany("Evidencias")
+                        .HasForeignKey("OrdenId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("AutoTallerLite.Models.Usuario", "SubidoPorUsuario")
+                        .WithMany()
+                        .HasForeignKey("SubidoPorUsuarioId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Inspeccion");
+
+                    b.Navigation("OrdenTrabajo");
+
+                    b.Navigation("SubidoPorUsuario");
                 });
 
             modelBuilder.Entity("AutoTallerLite.Models.Factura", b =>
@@ -659,6 +727,23 @@ namespace AutoTallerLite.Migrations
                     b.Navigation("Vehiculo");
                 });
 
+            modelBuilder.Entity("AutoTallerLite.Models.Usuario", b =>
+                {
+                    b.HasOne("AutoTallerLite.Models.Cliente", "Cliente")
+                        .WithMany()
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("AutoTallerLite.Models.Mecanico", "Mecanico")
+                        .WithMany()
+                        .HasForeignKey("MecanicoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Cliente");
+
+                    b.Navigation("Mecanico");
+                });
+
             modelBuilder.Entity("AutoTallerLite.Models.Vehiculo", b =>
                 {
                     b.HasOne("AutoTallerLite.Models.Cliente", "Cliente")
@@ -687,6 +772,8 @@ namespace AutoTallerLite.Migrations
 
             modelBuilder.Entity("AutoTallerLite.Models.OrdenTrabajo", b =>
                 {
+                    b.Navigation("Evidencias");
+
                     b.Navigation("Facturas");
 
                     b.Navigation("HistorialEstados");

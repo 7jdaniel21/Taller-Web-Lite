@@ -52,6 +52,7 @@ public sealed class VehiculosController(TallerApiClient api) : Controller
             v.ClienteId,
             ClienteNombre = v.Cliente?.Nombre ?? $"Cliente #{v.ClienteId}",
             ClienteDetallesUrl = Url.Action("Detalles", "Clientes", new { id = v.ClienteId }),
+            NuevaOrdenUrl = Url.Action("Crear", "OrdenesTrabajo", new { vehiculoId = v.VehiculoId }),
             EditarUrl = Url.Action(nameof(Editar), new { id = v.VehiculoId }),
             EliminarUrl = Url.Action(nameof(Eliminar), new { id = v.VehiculoId })
         });

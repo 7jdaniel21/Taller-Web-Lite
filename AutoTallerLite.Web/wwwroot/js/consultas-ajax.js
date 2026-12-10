@@ -266,6 +266,7 @@
         </td>
         <td>
             <div class="atl-table-actions">
+                <a href="${esc(item.nuevaOrdenUrl)}" data-sin-ajax class="btn btn-sm btn-outline-secondary">+ Orden</a>
                 <a href="${esc(item.editarUrl)}" class="btn btn-sm btn-outline-primary">Editar</a>
                 <a href="${esc(item.eliminarUrl)}" class="btn btn-sm btn-outline-danger">Eliminar</a>
             </div>
@@ -284,7 +285,7 @@
     </tr>`);
 
     registrar("inspecciones", (item, { escapar: esc }) => `<tr>
-        <td><span class="atl-badge atl-badge-order">#${esc(item.ordenId)}</span></td>
+        <td><a href="${esc(item.ordenUrl)}" class="atl-badge atl-badge-order">#${esc(item.ordenId)}</a></td>
         <td class="atl-tabular text-secondary">${esc(item.fechaTexto)}</td>
         <td class="atl-tabular">${esc(item.kilometrajeTexto)}</td>
         <td>${esc(item.condicionGeneral)}</td>
@@ -296,7 +297,7 @@
     </tr>`);
 
     registrar("observaciones", (item, { escapar: esc }) => `<tr>
-        <td><span class="atl-badge atl-badge-order">#${esc(item.ordenId)}</span></td>
+        <td><a href="${esc(item.ordenUrl)}" class="atl-badge atl-badge-order">#${esc(item.ordenId)}</a></td>
         <td class="atl-tabular text-secondary">${esc(item.fechaTexto)}</td>
         <td>${esc(item.descripcion)}</td>
         <td>

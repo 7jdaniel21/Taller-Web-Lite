@@ -1,0 +1,109 @@
+@model OrdenDetalleDto
+@{
+    string ClaseTipo(string tipo) => tipo switch
+    {
+        "Creacion" => "is-creation",
+        "Estado" => "is-status",
+        "Inspeccion" => "is-inspection",
+        "Evidencia" => "is-evidence",
+        "Factura" => "is-invoice",
+        _ => "is-note"
+    };
+
+    string EtiquetaTipo(string tipo) => tipo switch
+    {
+        "Creacion" => "Recepción",
+        "Estado" => "Cambio de estado",
+        "Inspeccion" => "Inspección",
+        "Evidencia" => "Evidencia",
+        "Factura" => "Facturación",
+        _ => "Nota técnica"
+    };
+
+    string ClaseEstado(string estado) => estado switch
+    {
+        OrdenTrabajo.EstadoFinalizada => "atl-badge atl-badge-success",
+        OrdenTrabajo.EstadoEnProceso => "atl-badge atl-badge-progress",
+        _ => "atl-badge atl-badge-pending"
+    };
+}
+
+<div class="atl-card" id="timeline-proceso">
+    <div class="atl-card-header">
+        <h2 class="atl-card-title">
+            <span>Línea de tiempo del proceso</span>
+            <span class="atl-badge atl-badge-order">@Model.Timeline.Count</span>
+        </h2>
+        <span class="small text-secondary">Seguimiento cronológico de estados, inspecciones, evidencias y notas técnicas.</span>
+    </div>
+
+    @if (Model.Timeline.Count == 0)
+    {
+        <div class="atl-empty-state py-4">
+            <div class="atl-empty-title">Sin eventos registrados aún</div>
+            <p class="atl-empty-desc mb-0">Conforme el taller avance con el vehículo, cada actualización aparecerá aquí.</p>
+        </div>
+    }
+    else
+    {
+        <div class="atl-card-body">
+            <ol class="atl-timeline">
+                @foreach (var evento in Model.Timeline)
+                {
+                    <li class="atl-timeline-item">
+                        <span class="atl-timeline-dot @ClaseTipo(evento.Tipo)" aria-hidden="true"></span>
+                        <div class="atl-timeline-card">
+                            <div class="atl-timeline-head">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="atl-timeline-tag @ClaseTipo(evento.Tipo)">@EtiquetaTipo(evento.Tipo)</span>
+                                    <strong class="atl-timeline-title">@evento.Titulo</strong>
+                                </div>
+                                <time class="atl-timeline-date atl-tabular" datetime="@evento.Fecha.ToString("O")">
+                                    @evento.Fecha.ToString("dd/MM/yyyy HH:mm")
+                                </time>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(evento.EstadoAnterior) && !string.IsNullOrWhiteSpace(evento.EstadoNuevo))
+                            {
+                                <div class="d-inline-flex flex-wrap align-items-center gap-2 mt-2">
+                                    <span class="@ClaseEstado(evento.EstadoAnterior)">@evento.EstadoAnterior</span>
+                                    <span class="text-secondary" aria-hidden="true">&rarr;</span>
+                                    <span class="@ClaseEstado(evento.EstadoNuevo)">@evento.EstadoNuevo</span>
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(evento.Descripcion))
+                            {
+                                <p class="atl-timeline-desc mb-0 mt-2">@evento.Descripcion</p>
+                            }
+
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2">
+                                @if (!string.IsNullOrWhiteSpace(evento.Autor))
+                                {
+                                    <span class="small text-secondary">Registrado por: @evento.Autor</span>
+                                }
+                                else
+                                {
+                                    <span></span>
+                                }
+
+                                @if (evento.EvidenciaId.HasValue)
+                                {
+                                    <a asp-controller="Evidencias"
+                                       asp-action="Archivo"
+                                       asp-route-id="@evento.EvidenciaId.Value"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Ver evidencia
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </li>
+                }
+            </ol>
+        </div>
+    }
+</div>
+

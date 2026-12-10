@@ -1,0 +1,78 @@
+@model OrdenDetalleDto
+@{
+    var orden = Model.Orden;
+    var facturada = Model.FacturaEmitidaId.HasValue;
+    var pasoActual = facturada
+        ? 4
+        : orden.Estado switch
+        {
+            OrdenTrabajo.EstadoFinalizada => 3,
+            OrdenTrabajo.EstadoEnProceso => 2,
+            _ => 1
+        };
+
+    var porcentaje = facturada
+        ? 100
+        : orden.Estado switch
+        {
+            OrdenTrabajo.EstadoFinalizada => 85,
+            OrdenTrabajo.EstadoEnProceso => 55,
+            _ => 20
+        };
+
+    var pasos = new[]
+    {
+        (Numero: 1, Titulo: "Recepción", Subtitulo: "Orden registrada"),
+        (Numero: 2, Titulo: "En proceso", Subtitulo: "Trabajo mecánico"),
+        (Numero: 3, Titulo: "Finalizada", Subtitulo: "Control de calidad"),
+        (Numero: 4, Titulo: "Lista / Facturada", Subtitulo: facturada ? (Model.NumeroFacturaEmitida ?? "Comprobante emitido") : "Pendiente de cobro")
+    };
+}
+
+<div class="atl-card mb-4">
+    <div class="atl-card-header">
+        <div>
+            <h2 class="atl-card-title mb-0">Progreso actual de la reparación</h2>
+            <span class="small text-secondary">Etapa @pasoActual de 4 · Último estado: <strong>@(facturada ? "Finalizada y Facturada" : orden.Estado)</strong></span>
+        </div>
+        <span class="atl-badge @(pasoActual >= 3 ? "atl-badge-success" : pasoActual == 2 ? "atl-badge-progress" : "atl-badge-pending") atl-tabular">
+            @porcentaje% completado
+        </span>
+    </div>
+    <div class="atl-card-body">
+        <div class="atl-progress-track mb-4" role="progressbar" aria-valuenow="@porcentaje" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso de la reparación">
+            <div class="atl-progress-fill @(pasoActual >= 3 ? "is-success" : string.Empty)" style="width: @porcentaje%"></div>
+        </div>
+
+        <ol class="atl-stepper" aria-label="Etapas del proceso de reparación">
+            @foreach (var paso in pasos)
+            {
+                var clase = paso.Numero < pasoActual
+                    ? "atl-step is-done"
+                    : paso.Numero == pasoActual
+                        ? "atl-step is-current"
+                        : "atl-step";
+
+                <li class="@clase">
+                    <div class="atl-step-marker" aria-hidden="true">
+                        @if (paso.Numero < pasoActual || (paso.Numero == 4 && facturada))
+                        {
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                        }
+                        else
+                        {
+                            <span>@paso.Numero</span>
+                        }
+                    </div>
+                    <div class="atl-step-content">
+                        <div class="atl-step-title">@paso.Titulo</div>
+                        <div class="atl-step-subtitle">@paso.Subtitulo</div>
+                    </div>
+                </li>
+            }
+        </ol>
+    </div>
+</div>
+

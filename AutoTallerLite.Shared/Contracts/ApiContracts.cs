@@ -21,6 +21,8 @@ public sealed class LoginResponseDto
     public required int UsuarioId { get; init; }
     public required string NombreUsuario { get; init; }
     public required string Rol { get; init; }
+    public int? ClienteId { get; init; }
+    public int? MecanicoId { get; init; }
 }
 
 public sealed class CambiarPasswordRequestDto
@@ -106,6 +108,19 @@ public sealed class InspeccionCreateDto
     [Required(ErrorMessage = "Debe ingresar la condición general del vehículo.")]
     [StringLength(500, ErrorMessage = "La condición general no puede superar los 500 caracteres.")]
     public string CondicionGeneral { get; set; } = string.Empty;
+}
+
+public sealed class EvidenciaCreateDto
+{
+    [Required(ErrorMessage = "Debe indicar la ruta o referencia del archivo.")]
+    [StringLength(500, ErrorMessage = "La ruta del archivo no puede superar los 500 caracteres.")]
+    public string RutaArchivo { get; set; } = string.Empty;
+
+    [StringLength(250, ErrorMessage = "La descripción no puede superar los 250 caracteres.")]
+    public string? Descripcion { get; set; }
+
+    [StringLength(40, ErrorMessage = "La etapa no puede superar los 40 caracteres.")]
+    public string? Etapa { get; set; }
 }
 
 public sealed class ObservacionCreateDto
@@ -251,13 +266,29 @@ public sealed class OrdenServicioItemDto
     public decimal CostoEstimado { get; init; }
 }
 
+public sealed class HistorialEstadoItemDto
+{
+    public int HistorialId { get; init; }
+    public int OrdenId { get; init; }
+    public string EstadoAnterior { get; init; } = string.Empty;
+    public string EstadoNuevo { get; init; } = string.Empty;
+    public DateTime FechaCambio { get; init; }
+    public string? Observacion { get; init; }
+}
+
 public sealed class OrdenDetalleDto
 {
     public required OrdenListadoDto Orden { get; init; }
     public IReadOnlyList<OrdenServicioItemDto> Servicios { get; init; } = [];
+    public IReadOnlyList<HistorialEstadoItemDto> HistorialEstados { get; init; } = [];
+    public IReadOnlyList<EvidenciaItemDto> Evidencias { get; init; } = [];
+    public IReadOnlyList<TimelineEventoDto> Timeline { get; init; } = [];
+    public IReadOnlyList<InspeccionResumenItemDto> Inspecciones { get; init; } = [];
+    public IReadOnlyList<ObservacionResumenItemDto> Observaciones { get; init; } = [];
     public int TotalInspecciones { get; init; }
     public int TotalObservaciones { get; init; }
     public int TotalCambiosEstado { get; init; }
+    public int TotalEvidencias { get; init; }
     public int? FacturaEmitidaId { get; init; }
     public string? NumeroFacturaEmitida { get; init; }
 }
@@ -444,4 +475,200 @@ public sealed class FacturaDetalleDto
     public decimal ImpuestoTotal { get; init; }
     public decimal Total { get; init; }
     public IReadOnlyList<DetalleFacturaItemDto> Detalles { get; init; } = [];
+}
+
+// =========================================================================
+// Contratos de Roles, Portales (Cliente / Mecánico), Timeline y File Browser
+// =========================================================================
+
+public sealed class EvidenciaItemDto
+{
+    public int EvidenciaId { get; init; }
+    public int? OrdenId { get; init; }
+    public int? InspeccionId { get; init; }
+    public string RutaArchivo { get; init; } = string.Empty;
+    public string? NombreOriginal { get; init; }
+    public string? Descripcion { get; init; }
+    public string Etapa { get; init; } = EvidenciaInspeccion.EtapaEnProceso;
+    public string? TipoContenido { get; init; }
+    public string ProveedorAlmacenamiento { get; init; } = EvidenciaInspeccion.ProveedorLocal;
+    public string? SubidoPorNombre { get; init; }
+    public string? SubidoPorRol { get; init; }
+    public DateTime FechaRegistro { get; init; }
+    public bool EsImagen { get; init; }
+    public bool EsPdf { get; init; }
+    public bool EsEnlaceExterno { get; init; }
+}
+
+public sealed class InspeccionResumenItemDto
+{
+    public int InspeccionId { get; init; }
+    public int OrdenId { get; init; }
+    public DateTime Fecha { get; init; }
+    public int Kilometraje { get; init; }
+    public string CondicionGeneral { get; init; } = string.Empty;
+    public int TotalEvidencias { get; init; }
+}
+
+public sealed class ObservacionResumenItemDto
+{
+    public int ObservacionId { get; init; }
+    public int OrdenId { get; init; }
+    public DateTime Fecha { get; init; }
+    public string Descripcion { get; init; } = string.Empty;
+}
+
+public sealed class TimelineEventoDto
+{
+    public string Tipo { get; init; } = string.Empty; // Creacion, Estado, Inspeccion, Observacion, Evidencia, Factura
+    public string Titulo { get; init; } = string.Empty;
+    public string? Descripcion { get; init; }
+    public DateTime Fecha { get; init; }
+    public string? EstadoAnterior { get; init; }
+    public string? EstadoNuevo { get; init; }
+    public string? Etapa { get; init; }
+    public string? Autor { get; init; }
+    public int? EvidenciaId { get; init; }
+    public int? InspeccionId { get; init; }
+    public int? FacturaId { get; init; }
+}
+
+public sealed class UsuarioListadoDto
+{
+    public int UsuarioId { get; init; }
+    public string NombreUsuario { get; init; } = string.Empty;
+    public string Rol { get; init; } = Usuario.RolAdministrador;
+    public bool Activo { get; init; }
+    public int? ClienteId { get; init; }
+    public string? ClienteNombre { get; init; }
+    public int? MecanicoId { get; init; }
+    public string? MecanicoNombre { get; init; }
+    public DateTime FechaCreacion { get; init; }
+}
+
+public sealed class UsuarioCreateDto
+{
+    [Required(ErrorMessage = "Ingresa el nombre de usuario.")]
+    [StringLength(50, MinimumLength = 3, ErrorMessage = "El usuario debe tener entre 3 y 50 caracteres.")]
+    [Display(Name = "Nombre de usuario")]
+    public string NombreUsuario { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Ingresa una contraseña inicial.")]
+    [StringLength(256, MinimumLength = 8, ErrorMessage = "La contraseña debe tener entre 8 y 256 caracteres.")]
+    [DataType(DataType.Password)]
+    [Display(Name = "Contraseña")]
+    public string Password { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Selecciona un rol.")]
+    [StringLength(30)]
+    [Display(Name = "Rol asignado")]
+    public string Rol { get; set; } = Usuario.RolMecanico;
+
+    [Display(Name = "Cuenta activa")]
+    public bool Activo { get; set; } = true;
+
+    [Display(Name = "Cliente vinculado")]
+    public int? ClienteId { get; set; }
+
+    [Display(Name = "Mecánico vinculado")]
+    public int? MecanicoId { get; set; }
+}
+
+public sealed class UsuarioUpdateDto
+{
+    [Required(ErrorMessage = "Ingresa el nombre de usuario.")]
+    [StringLength(50, MinimumLength = 3, ErrorMessage = "El usuario debe tener entre 3 y 50 caracteres.")]
+    [Display(Name = "Nombre de usuario")]
+    public string NombreUsuario { get; set; } = string.Empty;
+
+    [StringLength(256, MinimumLength = 8, ErrorMessage = "Si cambias la contraseña, debe tener entre 8 y 256 caracteres.")]
+    [DataType(DataType.Password)]
+    [Display(Name = "Nueva contraseña (opcional)")]
+    public string? NuevaPassword { get; set; }
+
+    [Required(ErrorMessage = "Selecciona un rol.")]
+    [StringLength(30)]
+    [Display(Name = "Rol asignado")]
+    public string Rol { get; set; } = Usuario.RolMecanico;
+
+    [Display(Name = "Cuenta activa")]
+    public bool Activo { get; set; } = true;
+
+    [Display(Name = "Cliente vinculado")]
+    public int? ClienteId { get; set; }
+
+    [Display(Name = "Mecánico vinculado")]
+    public int? MecanicoId { get; set; }
+}
+
+public sealed class UsuariosCatalogosDto
+{
+    public IReadOnlyList<Cliente> Clientes { get; init; } = [];
+    public IReadOnlyList<Mecanico> Mecanicos { get; init; } = [];
+}
+
+public sealed class OrdenPortalResumenDto
+{
+    public int OrdenId { get; init; }
+    public DateTime Fecha { get; init; }
+    public DateTime UltimaActualizacion { get; init; }
+    public int VehiculoId { get; init; }
+    public string VehiculoPlaca { get; init; } = string.Empty;
+    public string VehiculoDescripcion { get; init; } = string.Empty;
+    public int ClienteId { get; init; }
+    public string ClienteNombre { get; init; } = string.Empty;
+    public string ClienteTelefono { get; init; } = string.Empty;
+    public int MecanicoId { get; init; }
+    public string MecanicoNombre { get; init; } = string.Empty;
+    public string Servicio { get; init; } = string.Empty;
+    public decimal Costo { get; init; }
+    public string Estado { get; init; } = string.Empty;
+    public int PorcentajeProgreso { get; init; }
+    public int TotalServicios { get; init; }
+    public int TotalInspecciones { get; init; }
+    public int TotalObservaciones { get; init; }
+    public int TotalEvidencias { get; init; }
+    public int? FacturaEmitidaId { get; init; }
+    public string? NumeroFacturaEmitida { get; init; }
+}
+
+public sealed class PortalMecanicoResumenDto
+{
+    public int MecanicoId { get; init; }
+    public string MecanicoNombre { get; init; } = string.Empty;
+    public string MecanicoTelefono { get; init; } = string.Empty;
+    public int TotalAsignadas { get; init; }
+    public int Pendientes { get; init; }
+    public int EnProceso { get; init; }
+    public int Finalizadas { get; init; }
+    public int TotalEvidenciasSubidas { get; init; }
+    public IReadOnlyList<OrdenPortalResumenDto> Ordenes { get; init; } = [];
+}
+
+public sealed class PortalClienteResumenDto
+{
+    public int ClienteId { get; init; }
+    public string ClienteNombre { get; init; } = string.Empty;
+    public string ClienteTelefono { get; init; } = string.Empty;
+    public string? ClienteCorreo { get; init; }
+    public int TotalVehiculos { get; init; }
+    public int OrdenesActivas { get; init; }
+    public int OrdenesFinalizadas { get; init; }
+    public int TotalFacturas { get; init; }
+    public IReadOnlyList<Vehiculo> Vehiculos { get; init; } = [];
+    public IReadOnlyList<OrdenPortalResumenDto> Ordenes { get; init; } = [];
+    public IReadOnlyList<FacturaListadoDto> Facturas { get; init; } = [];
+}
+
+public sealed class EstadoGestorDocumentalDto
+{
+    public string ProveedorConfigurado { get; init; } = EvidenciaInspeccion.ProveedorLocal;
+    public bool FileBrowserDisponible { get; init; }
+    public bool FallbackLocalActivo { get; init; }
+    public string RutaLocalBase { get; init; } = string.Empty;
+    public string FileBrowserBaseUrl { get; init; } = string.Empty;
+    public string FileBrowserPublicUrl { get; init; } = string.Empty;
+    public string CarpetaRaizFileBrowser { get; init; } = "/evidencias";
+    public int TamanoMaximoMb { get; init; } = 10;
+    public string MensajeEstado { get; init; } = string.Empty;
 }

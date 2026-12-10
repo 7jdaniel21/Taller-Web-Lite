@@ -1,0 +1,130 @@
+name: Desplegar AutoTaller Lite a MonsterASP.NET
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      forzar_https:
+        description: 'Forzar redirección HTTPS (pon true solo después de activar Let''s Encrypt)'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+jobs:
+  build-and-deploy:
+    runs-on: windows-latest
+
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restaurar dependencias
+        run: dotnet restore AutoTallerLite.Web/AutoTallerLite.Web.csproj
+
+      - name: Publicar host unificado (Web + API + Swagger)
+        run: dotnet publish AutoTallerLite.Web/AutoTallerLite.Web.csproj -c Release --no-restore -o ./publish
+
+      - name: Generar appsettings.Production.json desde GitHub Secrets
+        shell: pwsh
+        env:
+          DB_CONNECTION_STRING: ${{ secrets.DB_CONNECTION_STRING }}
+          JWT_KEY: ${{ secrets.JWT_KEY }}
+          FORZAR_HTTPS: ${{ inputs.forzar_https || vars.FORZAR_HTTPS || 'false' }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:DB_CONNECTION_STRING)) {
+            throw "Falta el secret DB_CONNECTION_STRING en GitHub (Settings -> Secrets and variables -> Actions)."
+          }
+          if ([string]::IsNullOrWhiteSpace($env:JWT_KEY) -or $env:JWT_KEY.Length -lt 32) {
+            throw "Falta el secret JWT_KEY en GitHub (debe tener al menos 32 caracteres)."
+          }
+
+          $forzarHttpsBool = ($env:FORZAR_HTTPS -eq 'true')
+          $config = [ordered]@{
+            Hosting = [ordered]@{
+              HostearApiIntegrada = $true
+              ForzarHttps = $forzarHttpsBool
+            }
+            Database = [ordered]@{
+              AutoMigrateOnStartup = $true
+            }
+            ApiSettings = [ordered]@{
+              BaseUrl = "auto"
+            }
+            ConnectionStrings = [ordered]@{
+              DefaultConnection = $env:DB_CONNECTION_STRING
+            }
+            Jwt = [ordered]@{
+              Issuer = "AutoTallerLite.Api"
+              Audience = "AutoTallerLite.Web"
+              Key = $env:JWT_KEY
+              ExpirationHours = 8
+            }
+            GestorDocumental = [ordered]@{
+              Proveedor = "Local"
+              RutaLocalBase = "Storage/filebrowser"
+              TamanoMaximoMb = 10
+              FileBrowser = [ordered]@{
+                BaseUrl = "http://localhost:8085"
+                PublicUrl = "http://localhost:8085"
+                Usuario = "admin"
+                Password = "AutoTallerFB2026!"
+                CarpetaRaiz = "/evidencias"
+                FallbackALocalSiNoDisponible = $true
+              }
+            }
+          }
+
+          $config | ConvertTo-Json -Depth 6 | Set-Content -Path "./publish/appsettings.Production.json" -Encoding utf8
+          Write-Host "appsettings.Production.json generado correctamente (ForzarHttps=$forzarHttpsBool)."
+
+      - name: Desplegar a MonsterASP.NET mediante WebDeploy (MSDeploy)
+        shell: pwsh
+        env:
+          SERVER_COMPUTER_NAME: ${{ secrets.SERVER_COMPUTER_NAME }}
+          WEBSITE_NAME: ${{ secrets.WEBSITE_NAME }}
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+        run: |
+          foreach ($var in @('SERVER_COMPUTER_NAME','WEBSITE_NAME','SERVER_USERNAME','SERVER_PASSWORD')) {
+            if ([string]::IsNullOrWhiteSpace((Get-Item "Env:$var").Value)) {
+              throw "Falta el secret $var en GitHub (Settings -> Secrets and variables -> Actions)."
+            }
+          }
+
+          $msdeploy = @(
+            "C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe",
+            "C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+          if (-not $msdeploy) {
+            throw "No se encontró msdeploy.exe en el runner de Windows."
+          }
+
+          $serverClean = $env:SERVER_COMPUTER_NAME.Trim() -replace '^https?://', '' -replace '/.*$', '' -replace ':8172$', ''
+          $destComputer = "https://$serverClean`:8172/msdeploy.axd?site=$($env:WEBSITE_NAME.Trim())"
+          $publishPath = (Resolve-Path "./publish").Path
+
+          & $msdeploy `
+            -verb:sync `
+            -source:contentPath="$publishPath" `
+            -dest:contentPath="$($env:WEBSITE_NAME.Trim())",computerName="$destComputer",userName="$($env:SERVER_USERNAME.Trim())",password="$($env:SERVER_PASSWORD)",authtype="Basic" `
+            -enableRule:AppOffline `
+            -enableRule:DoNotDeleteRule `
+            -allowUntrusted
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "MSDeploy terminó con código de error $LASTEXITCODE."
+          }
+
+          Write-Host "Despliegue completado exitosamente en MonsterASP.NET."
+

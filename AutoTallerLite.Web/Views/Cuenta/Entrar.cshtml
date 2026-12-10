@@ -8,40 +8,40 @@
         <div>
             <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-4" style="background: rgba(255,255,255,0.1); font-size: 0.76rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;">
                 <span style="width: 7px; height: 7px; border-radius: 50%; background-color: #34d399;"></span>
-                <span>Plataforma Administrativa</span>
+                <span>Plataforma Integral del Taller</span>
             </div>
 
             <img src="~/img/logo-at-lite.png" asp-append-version="true" alt="Logotipo AutoTaller Lite" class="atl-login-logo mb-3" />
 
             <p class="mb-0" style="color: rgba(255,255,255,0.85); font-size: 0.94rem;">
-                Control centralizado de clientes, padrón vehicular, mecánicos, seguimiento técnico y facturación con CAI.
+                Control centralizado para administradores, mecánicos y seguimiento transparente en tiempo real para clientes.
             </p>
 
             <ul class="atl-login-pillars">
                 <li>
                     <span class="atl-login-pillar-dot" aria-hidden="true"></span>
-                    <span>Recepción ágil de clientes y vehículos por placa</span>
+                    <span>Panel administrativo: recepción, roles, CAI y facturación</span>
                 </li>
                 <li>
                     <span class="atl-login-pillar-dot" aria-hidden="true"></span>
-                    <span>Inspecciones técnicas, kilometraje y observaciones</span>
+                    <span>Portal mecánico: órdenes asignadas, estados y carga de evidencias</span>
                 </li>
                 <li>
                     <span class="atl-login-pillar-dot" aria-hidden="true"></span>
-                    <span>Órdenes de trabajo y control administrativo de CAI</span>
+                    <span>Portal cliente: línea de tiempo visual, fotos de avance y facturas</span>
                 </li>
             </ul>
         </div>
 
         <div class="pt-4 mt-4 border-top" style="border-color: rgba(255,255,255,0.16) !important; font-size: 0.8rem; color: rgba(255,255,255,0.72);">
-            Acceso exclusivo para personal autorizado del taller.
+            Acceso seguro por roles: Administrador · Mecánico · Cliente.
         </div>
     </section>
 
     <section class="atl-login-form-pane">
         <div class="mb-4">
             <h1 class="h3 mb-1">Iniciar sesión</h1>
-            <p class="atl-page-subtitle">Ingresa tus credenciales de administrador para continuar.</p>
+            <p class="atl-page-subtitle">Ingresa tu usuario y contraseña para acceder a tu portal asignado.</p>
         </div>
 
         @if (TempData["Info"] is string aviso)

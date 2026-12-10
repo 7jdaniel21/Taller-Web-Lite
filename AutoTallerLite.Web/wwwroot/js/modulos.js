@@ -45,6 +45,11 @@
 
             panel.replaceChildren(...contenido.childNodes);
             document.title = pagina.title;
+            const migaActual = document.querySelector(".atl-topbar-current");
+            const migaNueva = pagina.querySelector(".atl-topbar-current");
+            if (migaActual && migaNueva) {
+                migaActual.textContent = migaNueva.textContent;
+            }
             if (guardarHistorial && respuesta.url !== window.location.href) {
                 if (datos) window.history.replaceState(null, "", respuesta.url);
                 else window.history.pushState(null, "", respuesta.url);

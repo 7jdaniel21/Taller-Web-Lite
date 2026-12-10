@@ -1,3 +1,4 @@
+using AutoTallerLite.Api.Services;
 using AutoTallerLite.Contracts;
 using AutoTallerLite.Data;
 using AutoTallerLite.Models;
@@ -11,7 +12,9 @@ namespace AutoTallerLite.Api.Controllers;
 [ApiController]
 [Route("api/ordenes")]
 [Authorize(Roles = Usuario.RolAdministrador)]
-public sealed class OrdenesApiController(ApplicationDbContext db) : ControllerBase
+public sealed class OrdenesApiController(
+    ApplicationDbContext db,
+    OrdenSeguimientoBuilder seguimientoBuilder) : ControllerBase
 {
     [HttpGet("resumen")]
     public async Task<ActionResult<IReadOnlyList<OrdenResumenDto>>> ListarResumen(CancellationToken ct = default)
@@ -77,42 +80,33 @@ public sealed class OrdenesApiController(ApplicationDbContext db) : ControllerBa
     [HttpGet("{id:int}")]
     public async Task<ActionResult<OrdenDetalleDto>> ObtenerDetalle(int id, CancellationToken ct)
     {
-        var orden = await ProyectarListado(db.OrdenesTrabajo.AsNoTracking().Where(o => o.OrdenId == id))
-            .FirstOrDefaultAsync(ct);
+        var detalle = await seguimientoBuilder.ConstruirDetalleOrdenAsync(id, ct);
+        return detalle is null ? NotFound() : Ok(detalle);
+    }
 
-        if (orden is null)
+    [HttpGet("{id:int}/historial")]
+    public async Task<ActionResult<IReadOnlyList<HistorialEstadoItemDto>>> ListarHistorial(int id, CancellationToken ct)
+    {
+        if (!await db.OrdenesTrabajo.AnyAsync(o => o.OrdenId == id, ct))
             return NotFound();
 
-        var servicios = await db.OrdenServicios
+        var historial = await db.HistorialEstados
             .AsNoTracking()
-            .Where(os => os.OrdenId == id)
-            .OrderBy(os => os.OrdenServicioId)
-            .Select(os => new OrdenServicioItemDto
+            .Where(h => h.OrdenId == id)
+            .OrderBy(h => h.FechaCambio)
+            .ThenBy(h => h.HistorialId)
+            .Select(h => new HistorialEstadoItemDto
             {
-                OrdenServicioId = os.OrdenServicioId,
-                ServicioId = os.ServicioId,
-                ServicioNombre = os.Servicio.Nombre,
-                Detalle = os.Detalle,
-                CostoEstimado = os.CostoEstimado
+                HistorialId = h.HistorialId,
+                OrdenId = h.OrdenId,
+                EstadoAnterior = h.EstadoAnterior,
+                EstadoNuevo = h.EstadoNuevo,
+                FechaCambio = h.FechaCambio,
+                Observacion = h.Observacion
             })
             .ToListAsync(ct);
 
-        var facturaEmitida = await db.Facturas
-            .AsNoTracking()
-            .Where(f => f.OrdenId == id && f.Estado == Factura.EstadoEmitida)
-            .Select(f => new { f.FacturaId, f.NumeroFactura })
-            .FirstOrDefaultAsync(ct);
-
-        return Ok(new OrdenDetalleDto
-        {
-            Orden = orden,
-            Servicios = servicios,
-            TotalInspecciones = await db.Inspecciones.CountAsync(i => i.OrdenId == id, ct),
-            TotalObservaciones = await db.ObservacionesOrden.CountAsync(o => o.OrdenId == id, ct),
-            TotalCambiosEstado = await db.HistorialEstados.CountAsync(h => h.OrdenId == id, ct),
-            FacturaEmitidaId = facturaEmitida?.FacturaId,
-            NumeroFacturaEmitida = facturaEmitida?.NumeroFactura
-        });
+        return Ok(historial);
     }
 
     [HttpPost]

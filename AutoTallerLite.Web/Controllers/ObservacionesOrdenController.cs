@@ -85,16 +85,17 @@ public sealed class ObservacionesOrdenController(TallerApiClient api) : Controll
             o.OrdenId,
             FechaTexto = o.Fecha.ToString("dd/MM/yyyy HH:mm"),
             o.Descripcion,
+            OrdenUrl = Url.Action("Detalles", "OrdenesTrabajo", new { id = o.OrdenId }),
             DetallesUrl = Url.Action(nameof(Detalles), new { id = o.ObservacionId })
         });
     }
 
     [HttpGet]
-    public async Task<IActionResult> Crear(CancellationToken ct)
+    public async Task<IActionResult> Crear(int? ordenId = null, CancellationToken ct = default)
     {
-        await CargarOrdenes(null, ct);
+        await CargarOrdenes(ordenId, ct);
 
-        return View(new ObservacionOrden());
+        return View(new ObservacionOrden { OrdenId = ordenId ?? 0 });
     }
 
     [HttpPost]

@@ -1,8 +1,10 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AutoTallerLite.Contracts;
 using AutoTallerLite.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
@@ -187,6 +189,15 @@ public sealed class TallerApiClient(HttpClient http)
     public Task<ApiResult<Inspeccion>> CrearInspeccionAsync(InspeccionCreateDto input, CancellationToken ct = default) =>
         EnviarConRespuestaAsync<InspeccionCreateDto, Inspeccion>(HttpMethod.Post, "api/inspecciones", input, ct);
 
+    public Task<ApiResult<IReadOnlyList<EvidenciaInspeccion>>> ListarEvidenciasInspeccionAsync(int inspeccionId, CancellationToken ct = default) =>
+        ObtenerAsync<IReadOnlyList<EvidenciaInspeccion>>($"api/inspecciones/{inspeccionId}/evidencias", ct);
+
+    public Task<ApiResult<EvidenciaInspeccion>> AgregarEvidenciaInspeccionAsync(int inspeccionId, EvidenciaCreateDto input, CancellationToken ct = default) =>
+        EnviarConRespuestaAsync<EvidenciaCreateDto, EvidenciaInspeccion>(HttpMethod.Post, $"api/inspecciones/{inspeccionId}/evidencias", input, ct);
+
+    public Task<ApiResult> EliminarEvidenciaInspeccionAsync(int inspeccionId, int evidenciaId, CancellationToken ct = default) =>
+        EliminarAsync($"api/inspecciones/{inspeccionId}/evidencias/{evidenciaId}", ct);
+
 
 
     // Observaciones de órdenes
@@ -237,6 +248,9 @@ public sealed class TallerApiClient(HttpClient http)
 
     public Task<ApiResult<OrdenDetalleDto>> ObtenerDetalleOrdenAsync(int id, CancellationToken ct = default) =>
         ObtenerAsync<OrdenDetalleDto>($"api/ordenes/{id}", ct);
+
+    public Task<ApiResult<IReadOnlyList<HistorialEstadoItemDto>>> ListarHistorialOrdenAsync(int ordenId, CancellationToken ct = default) =>
+        ObtenerAsync<IReadOnlyList<HistorialEstadoItemDto>>($"api/ordenes/{ordenId}/historial", ct);
 
     public Task<ApiResult<OrdenListadoDto>> CrearOrdenAsync(OrdenUpsertDto input, CancellationToken ct = default) =>
         EnviarConRespuestaAsync<OrdenUpsertDto, OrdenListadoDto>(HttpMethod.Post, "api/ordenes", input, ct);
@@ -316,6 +330,150 @@ public sealed class TallerApiClient(HttpClient http)
 
     public Task<ApiResult<FacturaDetalleDto>> AnularFacturaAsync(int id, CancellationToken ct = default) =>
         EnviarConRespuestaAsync<object, FacturaDetalleDto>(HttpMethod.Post, $"api/facturas/{id}/anular", new { }, ct);
+
+    // Usuarios y asignación de roles
+    public Task<ApiResult<IReadOnlyList<UsuarioListadoDto>>> ListarUsuariosAsync(
+        string? rol = null,
+        string? q = null,
+        CancellationToken ct = default) =>
+        ObtenerAsync<IReadOnlyList<UsuarioListadoDto>>(
+            ConstruirRutaConQuery("api/usuarios", ("rol", rol), ("q", q)),
+            ct);
+
+    public Task<ApiResult<UsuariosCatalogosDto>> ObtenerCatalogosUsuariosAsync(CancellationToken ct = default) =>
+        ObtenerAsync<UsuariosCatalogosDto>("api/usuarios/catalogos", ct);
+
+    public Task<ApiResult<UsuarioListadoDto>> ObtenerUsuarioAsync(int id, CancellationToken ct = default) =>
+        ObtenerAsync<UsuarioListadoDto>($"api/usuarios/{id}", ct);
+
+    public Task<ApiResult<UsuarioListadoDto>> CrearUsuarioAsync(UsuarioCreateDto input, CancellationToken ct = default) =>
+        EnviarConRespuestaAsync<UsuarioCreateDto, UsuarioListadoDto>(HttpMethod.Post, "api/usuarios", input, ct);
+
+    public Task<ApiResult<UsuarioListadoDto>> EditarUsuarioAsync(int id, UsuarioUpdateDto input, CancellationToken ct = default) =>
+        EnviarConRespuestaAsync<UsuarioUpdateDto, UsuarioListadoDto>(HttpMethod.Put, $"api/usuarios/{id}", input, ct);
+
+    public Task<ApiResult<UsuarioListadoDto>> AlternarEstadoUsuarioAsync(int id, CancellationToken ct = default) =>
+        EnviarConRespuestaAsync<object, UsuarioListadoDto>(HttpMethod.Post, $"api/usuarios/{id}/alternar-estado", new { }, ct);
+
+    public Task<ApiResult> EliminarUsuarioAsync(int id, CancellationToken ct = default) =>
+        EliminarAsync($"api/usuarios/{id}", ct);
+
+    // Gestor documental (File Browser híbrido) y evidencias
+    public Task<ApiResult<EstadoGestorDocumentalDto>> ObtenerEstadoGestorDocumentalAsync(CancellationToken ct = default) =>
+        ObtenerAsync<EstadoGestorDocumentalDto>("api/evidencias/estado-gestor", ct);
+
+    public async Task<ApiResult<EvidenciaItemDto>> SubirEvidenciaOrdenAsync(
+        int ordenId,
+        IFormFile? archivo,
+        string? rutaArchivo,
+        string? descripcion,
+        string? etapa,
+        int? inspeccionId = null,
+        CancellationToken ct = default)
+    {
+        try
+        {
+            using var form = new MultipartFormDataContent();
+
+            if (archivo is { Length: > 0 })
+            {
+                var streamContent = new StreamContent(archivo.OpenReadStream());
+                if (!string.IsNullOrWhiteSpace(archivo.ContentType))
+                {
+                    streamContent.Headers.ContentType = MediaTypeHeaderValue.Parse(archivo.ContentType);
+                }
+                form.Add(streamContent, "archivo", archivo.FileName);
+            }
+
+            if (!string.IsNullOrWhiteSpace(rutaArchivo))
+                form.Add(new StringContent(rutaArchivo.Trim()), "rutaArchivo");
+
+            if (!string.IsNullOrWhiteSpace(descripcion))
+                form.Add(new StringContent(descripcion.Trim()), "descripcion");
+
+            if (!string.IsNullOrWhiteSpace(etapa))
+                form.Add(new StringContent(etapa.Trim()), "etapa");
+
+            if (inspeccionId.HasValue)
+                form.Add(new StringContent(inspeccionId.Value.ToString()), "inspeccionId");
+
+            using var respuesta = await http.PostAsync($"api/evidencias/orden/{ordenId}/subir", form, ct);
+            return await ProcesarRespuestaAsync<EvidenciaItemDto>(respuesta, ct);
+        }
+        catch (HttpRequestException)
+        {
+            return ApiResult<EvidenciaItemDto>.Indisponible();
+        }
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return ApiResult<EvidenciaItemDto>.Indisponible("El servicio API tardó demasiado en responder al subir el archivo.");
+        }
+    }
+
+    public async Task<ApiResult<(byte[] Bytes, string ContentType, string FileName)>> DescargarEvidenciaArchivoAsync(
+        int evidenciaId,
+        CancellationToken ct = default)
+    {
+        try
+        {
+            using var respuesta = await http.GetAsync($"api/evidencias/{evidenciaId}/archivo", ct);
+            if (!respuesta.IsSuccessStatusCode)
+            {
+                var (notFound, unauthorized, errores, mensaje) = await LeerErrorAsync(respuesta, ct);
+                return new ApiResult<(byte[], string, string)>(false, default, notFound, unauthorized, false, errores, mensaje);
+            }
+
+            var bytes = await respuesta.Content.ReadAsByteArrayAsync(ct);
+            var contentType = respuesta.Content.Headers.ContentType?.MediaType ?? "application/octet-stream";
+            var fileName = respuesta.Content.Headers.ContentDisposition?.FileNameStar
+                ?? respuesta.Content.Headers.ContentDisposition?.FileName?.Trim('"')
+                ?? $"evidencia-{evidenciaId}";
+
+            return ApiResult<(byte[], string, string)>.Ok((bytes, contentType, fileName));
+        }
+        catch (HttpRequestException)
+        {
+            return ApiResult<(byte[], string, string)>.Indisponible();
+        }
+        catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return ApiResult<(byte[], string, string)>.Indisponible("El servicio API tardó demasiado en responder.");
+        }
+    }
+
+    public Task<ApiResult> EliminarEvidenciaAsync(int evidenciaId, CancellationToken ct = default) =>
+        EliminarAsync($"api/evidencias/{evidenciaId}", ct);
+
+    // Portal Mecánico
+    public Task<ApiResult<PortalMecanicoResumenDto>> ObtenerResumenMecanicoAsync(
+        string? estado = null,
+        string? q = null,
+        CancellationToken ct = default) =>
+        ObtenerAsync<PortalMecanicoResumenDto>(
+            ConstruirRutaConQuery("api/portal/mecanico/resumen", ("estado", estado), ("q", q)),
+            ct);
+
+    public Task<ApiResult<OrdenDetalleDto>> ObtenerOrdenMecanicoAsync(int ordenId, CancellationToken ct = default) =>
+        ObtenerAsync<OrdenDetalleDto>($"api/portal/mecanico/ordenes/{ordenId}", ct);
+
+    public Task<ApiResult<OrdenDetalleDto>> CambiarEstadoOrdenMecanicoAsync(int ordenId, CambiarEstadoOrdenDto input, CancellationToken ct = default) =>
+        EnviarConRespuestaAsync<CambiarEstadoOrdenDto, OrdenDetalleDto>(HttpMethod.Post, $"api/portal/mecanico/ordenes/{ordenId}/estado", input, ct);
+
+    public Task<ApiResult<ObservacionOrden>> AgregarObservacionMecanicoAsync(int ordenId, ObservacionCreateDto input, CancellationToken ct = default) =>
+        EnviarConRespuestaAsync<ObservacionCreateDto, ObservacionOrden>(HttpMethod.Post, $"api/portal/mecanico/ordenes/{ordenId}/observaciones", input, ct);
+
+    public Task<ApiResult<Inspeccion>> RegistrarInspeccionMecanicoAsync(int ordenId, InspeccionCreateDto input, CancellationToken ct = default) =>
+        EnviarConRespuestaAsync<InspeccionCreateDto, Inspeccion>(HttpMethod.Post, $"api/portal/mecanico/ordenes/{ordenId}/inspecciones", input, ct);
+
+    // Portal Cliente
+    public Task<ApiResult<PortalClienteResumenDto>> ObtenerResumenClienteAsync(CancellationToken ct = default) =>
+        ObtenerAsync<PortalClienteResumenDto>("api/portal/cliente/resumen", ct);
+
+    public Task<ApiResult<OrdenDetalleDto>> ObtenerOrdenClienteAsync(int ordenId, CancellationToken ct = default) =>
+        ObtenerAsync<OrdenDetalleDto>($"api/portal/cliente/ordenes/{ordenId}", ct);
+
+    public Task<ApiResult<FacturaDetalleDto>> ObtenerFacturaClienteAsync(int facturaId, CancellationToken ct = default) =>
+        ObtenerAsync<FacturaDetalleDto>($"api/portal/cliente/facturas/{facturaId}", ct);
 
     private static string ConstruirRutaConQuery(string rutaBase, params (string Clave, string? Valor)[] parametros)
     {

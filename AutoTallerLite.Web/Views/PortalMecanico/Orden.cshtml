@@ -1,0 +1,167 @@
+@model OrdenDetalleDto
+@{
+    var orden = Model.Orden;
+    ViewData["Title"] = $"Atender Orden #{orden.OrdenId}";
+    var facturada = Model.FacturaEmitidaId.HasValue;
+    var estadoGestor = ViewBag.EstadoGestor as EstadoGestorDocumentalDto;
+
+    ViewData["PuedeSubirEvidencias"] = true;
+    ViewData["EvidenciasReturnUrl"] = Url.Action("Orden", "PortalMecanico", new { id = orden.OrdenId });
+
+    string ClaseEstado(string estado) => estado switch
+    {
+        OrdenTrabajo.EstadoFinalizada => "atl-badge atl-badge-success",
+        OrdenTrabajo.EstadoEnProceso => "atl-badge atl-badge-progress",
+        _ => "atl-badge atl-badge-pending"
+    };
+}
+
+<div class="atl-page-header">
+    <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h1 class="mb-0">Orden #@orden.OrdenId</h1>
+            <span class="@ClaseEstado(orden.Estado)">@orden.Estado</span>
+            <span class="atl-plate">@orden.VehiculoPlaca</span>
+        </div>
+        <p class="atl-page-subtitle">@orden.VehiculoDescripcion · Cliente: @orden.ClienteNombre · Registrada @orden.Fecha.ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+    <div class="atl-page-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver a mis órdenes</a>
+    </div>
+</div>
+
+@if (TempData["Exito"] is string exito)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+        @exito
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<partial name="_OrdenStepper" model="Model" />
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="atl-card h-100">
+            <div class="atl-card-header">
+                <h2 class="atl-card-title">Actualizar estado de la reparación</h2>
+            </div>
+            <div class="atl-card-body">
+                @if (facturada)
+                {
+                    <div class="alert alert-info mb-0 small">
+                        Esta orden ya fue facturada (<strong>@Model.NumeroFacturaEmitida</strong>) y permanece cerrada en estado <strong>Finalizada</strong>.
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="CambiarEstado" asp-route-id="@orden.OrdenId" method="post">
+                        <div class="mb-3">
+                            <label for="mec-estado" class="form-label">Estado actual</label>
+                            <select id="mec-estado" name="EstadoNuevo" class="form-select">
+                                @foreach (var est in OrdenTrabajo.EstadosPermitidos)
+                                {
+                                    <option value="@est" selected="@(est == orden.Estado ? "selected" : null)">@est</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="mec-obs-estado" class="form-label">Mensaje de avance para el cliente</label>
+                            <input id="mec-obs-estado" name="Observacion" class="form-control" maxlength="250" placeholder="Ej. Se reemplazó kit de frenos y se inició prueba de ruta" />
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Guardar estado</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="atl-card h-100">
+            <div class="atl-card-header">
+                <h2 class="atl-card-title">Resumen y servicios solicitados</h2>
+                <span class="atl-tabular text-primary">L @orden.Costo.ToString("N2")</span>
+            </div>
+            <div class="atl-card-body">
+                <p class="mb-3"><strong>Diagnóstico / trabajo:</strong> @orden.Servicio</p>
+                @if (Model.Servicios.Count == 0)
+                {
+                    <p class="small text-secondary mb-0">Sin servicios detallados adicionales en el catálogo.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var s in Model.Servicios)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <div class="fw-medium">@s.ServicioNombre</div>
+                                    @if (!string.IsNullOrWhiteSpace(s.Detalle))
+                                    {
+                                        <div class="small text-secondary">@s.Detalle</div>
+                                    }
+                                </div>
+                                <span class="atl-tabular small text-secondary">L @s.CostoEstimado.ToString("N2")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (estadoGestor is not null)
+{
+    <div class="alert @(estadoGestor.FileBrowserDisponible ? "alert-success" : "alert-light border") py-2 px-3 small mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>
+            <strong>Gestor documental:</strong> @estadoGestor.MensajeEstado
+        </span>
+        <span class="atl-storage-pill">Modo @estadoGestor.ProveedorConfigurado</span>
+    </div>
+}
+
+<partial name="_OrdenEvidencias" model="Model" />
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="atl-card h-100">
+            <div class="atl-card-header">
+                <h2 class="atl-card-title">Agregar nota técnica / observación</h2>
+            </div>
+            <div class="atl-card-body">
+                <form asp-action="AgregarObservacion" asp-route-id="@orden.OrdenId" method="post">
+                    <div class="mb-3">
+                        <label for="mec-observacion" class="form-label">Hallazgo o avance técnico</label>
+                        <textarea id="mec-observacion" name="descripcion" rows="3" maxlength="500" class="form-control" required placeholder="Ej. Se detectó fuga leve en manguera de refrigerante; se ajustó abrazadera y se purgó el sistema."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary w-100">Registrar nota en timeline</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="atl-card h-100">
+            <div class="atl-card-header">
+                <h2 class="atl-card-title">Registrar inspección técnica</h2>
+            </div>
+            <div class="atl-card-body">
+                <form asp-action="RegistrarInspeccion" asp-route-id="@orden.OrdenId" method="post">
+                    <div class="mb-3">
+                        <label for="mec-km" class="form-label">Kilometraje actual</label>
+                        <input id="mec-km" name="kilometraje" type="number" min="0" class="form-control atl-tabular" required placeholder="Ej. 84500" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="mec-condicion" class="form-label">Condición general del vehículo</label>
+                        <textarea id="mec-condicion" name="condicionGeneral" rows="2" maxlength="500" class="form-control" required placeholder="Ej. Carrocería sin golpes, luces operativas, nivel de aceite bajo."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary w-100">Guardar inspección</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<partial name="_OrdenTimeline" model="Model" />
+

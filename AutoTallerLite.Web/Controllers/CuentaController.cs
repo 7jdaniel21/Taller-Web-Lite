@@ -41,14 +41,21 @@ public sealed class CuentaController(TallerApiClient api) : Controller
         }
 
         var sesion = respuesta.Value;
-        var identidad = new ClaimsIdentity(
-            [
-                new Claim(ClaimTypes.NameIdentifier, sesion.UsuarioId.ToString()),
-                new Claim(ClaimTypes.Name, sesion.NombreUsuario),
-                new Claim(ClaimTypes.Role, sesion.Rol),
-                new Claim(TallerClaimTypes.JwtAccessToken, sesion.Token)
-            ],
-            CookieAuthenticationDefaults.AuthenticationScheme);
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, sesion.UsuarioId.ToString()),
+            new(ClaimTypes.Name, sesion.NombreUsuario),
+            new(ClaimTypes.Role, sesion.Rol),
+            new(TallerClaimTypes.JwtAccessToken, sesion.Token)
+        };
+
+        if (sesion.ClienteId.HasValue)
+            claims.Add(new Claim(TallerClaimTypes.ClienteId, sesion.ClienteId.Value.ToString()));
+
+        if (sesion.MecanicoId.HasValue)
+            claims.Add(new Claim(TallerClaimTypes.MecanicoId, sesion.MecanicoId.Value.ToString()));
+
+        var identidad = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
@@ -58,16 +65,16 @@ public sealed class CuentaController(TallerApiClient api) : Controller
                 ExpiresUtc = sesion.ExpiraEnUtc
             });
 
-        return IrAlDestino(input.ReturnUrl);
+        return IrAlDestino(input.ReturnUrl, sesion.Rol);
     }
 
     [HttpGet]
-    [Authorize(Roles = Usuario.RolAdministrador)]
+    [Authorize]
     public IActionResult CambiarPassword() =>
         View(new CambiarPasswordRequestDto());
 
     [HttpPost]
-    [Authorize(Roles = Usuario.RolAdministrador)]
+    [Authorize]
     public async Task<IActionResult> CambiarPassword(CambiarPasswordRequestDto input, CancellationToken ct)
     {
         if (!ModelState.IsValid)
@@ -107,11 +114,17 @@ public sealed class CuentaController(TallerApiClient api) : Controller
         return View();
     }
 
-    private IActionResult IrAlDestino(string? returnUrl)
+    private IActionResult IrAlDestino(string? returnUrl, string? rolActual = null)
     {
         if (Url.IsLocalUrl(returnUrl))
             return LocalRedirect(returnUrl);
 
-        return RedirectToAction("Index", "Home");
+        var rol = rolActual ?? User.FindFirstValue(ClaimTypes.Role);
+        return rol switch
+        {
+            Usuario.RolMecanico => RedirectToAction("Index", "PortalMecanico"),
+            Usuario.RolCliente => RedirectToAction("Index", "PortalCliente"),
+            _ => RedirectToAction("Index", "Home")
+        };
     }
 }

@@ -1,0 +1,101 @@
+@model UsuarioUpdateDto
+@{
+    ViewData["Title"] = "Editar usuario y rol";
+    var usuarioId = (int)(ViewData["UsuarioId"] ?? 0);
+    var clientes = ViewBag.Clientes as SelectList;
+    var mecanicos = ViewBag.Mecanicos as SelectList;
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Asignación de rol y configuración de cuenta</h1>
+        <p class="atl-page-subtitle">Modifica el rol, el perfil vinculado, el estado activo o restablece la contraseña de <strong>@Model.NombreUsuario</strong>.</p>
+    </div>
+    <div class="atl-page-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver a usuarios</a>
+    </div>
+</div>
+
+<div class="atl-card" style="max-width: 720px;">
+    <div class="atl-card-header">
+        <h2 class="atl-card-title">Cuenta #@usuarioId</h2>
+    </div>
+    <div class="atl-card-body">
+        <form asp-action="Editar" asp-route-id="@usuarioId" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" role="alert"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="NombreUsuario" class="form-label"></label>
+                    <input asp-for="NombreUsuario" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="NombreUsuario" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="NuevaPassword" class="form-label"></label>
+                    <input asp-for="NuevaPassword" class="form-control" placeholder="Déjalo vacío para mantener la actual" autocomplete="new-password" />
+                    <span asp-validation-for="NuevaPassword" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Rol" class="form-label"></label>
+                    <select asp-for="Rol" class="form-select" id="selector-rol-usuario">
+                        @foreach (var rol in Usuario.RolesPermitidos)
+                        {
+                            <option value="@rol">@Usuario.ObtenerEtiquetaRol(rol)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Rol" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6 d-flex align-items-end">
+                    <div class="form-check form-switch mb-2">
+                        <input asp-for="Activo" class="form-check-input" />
+                        <label asp-for="Activo" class="form-check-label">Cuenta activa</label>
+                    </div>
+                </div>
+
+                <div class="col-12" id="grupo-mecanico" style="display: none;">
+                    <label asp-for="MecanicoId" class="form-label"></label>
+                    <select asp-for="MecanicoId" asp-items="mecanicos" class="form-select">
+                        <option value="">Selecciona un mecánico registrado...</option>
+                    </select>
+                    <span asp-validation-for="MecanicoId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12" id="grupo-cliente" style="display: none;">
+                    <label asp-for="ClienteId" class="form-label"></label>
+                    <select asp-for="ClienteId" asp-items="clientes" class="form-select">
+                        <option value="">Selecciona un cliente registrado...</option>
+                    </select>
+                    <span asp-validation-for="ClienteId" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const rol = document.getElementById('selector-rol-usuario');
+            const grupoMecanico = document.getElementById('grupo-mecanico');
+            const grupoCliente = document.getElementById('grupo-cliente');
+
+            function actualizar() {
+                grupoMecanico.style.display = rol.value === 'Mecanico' ? '' : 'none';
+                grupoCliente.style.display = rol.value === 'Cliente' ? '' : 'none';
+            }
+
+            rol.addEventListener('change', actualizar);
+            actualizar();
+        })();
+    </script>
+}
+

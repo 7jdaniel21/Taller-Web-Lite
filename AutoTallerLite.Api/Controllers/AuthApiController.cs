@@ -36,6 +36,13 @@ public sealed class AuthApiController(
                 statusCode: StatusCodes.Status401Unauthorized);
         }
 
+        if (!usuario.Activo)
+        {
+            return Problem(
+                title: "Tu cuenta está desactivada. Contacta al administrador del taller.",
+                statusCode: StatusCodes.Status403Forbidden);
+        }
+
         if (resultado == PasswordVerificationResult.SuccessRehashNeeded)
         {
             usuario.PasswordHash = hasher.HashPassword(usuario, input.Password);
@@ -48,12 +55,18 @@ public sealed class AuthApiController(
         var horas = configuration.GetValue("Jwt:ExpirationHours", 8);
         var expiraEnUtc = DateTime.UtcNow.AddHours(horas);
 
-        Claim[] claims =
-        [
+        var claims = new List<Claim>
+        {
             new(ClaimTypes.NameIdentifier, usuario.UsuarioId.ToString()),
             new(ClaimTypes.Name, usuario.NombreUsuario),
             new(ClaimTypes.Role, usuario.Rol)
-        ];
+        };
+
+        if (usuario.ClienteId.HasValue)
+            claims.Add(new Claim("cliente_id", usuario.ClienteId.Value.ToString()));
+
+        if (usuario.MecanicoId.HasValue)
+            claims.Add(new Claim("mecanico_id", usuario.MecanicoId.Value.ToString()));
 
         var credenciales = new SigningCredentials(
             new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
@@ -72,12 +85,14 @@ public sealed class AuthApiController(
             ExpiraEnUtc = expiraEnUtc,
             UsuarioId = usuario.UsuarioId,
             NombreUsuario = usuario.NombreUsuario,
-            Rol = usuario.Rol
+            Rol = usuario.Rol,
+            ClienteId = usuario.ClienteId,
+            MecanicoId = usuario.MecanicoId
         });
     }
 
     [HttpPost("cambiar-password")]
-    [Authorize(Roles = Usuario.RolAdministrador)]
+    [Authorize]
     public async Task<IActionResult> CambiarPassword(CambiarPasswordRequestDto input, CancellationToken ct)
     {
         var idTexto = User.FindFirstValue(ClaimTypes.NameIdentifier);

@@ -31,9 +31,31 @@ namespace AutoTallerLite.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Usuario>()
-                .Property(u => u.Rol)
-                .HasDefaultValue(Usuario.RolAdministrador);
+            modelBuilder.Entity<Usuario>(entity =>
+            {
+                entity.HasIndex(u => u.NombreUsuario).IsUnique();
+
+                entity.Property(u => u.Rol)
+                    .HasDefaultValue(Usuario.RolAdministrador);
+
+                entity.Property(u => u.Activo)
+                    .HasDefaultValue(true);
+
+                entity.Property(u => u.FechaCreacion)
+                    .HasDefaultValueSql("GETDATE()");
+
+                entity.HasOne(u => u.Cliente)
+                    .WithMany()
+                    .HasForeignKey(u => u.ClienteId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(u => u.Mecanico)
+                    .WithMany()
+                    .HasForeignKey(u => u.MecanicoId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
 
             modelBuilder.Entity<Vehiculo>()
                 .HasOne(v => v.Cliente)
@@ -147,13 +169,32 @@ namespace AutoTallerLite.Data
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // Evidencias de inspección
+            // Evidencias de inspección / orden
             modelBuilder.Entity<EvidenciaInspeccion>(entity =>
             {
+                entity.Property(e => e.Etapa)
+                    .HasDefaultValue(EvidenciaInspeccion.EtapaEnProceso);
+
+                entity.Property(e => e.ProveedorAlmacenamiento)
+                    .HasDefaultValue(EvidenciaInspeccion.ProveedorLocal);
+
                 entity.HasOne(e => e.Inspeccion)
                     .WithMany(i => i.Evidencias)
                     .HasForeignKey(e => e.InspeccionId)
+                    .IsRequired(false)
                     .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.OrdenTrabajo)
+                    .WithMany(o => o.Evidencias)
+                    .HasForeignKey(e => e.OrdenId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.SubidoPorUsuario)
+                    .WithMany()
+                    .HasForeignKey(e => e.SubidoPorUsuarioId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
             // Observaciones de órdenes

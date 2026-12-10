@@ -111,13 +111,20 @@ jobs:
           }
 
           $serverClean = $env:SERVER_COMPUTER_NAME.Trim() -replace '^https?://', '' -replace '/.*$', '' -replace ':8172$', ''
-          $destComputer = "https://$serverClean`:8172/msdeploy.axd?site=$($env:WEBSITE_NAME.Trim())"
+          $site = $env:WEBSITE_NAME.Trim()
+          $user = $env:SERVER_USERNAME.Trim()
+          $pass = $env:SERVER_PASSWORD
+          $destComputer = "https://$serverClean`:8172/msdeploy.axd?site=$site"
           $publishPath = (Resolve-Path "./publish").Path
+
+          $PSNativeCommandArgumentPassing = 'Legacy'
+          $sourceArg = "-source:contentPath='$publishPath'"
+          $destArg = "-dest:contentPath='$site',computerName='$destComputer',userName='$user',password='$pass',authtype='Basic'"
 
           & $msdeploy `
             -verb:sync `
-            -source:contentPath="$publishPath" `
-            -dest:contentPath="$($env:WEBSITE_NAME.Trim())",computerName="$destComputer",userName="$($env:SERVER_USERNAME.Trim())",password="$($env:SERVER_PASSWORD)",authtype="Basic" `
+            $sourceArg `
+            $destArg `
             -enableRule:AppOffline `
             -enableRule:DoNotDeleteRule `
             -allowUntrusted

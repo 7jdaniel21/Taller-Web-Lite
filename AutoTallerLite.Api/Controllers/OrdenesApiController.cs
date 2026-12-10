@@ -116,42 +116,56 @@ public sealed class OrdenesApiController(
             return ValidationProblem(ModelState);
 
         var estadoInicial = input.Estado.Trim();
-        var entidad = new OrdenTrabajo
-        {
-            VehiculoId = input.VehiculoId,
-            MecanicoId = input.MecanicoId,
-            Fecha = DateTime.Now,
-            Servicio = input.Servicio.Trim(),
-            Costo = Math.Round(input.Costo, 2, MidpointRounding.AwayFromZero),
-            Estado = estadoInicial
-        };
+        var servicioLimpio = input.Servicio.Trim();
+        var costoRedondeado = Math.Round(input.Costo, 2, MidpointRounding.AwayFromZero);
+        var observacionInicial = string.IsNullOrWhiteSpace(input.ObservacionEstado)
+            ? "Estado asignado al crear la orden de trabajo."
+            : input.ObservacionEstado.Trim();
 
-        await using var transaccion = await db.Database.BeginTransactionAsync(ct);
-        db.OrdenesTrabajo.Add(entidad);
-        if (!await GuardarAsignacion(ct))
+        var strategy = db.Database.CreateExecutionStrategy();
+        var ordenIdCreada = await strategy.ExecuteAsync<int?>(async () =>
+        {
+            db.ChangeTracker.Clear();
+
+            var entidad = new OrdenTrabajo
+            {
+                VehiculoId = input.VehiculoId,
+                MecanicoId = input.MecanicoId,
+                Fecha = DateTime.Now,
+                Servicio = servicioLimpio,
+                Costo = costoRedondeado,
+                Estado = estadoInicial
+            };
+
+            await using var transaccion = await db.Database.BeginTransactionAsync(ct);
+            db.OrdenesTrabajo.Add(entidad);
+            if (!await GuardarAsignacion(ct))
+                return null;
+
+            if (!string.Equals(estadoInicial, OrdenTrabajo.EstadoPendiente, StringComparison.Ordinal))
+            {
+                db.HistorialEstados.Add(new HistorialEstado
+                {
+                    OrdenId = entidad.OrdenId,
+                    EstadoAnterior = OrdenTrabajo.EstadoPendiente,
+                    EstadoNuevo = estadoInicial,
+                    FechaCambio = DateTime.Now,
+                    Observacion = observacionInicial
+                });
+                await db.SaveChangesAsync(ct);
+            }
+
+            await transaccion.CommitAsync(ct);
+            return entidad.OrdenId;
+        });
+
+        if (!ordenIdCreada.HasValue)
             return ValidationProblem(ModelState);
 
-        if (!string.Equals(estadoInicial, OrdenTrabajo.EstadoPendiente, StringComparison.Ordinal))
-        {
-            db.HistorialEstados.Add(new HistorialEstado
-            {
-                OrdenId = entidad.OrdenId,
-                EstadoAnterior = OrdenTrabajo.EstadoPendiente,
-                EstadoNuevo = estadoInicial,
-                FechaCambio = DateTime.Now,
-                Observacion = string.IsNullOrWhiteSpace(input.ObservacionEstado)
-                    ? "Estado asignado al crear la orden de trabajo."
-                    : input.ObservacionEstado.Trim()
-            });
-            await db.SaveChangesAsync(ct);
-        }
-
-        await transaccion.CommitAsync(ct);
-
-        var creado = await ProyectarListado(db.OrdenesTrabajo.AsNoTracking().Where(o => o.OrdenId == entidad.OrdenId))
+        var creado = await ProyectarListado(db.OrdenesTrabajo.AsNoTracking().Where(o => o.OrdenId == ordenIdCreada.Value))
             .FirstAsync(ct);
 
-        return CreatedAtAction(nameof(ObtenerDetalle), new { id = entidad.OrdenId }, creado);
+        return CreatedAtAction(nameof(ObtenerDetalle), new { id = ordenIdCreada.Value }, creado);
     }
 
     [HttpPut("{id:int}")]
@@ -271,8 +285,7 @@ public sealed class OrdenesApiController(
     [HttpPost("{id:int}/servicios")]
     public async Task<ActionResult<OrdenDetalleDto>> AgregarServicio(int id, OrdenServicioCreateDto input, CancellationToken ct)
     {
-        var orden = await db.OrdenesTrabajo.FindAsync([id], ct);
-        if (orden is null)
+        if (!await db.OrdenesTrabajo.AnyAsync(o => o.OrdenId == id, ct))
             return NotFound();
 
         if (await db.Facturas.AnyAsync(f => f.OrdenId == id && f.Estado == Factura.EstadoEmitida, ct))
@@ -287,23 +300,40 @@ public sealed class OrdenesApiController(
             return ValidationProblem(ModelState);
         }
 
-        var nuevoRenglon = new OrdenServicio
+        var detalleLimpio = string.IsNullOrWhiteSpace(input.Detalle) ? null : input.Detalle.Trim();
+        var costoEstimado = Math.Round(input.CostoEstimado, 2, MidpointRounding.AwayFromZero);
+
+        var strategy = db.Database.CreateExecutionStrategy();
+        var encontrada = await strategy.ExecuteAsync(async () =>
         {
-            OrdenId = id,
-            ServicioId = input.ServicioId,
-            Detalle = string.IsNullOrWhiteSpace(input.Detalle) ? null : input.Detalle.Trim(),
-            CostoEstimado = Math.Round(input.CostoEstimado, 2, MidpointRounding.AwayFromZero)
-        };
+            db.ChangeTracker.Clear();
 
-        await using var transaccion = await db.Database.BeginTransactionAsync(ct);
-        db.OrdenServicios.Add(nuevoRenglon);
-        await db.SaveChangesAsync(ct);
+            var orden = await db.OrdenesTrabajo.FindAsync([id], ct);
+            if (orden is null)
+                return false;
 
-        orden.Costo = await db.OrdenServicios
-            .Where(os => os.OrdenId == id)
-            .SumAsync(os => os.CostoEstimado, ct);
-        await db.SaveChangesAsync(ct);
-        await transaccion.CommitAsync(ct);
+            var nuevoRenglon = new OrdenServicio
+            {
+                OrdenId = id,
+                ServicioId = input.ServicioId,
+                Detalle = detalleLimpio,
+                CostoEstimado = costoEstimado
+            };
+
+            await using var transaccion = await db.Database.BeginTransactionAsync(ct);
+            db.OrdenServicios.Add(nuevoRenglon);
+            await db.SaveChangesAsync(ct);
+
+            orden.Costo = await db.OrdenServicios
+                .Where(os => os.OrdenId == id)
+                .SumAsync(os => os.CostoEstimado, ct);
+            await db.SaveChangesAsync(ct);
+            await transaccion.CommitAsync(ct);
+            return true;
+        });
+
+        if (!encontrada)
+            return NotFound();
 
         return await ObtenerDetalle(id, ct);
     }
@@ -311,8 +341,7 @@ public sealed class OrdenesApiController(
     [HttpDelete("{id:int}/servicios/{ordenServicioId:int}")]
     public async Task<IActionResult> QuitarServicio(int id, int ordenServicioId, CancellationToken ct)
     {
-        var orden = await db.OrdenesTrabajo.FindAsync([id], ct);
-        if (orden is null)
+        if (!await db.OrdenesTrabajo.AnyAsync(o => o.OrdenId == id, ct))
             return NotFound();
 
         if (await db.Facturas.AnyAsync(f => f.OrdenId == id && f.Estado == Factura.EstadoEmitida, ct))
@@ -321,25 +350,36 @@ public sealed class OrdenesApiController(
             return ValidationProblem(ModelState);
         }
 
-        var renglon = await db.OrdenServicios
-            .FirstOrDefaultAsync(os => os.OrdenServicioId == ordenServicioId && os.OrdenId == id, ct);
+        var strategy = db.Database.CreateExecutionStrategy();
+        var eliminado = await strategy.ExecuteAsync(async () =>
+        {
+            db.ChangeTracker.Clear();
 
-        if (renglon is null)
-            return NotFound();
+            var orden = await db.OrdenesTrabajo.FindAsync([id], ct);
+            if (orden is null)
+                return false;
 
-        await using var transaccion = await db.Database.BeginTransactionAsync(ct);
-        db.OrdenServicios.Remove(renglon);
-        await db.SaveChangesAsync(ct);
+            var renglon = await db.OrdenServicios
+                .FirstOrDefaultAsync(os => os.OrdenServicioId == ordenServicioId && os.OrdenId == id, ct);
 
-        var sumaRestante = await db.OrdenServicios
-            .Where(os => os.OrdenId == id)
-            .SumAsync(os => (decimal?)os.CostoEstimado, ct) ?? 0m;
+            if (renglon is null)
+                return false;
 
-        orden.Costo = sumaRestante;
-        await db.SaveChangesAsync(ct);
-        await transaccion.CommitAsync(ct);
+            await using var transaccion = await db.Database.BeginTransactionAsync(ct);
+            db.OrdenServicios.Remove(renglon);
+            await db.SaveChangesAsync(ct);
 
-        return NoContent();
+            var sumaRestante = await db.OrdenServicios
+                .Where(os => os.OrdenId == id)
+                .SumAsync(os => (decimal?)os.CostoEstimado, ct) ?? 0m;
+
+            orden.Costo = sumaRestante;
+            await db.SaveChangesAsync(ct);
+            await transaccion.CommitAsync(ct);
+            return true;
+        });
+
+        return eliminado ? NoContent() : NotFound();
     }
 
     [HttpDelete("{id:int}")]

@@ -9,6 +9,7 @@
         <p class="atl-page-subtitle">Nota de seguimiento #@Model.ObservacionId registrada en la orden #@Model.OrdenId.</p>
     </div>
     <div class="atl-page-actions">
+        <a asp-controller="OrdenesTrabajo" asp-action="Detalles" asp-route-id="@Model.OrdenId" class="btn btn-outline-primary">Ver orden #@Model.OrdenId</a>
         <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
     </div>
 </div>
@@ -25,7 +26,11 @@
             <dd class="col-sm-8 atl-tabular">#@Model.ObservacionId</dd>
 
             <dt class="col-sm-4">Orden de trabajo</dt>
-            <dd class="col-sm-8 atl-tabular">#@Model.OrdenId</dd>
+            <dd class="col-sm-8 atl-tabular">
+                <a asp-controller="OrdenesTrabajo" asp-action="Detalles" asp-route-id="@Model.OrdenId" class="text-primary">
+                    #@Model.OrdenId
+                </a>
+            </dd>
 
             <dt class="col-sm-4">Fecha de registro</dt>
             <dd class="col-sm-8 atl-tabular">@Model.Fecha.ToString("dd/MM/yyyy HH:mm")</dd>

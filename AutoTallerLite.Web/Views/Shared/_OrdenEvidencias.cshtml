@@ -1,0 +1,180 @@
+@model OrdenDetalleDto
+@{
+    var puedeSubir = (ViewData["PuedeSubirEvidencias"] as bool?) ?? false;
+    var returnUrl = ViewData["EvidenciasReturnUrl"] as string ?? Context.Request.Path + Context.Request.QueryString;
+    var ordenId = Model.Orden.OrdenId;
+    var modalId = $"modalEvidenciaOrden{ordenId}";
+}
+
+<div class="atl-card mb-4" id="evidencias-orden">
+    <div class="atl-card-header">
+        <h2 class="atl-card-title">
+            <span>Evidencias fotográficas y documentales</span>
+            <span class="atl-badge atl-badge-order">@Model.Evidencias.Count</span>
+        </h2>
+        <span class="small text-secondary">Archivos respaldados en el gestor documental compatible con File Browser.</span>
+    </div>
+
+    @if (Model.Evidencias.Count == 0)
+    {
+        <div class="atl-empty-state py-4">
+            <div class="atl-empty-title">Aún no hay evidencias adjuntas</div>
+            <p class="atl-empty-desc mb-0">
+                @(puedeSubir
+                    ? "Sube fotografías del diagnóstico, avances de la reparación o documentos PDF para que el cliente pueda ver el proceso."
+                    : "El taller publicará aquí fotografías y documentos del estado y avance de tu vehículo.")
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="atl-card-body">
+            <div class="atl-evidence-grid">
+                @foreach (var ev in Model.Evidencias)
+                {
+                    var urlArchivo = ev.EsEnlaceExterno
+                        ? ev.RutaArchivo
+                        : Url.Action("Archivo", "Evidencias", new { id = ev.EvidenciaId }) ?? "#";
+                    var titulo = string.IsNullOrWhiteSpace(ev.Descripcion)
+                        ? (string.IsNullOrWhiteSpace(ev.NombreOriginal) ? System.IO.Path.GetFileName(ev.RutaArchivo) : ev.NombreOriginal)
+                        : ev.Descripcion;
+
+                    <article class="atl-evidence-card">
+                        @if (ev.EsImagen)
+                        {
+                            <a href="@urlArchivo" target="_blank" rel="noopener noreferrer" class="atl-evidence-thumb-link" title="Abrir imagen en tamaño completo">
+                                <img src="@urlArchivo" alt="@titulo" class="atl-evidence-thumb" loading="lazy" />
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="@urlArchivo" target="_blank" rel="noopener noreferrer" class="atl-evidence-thumb-link atl-evidence-doc" title="Abrir documento">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <line x1="16" x2="8" y1="13" y2="13" />
+                                    <line x1="16" x2="8" y1="17" y2="17" />
+                                </svg>
+                                <span class="small fw-semibold mt-1">@(ev.EsPdf ? "Documento PDF" : "Archivo adjunto")</span>
+                            </a>
+                        }
+
+                        <div class="atl-evidence-body">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-1 mb-1">
+                                <span class="atl-badge atl-badge-progress">@ev.Etapa</span>
+                                <span class="atl-storage-pill" title="Proveedor de almacenamiento">@ev.ProveedorAlmacenamiento</span>
+                            </div>
+
+                            <div class="atl-evidence-title" title="@titulo">@titulo</div>
+
+                            <div class="atl-evidence-meta atl-tabular">
+                                <span>@ev.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</span>
+                                @if (!string.IsNullOrWhiteSpace(ev.SubidoPorNombre))
+                                {
+                                    <span>· @ev.SubidoPorNombre</span>
+                                }
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <a href="@urlArchivo" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary flex-grow-1">
+                                    Abrir
+                                </a>
+                                @if (puedeSubir)
+                                {
+                                    <form asp-controller="Evidencias"
+                                          asp-action="Eliminar"
+                                          asp-route-id="@ev.EvidenciaId"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('¿Deseas eliminar esta evidencia del expediente?');">
+                                        <input type="hidden" name="ordenId" value="@ordenId" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+    }
+
+    @if (puedeSubir)
+    {
+        <div class="atl-card-body border-top bg-light bg-opacity-50">
+            <h3 class="h6 mb-3">Subir nueva evidencia a la orden #@ordenId</h3>
+            <form asp-controller="Evidencias"
+                  asp-action="SubirOrden"
+                  asp-route-ordenId="@ordenId"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="row g-3 align-items-end">
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+                <div class="col-md-4">
+                    <label for="ev-archivo-@ordenId" class="form-label">Fotografía o PDF</label>
+                    <input id="ev-archivo-@ordenId"
+                           name="archivo"
+                           type="file"
+                           accept=".jpg,.jpeg,.png,.webp,.pdf"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-3">
+                    <label for="ev-etapa-@ordenId" class="form-label">Etapa del proceso</label>
+                    <select id="ev-etapa-@ordenId" name="etapa" class="form-select">
+                        @foreach (var etapa in EvidenciaInspeccion.EtapasPermitidas)
+                        {
+                            <option value="@etapa" selected="@(etapa == EvidenciaInspeccion.EtapaEnProceso ? "selected" : null)">@etapa</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-5">
+                    <label for="ev-desc-@ordenId" class="form-label">Descripción de la evidencia</label>
+                    <input id="ev-desc-@ordenId"
+                           name="descripcion"
+                           type="text"
+                           class="form-control"
+                           maxlength="250"
+                           placeholder="Ej. Cambio de pastillas delanteras completado" />
+                </div>
+
+                @if (Model.Inspecciones.Count > 0)
+                {
+                    <div class="col-md-4">
+                        <label for="ev-insp-@ordenId" class="form-label">Vincular a inspección (opcional)</label>
+                        <select id="ev-insp-@ordenId" name="inspeccionId" class="form-select">
+                            <option value="">General de la orden</option>
+                            @foreach (var insp in Model.Inspecciones)
+                            {
+                                <option value="@insp.InspeccionId">Inspección #@insp.InspeccionId · @insp.Fecha.ToString("dd/MM/yyyy") (@insp.Kilometraje.ToString("N0") km)</option>
+                            }
+                        </select>
+                    </div>
+                }
+
+                <div class="col-md-@(Model.Inspecciones.Count > 0 ? "5" : "9")">
+                    <label for="ev-ruta-@ordenId" class="form-label">O URL / ruta externa (opcional si no subes archivo)</label>
+                    <input id="ev-ruta-@ordenId"
+                           name="rutaArchivo"
+                           type="text"
+                           class="form-control"
+                           maxlength="500"
+                           placeholder="Ej. https://... o ruta en File Browser" />
+                </div>
+
+                <div class="col-md-3 d-grid">
+                    <button type="submit" class="btn btn-primary">
+                        Subir evidencia
+                    </button>
+                </div>
+            </form>
+            <p class="text-secondary small mb-0 mt-2">
+                Admite JPG, PNG, WEBP o PDF (máx. 10 MB). Los archivos se organizan automáticamente en <code>/evidencias/ordenes/orden-@ordenId.ToString("D5")/</code> para su gestión en File Browser.
+            </p>
+        </div>
+    }
+</div>
+

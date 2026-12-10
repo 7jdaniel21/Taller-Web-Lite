@@ -1,0 +1,87 @@
+@model EstadoGestorDocumentalDto
+@{
+    ViewData["Title"] = "Gestor documental File Browser";
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Gestor documental — File Browser (Open Source)</h1>
+        <p class="atl-page-subtitle">Estado de la integración híbrida para almacenar, organizar y consultar evidencias fotográficas y PDFs del taller.</p>
+    </div>
+    <div class="atl-page-actions">
+        @if (!string.IsNullOrWhiteSpace(Model.FileBrowserPublicUrl))
+        {
+            <a href="@Model.FileBrowserPublicUrl" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                Abrir interfaz File Browser
+            </a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">Usuarios y roles</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="atl-card h-100">
+            <div class="atl-card-header">
+                <h2 class="atl-card-title">Estado actual de conexión</h2>
+                @if (Model.FileBrowserDisponible)
+                {
+                    <span class="atl-badge atl-badge-success">File Browser en línea</span>
+                }
+                else
+                {
+                    <span class="atl-badge atl-badge-pending">Respaldo local activo</span>
+                }
+            </div>
+            <div class="atl-card-body">
+                <p class="mb-3">@Model.MensajeEstado</p>
+
+                <dl class="row mb-0 atl-dl g-3">
+                    <dt class="col-sm-5">Proveedor configurado</dt>
+                    <dd class="col-sm-7"><strong>@Model.ProveedorConfigurado</strong></dd>
+
+                    <dt class="col-sm-5">URL del servidor File Browser</dt>
+                    <dd class="col-sm-7 font-monospace small">@Model.FileBrowserBaseUrl</dd>
+
+                    <dt class="col-sm-5">Carpeta raíz en File Browser</dt>
+                    <dd class="col-sm-7 font-monospace small">@Model.CarpetaRaizFileBrowser</dd>
+
+                    <dt class="col-sm-5">Directorio local sincronizado</dt>
+                    <dd class="col-sm-7 font-monospace small text-break">@Model.RutaLocalBase</dd>
+
+                    <dt class="col-sm-5">Respaldo automático local</dt>
+                    <dd class="col-sm-7">@(Model.FallbackLocalActivo ? "Habilitado" : "Deshabilitado")</dd>
+
+                    <dt class="col-sm-5">Tamaño máximo por archivo</dt>
+                    <dd class="col-sm-7 mb-0 atl-tabular">@Model.TamanoMaximoMb MB (JPG, PNG, WEBP, PDF)</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="atl-card h-100">
+            <div class="atl-card-header">
+                <h2 class="atl-card-title">Cómo activar File Browser</h2>
+            </div>
+            <div class="atl-card-body">
+                <p class="small text-secondary mb-2">
+                    Todas las evidencias subidas por mecánicos y administradores se organizan automáticamente en:
+                </p>
+                <pre class="p-2 rounded bg-light border small mb-3"><code>/evidencias/ordenes/orden-00001/proceso/...
+/evidencias/ordenes/orden-00001/inspeccion-1/...</code></pre>
+
+                <p class="small fw-semibold mb-1">1. Levantar File Browser con Docker:</p>
+                <pre class="p-2 rounded bg-light border small mb-3"><code>docker compose -f docker-compose.filebrowser.yml up -d</code></pre>
+
+                <p class="small fw-semibold mb-1">2. O con el binario nativo en Windows:</p>
+                <pre class="p-2 rounded bg-light border small mb-3"><code>filebrowser -r AutoTallerLite.Api/Storage/filebrowser -p 8085</code></pre>
+
+                <p class="small text-secondary mb-0">
+                    Para enviar cargas directamente por su API REST, cambia <code>"GestorDocumental:Proveedor"</code> a <code>"FileBrowser"</code> en <code>AutoTallerLite.Api/appsettings.json</code>.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+

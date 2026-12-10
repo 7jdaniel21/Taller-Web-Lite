@@ -87,13 +87,14 @@ public sealed class InspeccionesController(TallerApiClient api) : Controller
             FechaTexto = i.Fecha.ToString("dd/MM/yyyy HH:mm"),
             KilometrajeTexto = $"{i.Kilometraje:N0} km",
             i.CondicionGeneral,
+            OrdenUrl = Url.Action("Detalles", "OrdenesTrabajo", new { id = i.OrdenId }),
             DetallesUrl = Url.Action(nameof(Detalles), new { id = i.InspeccionId })
         });
     }
 
     [HttpGet]
-    public Task<IActionResult> Crear(CancellationToken ct) =>
-        Formulario(new Inspeccion(), ct);
+    public Task<IActionResult> Crear(int? ordenId = null, CancellationToken ct = default) =>
+        Formulario(new Inspeccion { OrdenId = ordenId ?? 0 }, ct);
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -117,15 +118,15 @@ public sealed class InspeccionesController(TallerApiClient api) : Controller
         if (respuesta.Unauthorized)
             return await CerrarSesionExpirada();
 
-        if (!respuesta.IsSuccess)
+        if (!respuesta.IsSuccess || respuesta.Value is null)
         {
             respuesta.AplicarErroresEn(ModelState);
             return await Formulario(input, ct);
         }
 
-        TempData["Exito"] = "Inspección registrada correctamente.";
+        TempData["Exito"] = "Inspección registrada correctamente. Ya puedes adjuntar evidencias fotográficas o documentales.";
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Detalles), new { id = respuesta.Value.InspeccionId });
     }
 
     [HttpGet]
@@ -147,6 +148,70 @@ public sealed class InspeccionesController(TallerApiClient api) : Controller
         }
 
         return View(respuesta.Value);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AgregarEvidencia(
+        int id,
+        string? rutaArchivo,
+        string? descripcion,
+        IFormFile? archivo,
+        string? etapa,
+        CancellationToken ct)
+    {
+        var inspeccionResp = await api.ObtenerInspeccionAsync(id, ct);
+        if (inspeccionResp.Unauthorized)
+            return await CerrarSesionExpirada();
+
+        if (inspeccionResp.NotFound || inspeccionResp.Value is null)
+            return NotFound();
+
+        var respuesta = await api.SubirEvidenciaOrdenAsync(
+            inspeccionResp.Value.OrdenId,
+            archivo,
+            rutaArchivo,
+            descripcion,
+            string.IsNullOrWhiteSpace(etapa) ? EvidenciaInspeccion.EtapaRecepcion : etapa,
+            inspeccionId: id,
+            ct);
+
+        if (respuesta.Unauthorized)
+            return await CerrarSesionExpirada();
+
+        if (!respuesta.IsSuccess)
+        {
+            var mensaje = respuesta.Errores?.Values.SelectMany(v => v).FirstOrDefault()
+                ?? respuesta.MensajeGeneral
+                ?? "No se pudo registrar la evidencia de la inspección.";
+            TempData["Error"] = mensaje;
+            return RedirectToAction(nameof(Detalles), new { id });
+        }
+
+        var proveedor = respuesta.Value?.ProveedorAlmacenamiento ?? EvidenciaInspeccion.ProveedorLocal;
+        TempData["Exito"] = $"Evidencia registrada correctamente en la inspección (almacenamiento: {proveedor}).";
+        return RedirectToAction(nameof(Detalles), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EliminarEvidencia(int id, int evidenciaId, CancellationToken ct)
+    {
+        var respuesta = await api.EliminarEvidenciaInspeccionAsync(id, evidenciaId, ct);
+        if (respuesta.Unauthorized)
+            return await CerrarSesionExpirada();
+
+        if (!respuesta.IsSuccess)
+        {
+            var mensaje = respuesta.Errores?.Values.SelectMany(v => v).FirstOrDefault()
+                ?? respuesta.MensajeGeneral
+                ?? "No se pudo retirar la evidencia seleccionada.";
+            TempData["Error"] = mensaje;
+            return RedirectToAction(nameof(Detalles), new { id });
+        }
+
+        TempData["Exito"] = "Evidencia retirada de la inspección y del gestor documental.";
+        return RedirectToAction(nameof(Detalles), new { id });
     }
 
     private async Task<IActionResult> Formulario(

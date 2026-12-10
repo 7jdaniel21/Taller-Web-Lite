@@ -63,5 +63,7 @@ namespace AutoTallerLite.Models
         public ICollection<Inspeccion> Inspecciones { get; set; } = new List<Inspeccion>();
 
         public ICollection<ObservacionOrden> ObservacionesOrden { get; set; } = new List<ObservacionOrden>();
+
+        public ICollection<EvidenciaInspeccion> Evidencias { get; set; } = new List<EvidenciaInspeccion>();
     }
 }

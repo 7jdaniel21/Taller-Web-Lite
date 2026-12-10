@@ -133,6 +133,22 @@
             </div>
             <span class="atl-module-card-cta">Ver seguimiento &rarr;</span>
         </a>
+
+        <a asp-controller="Usuarios" asp-action="Index" class="atl-module-card">
+            <div>
+                <div class="atl-module-card-title">Usuarios y roles</div>
+                <p class="atl-module-card-desc">Asigna cuentas de Administrador, Mecánico y Cliente vinculadas a sus expedientes y portales.</p>
+            </div>
+            <span class="atl-module-card-cta">Gestionar accesos &rarr;</span>
+        </a>
+
+        <a asp-controller="Usuarios" asp-action="GestorDocumental" class="atl-module-card">
+            <div>
+                <div class="atl-module-card-title">Gestor documental File Browser</div>
+                <p class="atl-module-card-desc">Supervisa el almacenamiento de evidencias fotográficas/PDF y abre File Browser Open Source.</p>
+            </div>
+            <span class="atl-module-card-cta">Ver estado documental &rarr;</span>
+        </a>
     </div>
 </section>
 
@@ -166,7 +182,12 @@
                     @foreach (var item in Model.UltimasInspecciones)
                     {
                         <tr>
-                            <td><span class="atl-badge atl-badge-order">#@item.OrdenId</span></td>
+                            <td>
+                                <a asp-controller="OrdenesTrabajo"
+                                   asp-action="Detalles"
+                                   asp-route-id="@item.OrdenId"
+                                   class="atl-badge atl-badge-order">#@item.OrdenId</a>
+                            </td>
                             <td class="atl-tabular text-secondary">@item.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
                             <td class="atl-tabular">@item.Kilometraje.ToString("N0") km</td>
                             <td>@item.CondicionGeneral</td>

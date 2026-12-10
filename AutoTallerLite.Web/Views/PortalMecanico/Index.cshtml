@@ -1,0 +1,132 @@
+@model PortalMecanicoResumenDto
+@{
+    ViewData["Title"] = "Portal del mecánico";
+    var estadoFiltro = ViewData["EstadoFiltro"] as string;
+    var busqueda = ViewData["Busqueda"] as string;
+
+    string ClaseEstado(string estado) => estado switch
+    {
+        OrdenTrabajo.EstadoFinalizada => "atl-badge atl-badge-success",
+        OrdenTrabajo.EstadoEnProceso => "atl-badge atl-badge-progress",
+        _ => "atl-badge atl-badge-pending"
+    };
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Hola, @(string.IsNullOrWhiteSpace(Model.MecanicoNombre) ? User.Identity?.Name : Model.MecanicoNombre)</h1>
+        <p class="atl-page-subtitle">Gestiona tus órdenes asignadas, actualiza el estado del proceso, registra inspecciones y sube evidencias para el cliente.</p>
+    </div>
+</div>
+
+<section class="atl-kpi-grid mb-4" aria-label="Indicadores del mecánico">
+    <a asp-action="Index" class="atl-kpi-card">
+        <div>
+            <div class="atl-kpi-label">Órdenes asignadas</div>
+            <div class="atl-kpi-value">@Model.TotalAsignadas</div>
+            <div class="atl-kpi-meta">Total asignado a tu perfil</div>
+        </div>
+    </a>
+    <a asp-action="Index" asp-route-estado="@OrdenTrabajo.EstadoPendiente" class="atl-kpi-card">
+        <div>
+            <div class="atl-kpi-label">Pendientes</div>
+            <div class="atl-kpi-value">@Model.Pendientes</div>
+            <div class="atl-kpi-meta">Por iniciar revisión</div>
+        </div>
+    </a>
+    <a asp-action="Index" asp-route-estado="@OrdenTrabajo.EstadoEnProceso" class="atl-kpi-card">
+        <div>
+            <div class="atl-kpi-label">En proceso</div>
+            <div class="atl-kpi-value">@Model.EnProceso</div>
+            <div class="atl-kpi-meta">Actualmente en bahía</div>
+        </div>
+    </a>
+    <div class="atl-kpi-card atl-kpi-accent">
+        <div>
+            <div class="atl-kpi-label">Evidencias subidas</div>
+            <div class="atl-kpi-value">@Model.TotalEvidenciasSubidas</div>
+            <div class="atl-kpi-meta atl-tabular">@Model.Finalizadas órdenes finalizadas</div>
+        </div>
+    </div>
+</section>
+
+<div class="atl-card">
+    <div class="atl-card-header flex-wrap gap-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a asp-action="Index" class="btn btn-sm @(string.IsNullOrWhiteSpace(estadoFiltro) ? "btn-primary" : "btn-outline-secondary")">Todas</a>
+            @foreach (var est in OrdenTrabajo.EstadosPermitidos)
+            {
+                <a asp-action="Index"
+                   asp-route-estado="@est"
+                   class="btn btn-sm @(est == estadoFiltro ? "btn-primary" : "btn-outline-secondary")">@est</a>
+            }
+        </div>
+        <form asp-action="Index" method="get" class="d-flex gap-2">
+            @if (!string.IsNullOrWhiteSpace(estadoFiltro))
+            {
+                <input type="hidden" name="estado" value="@estadoFiltro" />
+            }
+            <input type="search" name="q" value="@busqueda" class="form-control form-control-sm" style="width: 240px;" placeholder="Buscar por placa, orden o cliente..." />
+            <button type="submit" class="btn btn-sm btn-outline-primary">Buscar</button>
+        </form>
+    </div>
+
+    @if (Model.Ordenes.Count == 0)
+    {
+        <div class="atl-empty-state py-5">
+            <div class="atl-empty-title">No hay órdenes en esta vista</div>
+            <p class="atl-empty-desc mb-0">Cuando el administrador te asigne órdenes de trabajo aparecerán aquí con su detalle técnico.</p>
+        </div>
+    }
+    else
+    {
+        <div class="atl-card-body">
+            <div class="row g-3">
+                @foreach (var orden in Model.Ordenes)
+                {
+                    <div class="col-md-6">
+                        <article class="atl-track-card h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <span class="atl-badge atl-badge-order me-1">Orden #@orden.OrdenId</span>
+                                        <span class="atl-plate">@orden.VehiculoPlaca</span>
+                                    </div>
+                                    <span class="@ClaseEstado(orden.Estado)">@orden.Estado</span>
+                                </div>
+
+                                <h2 class="h6 mb-1">@orden.VehiculoDescripcion</h2>
+                                <p class="small text-secondary mb-2">@orden.Servicio</p>
+
+                                <div class="small text-secondary mb-3">
+                                    <div><strong>Cliente:</strong> @orden.ClienteNombre (@orden.ClienteTelefono)</div>
+                                    <div class="atl-tabular"><strong>Ingreso:</strong> @orden.Fecha.ToString("dd/MM/yyyy HH:mm")</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span class="text-secondary">Avance</span>
+                                        <span class="atl-tabular fw-semibold">@orden.PorcentajeProgreso%</span>
+                                    </div>
+                                    <div class="atl-progress-track">
+                                        <div class="atl-progress-fill @(orden.PorcentajeProgreso >= 90 ? "is-success" : string.Empty)" style="width: @orden.PorcentajeProgreso%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+                                <span class="small text-secondary atl-tabular">
+                                    @orden.TotalEvidencias evidencias · @orden.TotalInspecciones insp. · @orden.TotalObservaciones notas
+                                </span>
+                                <a asp-action="Orden" asp-route-id="@orden.OrdenId" class="btn btn-sm btn-primary">
+                                    Atender y subir evidencias &rarr;
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+

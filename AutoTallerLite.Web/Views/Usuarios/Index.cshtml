@@ -1,0 +1,171 @@
+@model IReadOnlyList<UsuarioListadoDto>
+@{
+    ViewData["Title"] = "Usuarios y roles";
+    var rolFiltro = ViewData["RolFiltro"] as string;
+    var busqueda = ViewData["Busqueda"] as string;
+
+    var totalAdmins = Model.Count(u => u.Rol == Usuario.RolAdministrador);
+    var totalMecanicos = Model.Count(u => u.Rol == Usuario.RolMecanico);
+    var totalClientes = Model.Count(u => u.Rol == Usuario.RolCliente);
+    var totalActivos = Model.Count(u => u.Activo);
+
+    string ClaseRol(string rol) => rol switch
+    {
+        Usuario.RolAdministrador => "atl-badge atl-badge-role-admin",
+        Usuario.RolMecanico => "atl-badge atl-badge-role-mecanico",
+        Usuario.RolCliente => "atl-badge atl-badge-role-cliente",
+        _ => "atl-badge atl-badge-order"
+    };
+}
+
+<div class="atl-page-header">
+    <div>
+        <h1>Panel de usuarios y asignación de roles</h1>
+        <p class="atl-page-subtitle">Administra accesos del taller y vincula cada cuenta con su perfil de Administrador, Mecánico o Cliente.</p>
+    </div>
+    <div class="atl-page-actions">
+        <a asp-action="GestorDocumental" class="btn btn-outline-secondary">Gestor File Browser</a>
+        <a asp-action="Crear" class="btn btn-primary">+ Nuevo usuario</a>
+    </div>
+</div>
+
+@if (TempData["Exito"] is string exito)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+        @exito
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<section class="atl-kpi-grid mb-4" aria-label="Resumen de cuentas por rol">
+    <div class="atl-kpi-card">
+        <div>
+            <div class="atl-kpi-label">Cuentas visibles</div>
+            <div class="atl-kpi-value">@Model.Count</div>
+            <div class="atl-kpi-meta atl-tabular">@totalActivos activas</div>
+        </div>
+    </div>
+    <div class="atl-kpi-card">
+        <div>
+            <div class="atl-kpi-label">Administradores</div>
+            <div class="atl-kpi-value">@totalAdmins</div>
+            <div class="atl-kpi-meta">Control total y facturación</div>
+        </div>
+    </div>
+    <div class="atl-kpi-card">
+        <div>
+            <div class="atl-kpi-label">Mecánicos</div>
+            <div class="atl-kpi-value">@totalMecanicos</div>
+            <div class="atl-kpi-meta">Órdenes asignadas y evidencias</div>
+        </div>
+    </div>
+    <div class="atl-kpi-card">
+        <div>
+            <div class="atl-kpi-label">Clientes</div>
+            <div class="atl-kpi-value">@totalClientes</div>
+            <div class="atl-kpi-meta">Portal de seguimiento y timeline</div>
+        </div>
+    </div>
+</section>
+
+<div class="atl-card">
+    <div class="atl-card-header flex-wrap gap-3">
+        <h2 class="atl-card-title mb-0">Cuentas registradas</h2>
+        <form asp-action="Index" method="get" class="d-flex flex-wrap gap-2 align-items-center">
+            <select name="rol" class="form-select form-select-sm" style="width: auto;" aria-label="Filtrar por rol">
+                <option value="">Todos los roles</option>
+                @foreach (var r in Usuario.RolesPermitidos)
+                {
+                    <option value="@r" selected="@(r == rolFiltro ? "selected" : null)">@r</option>
+                }
+            </select>
+            <input name="q" value="@busqueda" type="search" class="form-control form-control-sm" style="width: 220px;" placeholder="Buscar usuario o perfil..." />
+            <button type="submit" class="btn btn-sm btn-outline-primary">Filtrar</button>
+            @if (!string.IsNullOrWhiteSpace(rolFiltro) || !string.IsNullOrWhiteSpace(busqueda))
+            {
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+            }
+        </form>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="atl-empty-state py-4">
+            <div class="atl-empty-title">No se encontraron cuentas</div>
+            <p class="atl-empty-desc mb-0">Ajusta los filtros o crea una nueva cuenta asignando su rol correspondiente.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table atl-table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Usuario</th>
+                        <th scope="col">Rol asignado</th>
+                        <th scope="col">Perfil vinculado</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Registro</th>
+                        <th scope="col" class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong class="text-dark">@u.NombreUsuario</strong>
+                            </td>
+                            <td>
+                                <span class="@ClaseRol(u.Rol)">@Usuario.ObtenerEtiquetaRol(u.Rol)</span>
+                            </td>
+                            <td>
+                                @if (u.Rol == Usuario.RolCliente)
+                                {
+                                    <span>@(u.ClienteNombre ?? "Sin cliente vinculado")</span>
+                                }
+                                else if (u.Rol == Usuario.RolMecanico)
+                                {
+                                    <span>@(u.MecanicoNombre ?? "Sin mecánico vinculado")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-secondary">Acceso global al taller</span>
+                                }
+                            </td>
+                            <td>
+                                @if (u.Activo)
+                                {
+                                    <span class="atl-badge atl-badge-success">Activa</span>
+                                }
+                                else
+                                {
+                                    <span class="atl-badge atl-badge-pending">Desactivada</span>
+                                }
+                            </td>
+                            <td class="atl-tabular text-secondary">@u.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
+                                    <a asp-action="Editar" asp-route-id="@u.UsuarioId" class="btn btn-sm btn-outline-primary">Asignar rol / Editar</a>
+                                    <form asp-action="AlternarEstado" asp-route-id="@u.UsuarioId" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                            @(u.Activo ? "Desactivar" : "Activar")
+                                        </button>
+                                    </form>
+                                    <form asp-action="Eliminar"
+                                          asp-route-id="@u.UsuarioId"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('¿Eliminar permanentemente la cuenta @u.NombreUsuario?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+

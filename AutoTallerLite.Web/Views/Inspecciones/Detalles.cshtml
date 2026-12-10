@@ -1,6 +1,10 @@
 @model Inspeccion
 @{
     ViewData["Title"] = "Detalles de inspección";
+
+    bool EsEnlaceExterno(string ruta) =>
+        ruta.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+        ruta.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
 }
 
 <div class="atl-page-header">
@@ -9,9 +13,18 @@
         <p class="atl-page-subtitle">Ficha técnica de revisión #@Model.InspeccionId vinculada a la orden #@Model.OrdenId.</p>
     </div>
     <div class="atl-page-actions">
+        <a asp-controller="OrdenesTrabajo" asp-action="Detalles" asp-route-id="@Model.OrdenId" class="btn btn-outline-primary">Ver orden #@Model.OrdenId</a>
         <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
     </div>
 </div>
+
+@if (TempData["Exito"] is string exito)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+        @exito
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
 
 <div class="atl-card mb-4">
     <div class="atl-card-header">
@@ -25,7 +38,11 @@
             <dd class="col-sm-8 atl-tabular">#@Model.InspeccionId</dd>
 
             <dt class="col-sm-4">Orden de trabajo</dt>
-            <dd class="col-sm-8 atl-tabular">#@Model.OrdenId</dd>
+            <dd class="col-sm-8 atl-tabular">
+                <a asp-controller="OrdenesTrabajo" asp-action="Detalles" asp-route-id="@Model.OrdenId" class="text-primary">
+                    #@Model.OrdenId
+                </a>
+            </dd>
 
             <dt class="col-sm-4">Fecha de inspección</dt>
             <dd class="col-sm-8 atl-tabular">@Model.Fecha.ToString("dd/MM/yyyy HH:mm")</dd>
@@ -41,8 +58,11 @@
 
 <div class="atl-card">
     <div class="atl-card-header">
-        <h2 class="atl-card-title">Evidencias de la inspección</h2>
-        <span class="text-secondary small atl-tabular">@Model.Evidencias.Count registros</span>
+        <h2 class="atl-card-title">
+            <span>Evidencias de la inspección</span>
+            <span class="atl-badge atl-badge-order">@Model.Evidencias.Count</span>
+        </h2>
+        <span class="text-secondary small">Referencias fotográficas o documentales vinculadas a la revisión.</span>
     </div>
 
     @if (!Model.Evidencias.Any())
@@ -61,19 +81,91 @@
                         <th scope="col">Archivo / Referencia</th>
                         <th scope="col">Descripción</th>
                         <th scope="col">Fecha de registro</th>
+                        <th scope="col" class="text-end">Acción</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var evidencia in Model.Evidencias.OrderByDescending(e => e.FechaRegistro))
+                    @foreach (var evidencia in Model.Evidencias.OrderByDescending(e => e.FechaRegistro).ThenByDescending(e => e.EvidenciaId))
                     {
+                        var urlEvidencia = EsEnlaceExterno(evidencia.RutaArchivo)
+                            ? evidencia.RutaArchivo
+                            : Url.Action("Archivo", "Evidencias", new { id = evidencia.EvidenciaId }) ?? evidencia.RutaArchivo;
                         <tr>
-                            <td class="font-monospace small">@evidencia.RutaArchivo</td>
-                            <td>@(evidencia.Descripcion ?? "Sin descripción")</td>
+                            <td class="font-monospace small">
+                                <a href="@urlEvidencia" target="_blank" rel="noopener noreferrer" class="text-primary">
+                                    @(string.IsNullOrWhiteSpace(evidencia.NombreOriginal) ? evidencia.RutaArchivo : evidencia.NombreOriginal)
+                                </a>
+                                <div class="mt-1">
+                                    <span class="atl-badge atl-badge-progress">@evidencia.Etapa</span>
+                                    <span class="atl-storage-pill">@evidencia.ProveedorAlmacenamiento</span>
+                                </div>
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(evidencia.Descripcion) ? "Sin descripción" : evidencia.Descripcion)</td>
                             <td class="atl-tabular text-secondary">@evidencia.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-end">
+                                <a href="@urlEvidencia" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary me-1">Abrir</a>
+                                <form asp-action="EliminarEvidencia"
+                                      asp-route-id="@Model.InspeccionId"
+                                      asp-route-evidenciaId="@evidencia.EvidenciaId"
+                                      method="post"
+                                      class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Quitar</button>
+                                </form>
+                            </td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
     }
+
+    <div class="atl-card-body border-top bg-light bg-opacity-50">
+        <form asp-action="AgregarEvidencia"
+              asp-route-id="@Model.InspeccionId"
+              method="post"
+              enctype="multipart/form-data"
+              class="row g-3 align-items-end">
+            <div class="col-lg-3">
+                <label for="archivo-evidencia" class="form-label">Subir fotografía o PDF</label>
+                <input id="archivo-evidencia"
+                       name="archivo"
+                       type="file"
+                       accept=".jpg,.jpeg,.png,.webp,.pdf"
+                       class="form-control" />
+            </div>
+            <div class="col-lg-3">
+                <label for="etapa-evidencia" class="form-label">Etapa</label>
+                <select id="etapa-evidencia" name="etapa" class="form-select">
+                    @foreach (var etapa in EvidenciaInspeccion.EtapasPermitidas)
+                    {
+                        <option value="@etapa" selected="@(etapa == EvidenciaInspeccion.EtapaRecepcion ? "selected" : null)">@etapa</option>
+                    }
+                </select>
+            </div>
+            <div class="col-lg-3">
+                <label for="ruta-evidencia" class="form-label">O ruta / URL de referencia</label>
+                <input id="ruta-evidencia"
+                       name="rutaArchivo"
+                       type="text"
+                       class="form-control"
+                       maxlength="500"
+                       placeholder="Ej. evidencias/orden-@Model.OrdenId/frenos.jpg" />
+            </div>
+            <div class="col-lg-3">
+                <label for="descripcion-evidencia" class="form-label">Descripción (opcional)</label>
+                <div class="d-flex gap-2">
+                    <input id="descripcion-evidencia"
+                           name="descripcion"
+                           type="text"
+                           class="form-control"
+                           maxlength="250"
+                           placeholder="Ej. Desgaste en pastillas" />
+                    <button type="submit" class="btn btn-primary flex-shrink-0">Agregar</button>
+                </div>
+            </div>
+        </form>
+        <p class="text-secondary small mb-0 mt-2">
+            Formatos admitidos: JPG, PNG, WEBP o PDF (máx. 10 MB). Los archivos se respaldan automáticamente en el gestor documental compatible con File Browser.
+        </p>
+    </div>
 </div>

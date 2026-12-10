@@ -6,6 +6,9 @@
     var catalogo = ViewBag.CatalogoServicios as IReadOnlyList<Servicio> ?? [];
     var facturada = Model.FacturaEmitidaId.HasValue;
 
+    ViewData["PuedeSubirEvidencias"] = true;
+    ViewData["EvidenciasReturnUrl"] = Url.Action("Detalles", "OrdenesTrabajo", new { id = orden.OrdenId });
+
     string ClaseEstado(string estado) => estado switch
     {
         OrdenTrabajo.EstadoFinalizada => "atl-badge atl-badge-success",
@@ -59,6 +62,8 @@
     </div>
 }
 
+<partial name="_OrdenStepper" model="Model" />
+
 <div class="row g-4 mb-4">
     <div class="col-lg-7">
         <div class="atl-card h-100">
@@ -95,9 +100,15 @@
                         <a asp-controller="ObservacionesOrden" asp-action="Index" asp-route-ordenId="@orden.OrdenId" class="btn btn-sm btn-outline-secondary">
                             Observaciones (@Model.TotalObservaciones)
                         </a>
-                        <span class="atl-badge bg-light text-secondary border">
-                            @Model.TotalCambiosEstado @(Model.TotalCambiosEstado == 1 ? "cambio de estado" : "cambios de estado")
-                        </span>
+                        <a href="#evidencias-orden" class="btn btn-sm btn-outline-secondary">
+                            Evidencias (@Model.TotalEvidencias)
+                        </a>
+                        <a href="#timeline-proceso" class="btn btn-sm btn-outline-secondary">
+                            Timeline (@Model.Timeline.Count)
+                        </a>
+                        <a href="#historial-estados" class="btn btn-sm btn-outline-secondary">
+                            Historial de estados (@Model.TotalCambiosEstado)
+                        </a>
                     </dd>
                 </dl>
             </div>
@@ -146,7 +157,7 @@
     </div>
 </div>
 
-<div class="atl-card">
+<div class="atl-card mb-4">
     <div class="atl-card-header">
         <h2 class="atl-card-title">
             <span>Desglose de servicios aplicados</span>
@@ -260,6 +271,65 @@
                     </div>
                 </form>
             }
+        </div>
+    }
+</div>
+
+<partial name="_OrdenEvidencias" model="Model" />
+
+<div class="mb-4">
+    <partial name="_OrdenTimeline" model="Model" />
+</div>
+
+<div class="atl-card" id="historial-estados">
+    <div class="atl-card-header">
+        <h2 class="atl-card-title">
+            <span>Historial de cambios de estado</span>
+            <span class="atl-badge atl-badge-order">@Model.HistorialEstados.Count</span>
+        </h2>
+        <span class="small text-secondary">Registro cronológico de transiciones operativas de la orden.</span>
+    </div>
+
+    @if (Model.HistorialEstados.Count == 0)
+    {
+        <div class="atl-empty-state py-4">
+            <div class="atl-empty-title">Sin transiciones de estado registradas</div>
+            <p class="atl-empty-desc mb-0">
+                La orden permanece en su estado inicial (<strong>@orden.Estado</strong>) desde su registro el @orden.Fecha.ToString("dd/MM/yyyy HH:mm").
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table atl-table">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Fecha y hora</th>
+                        <th scope="col">Transición</th>
+                        <th scope="col">Observación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.HistorialEstados.Count; i++)
+                    {
+                        var cambio = Model.HistorialEstados[i];
+                        <tr>
+                            <td class="atl-tabular text-secondary">@(i + 1)</td>
+                            <td class="atl-tabular text-secondary">@cambio.FechaCambio.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <div class="d-inline-flex flex-wrap align-items-center gap-2">
+                                    <span class="@ClaseEstado(cambio.EstadoAnterior)">@cambio.EstadoAnterior</span>
+                                    <span class="text-secondary" aria-hidden="true">&rarr;</span>
+                                    <span class="@ClaseEstado(cambio.EstadoNuevo)">@cambio.EstadoNuevo</span>
+                                </div>
+                            </td>
+                            <td class="text-secondary">@(string.IsNullOrWhiteSpace(cambio.Observacion) ? "—" : cambio.Observacion)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
     }
 </div>

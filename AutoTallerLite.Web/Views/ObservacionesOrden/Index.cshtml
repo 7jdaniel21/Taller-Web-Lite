@@ -12,7 +12,10 @@
         <p class="atl-page-subtitle">Bitácora cronológica de hallazgos técnicos y seguimiento de reparaciones.</p>
     </div>
     <div class="atl-page-actions">
-        <a asp-action="Crear" class="btn btn-primary">+ Agregar observación</a>
+        <a asp-action="Crear"
+           asp-route-ordenId="@ordenFiltroId"
+           data-sincronizar-filtro="ordenId"
+           class="btn btn-primary">+ Agregar observación</a>
     </div>
 </div>
 
@@ -37,7 +40,7 @@
             </div>
             <div class="atl-empty-title">Aún no hay observaciones registradas</div>
             <p class="atl-empty-desc">Agrega notas fechadas para documentar diagnósticos o avances sobre una orden.</p>
-            <a asp-action="Crear" class="btn btn-primary">Registrar primera observación</a>
+            <a asp-action="Crear" asp-route-ordenId="@ordenFiltroId" class="btn btn-primary">Registrar primera observación</a>
         </div>
     }
     else
@@ -103,7 +106,12 @@
                     @foreach (var registro in Model)
                     {
                         <tr>
-                            <td><span class="atl-badge atl-badge-order">#@registro.OrdenId</span></td>
+                            <td>
+                                <a asp-controller="OrdenesTrabajo"
+                                   asp-action="Detalles"
+                                   asp-route-id="@registro.OrdenId"
+                                   class="atl-badge atl-badge-order">#@registro.OrdenId</a>
+                            </td>
                             <td class="atl-tabular text-secondary">@registro.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
                             <td>@registro.Descripcion</td>
                             <td>

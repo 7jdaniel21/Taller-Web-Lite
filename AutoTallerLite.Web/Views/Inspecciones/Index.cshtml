@@ -12,7 +12,10 @@
         <p class="atl-page-subtitle">Revisiones técnicas de ingreso, kilometraje y evidencias por orden de trabajo.</p>
     </div>
     <div class="atl-page-actions">
-        <a asp-action="Crear" class="btn btn-primary">+ Agregar inspección</a>
+        <a asp-action="Crear"
+           asp-route-ordenId="@ordenFiltroId"
+           data-sincronizar-filtro="ordenId"
+           class="btn btn-primary">+ Agregar inspección</a>
     </div>
 </div>
 
@@ -104,7 +107,12 @@
                     @foreach (var registro in Model)
                     {
                         <tr>
-                            <td><span class="atl-badge atl-badge-order">#@registro.OrdenId</span></td>
+                            <td>
+                                <a asp-controller="OrdenesTrabajo"
+                                   asp-action="Detalles"
+                                   asp-route-id="@registro.OrdenId"
+                                   class="atl-badge atl-badge-order">#@registro.OrdenId</a>
+                            </td>
                             <td class="atl-tabular text-secondary">@registro.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
                             <td class="atl-tabular">@registro.Kilometraje.ToString("N0") km</td>
                             <td>@registro.CondicionGeneral</td>

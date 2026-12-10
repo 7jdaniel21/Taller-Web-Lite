@@ -1,0 +1,32 @@
+# ==============================================================================
+# AutoTaller Lite — Gestor Documental Open Source: File Browser (filebrowser.org)
+# ==============================================================================
+# Uso:
+#   docker compose -f docker-compose.filebrowser.yml up -d
+#
+# Interfaz web: http://localhost:8085
+# Carpeta sincronizada con la API: ./AutoTallerLite.Api/Storage/filebrowser -> /srv
+#
+# Para activar el envío directo por API REST desde AutoTallerLite.Api:
+#   Cambia "GestorDocumental:Proveedor" a "FileBrowser" en
+#   AutoTallerLite.Api/appsettings.json y ajusta Usuario/Password si los cambias.
+# ==============================================================================
+
+services:
+  filebrowser:
+    image: filebrowser/filebrowser:latest
+    container_name: autotaller-filebrowser
+    restart: unless-stopped
+    ports:
+      - "8085:80"
+    volumes:
+      - ./AutoTallerLite.Api/Storage/filebrowser:/srv
+      - ./filebrowser-data:/database
+    environment:
+      - FB_DATABASE=/database/filebrowser.db
+      - FB_ROOT=/srv
+      - FB_PORT=80
+      - FB_ADDRESS=0.0.0.0
+      - FB_USERNAME=admin
+      - FB_PASSWORD=AutoTallerFB2026!
+

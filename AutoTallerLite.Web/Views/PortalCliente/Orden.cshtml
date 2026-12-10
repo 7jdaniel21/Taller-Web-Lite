@@ -1,0 +1,115 @@
+@model OrdenDetalleDto
+@{
+    var orden = Model.Orden;
+    ViewData["Title"] = $"Seguimiento Orden #{orden.OrdenId}";
+    ViewData["PuedeSubirEvidencias"] = false;
+
+    string ClaseEstado(string estado) => estado switch
+    {
+        OrdenTrabajo.EstadoFinalizada => "atl-badge atl-badge-success",
+        OrdenTrabajo.EstadoEnProceso => "atl-badge atl-badge-progress",
+        _ => "atl-badge atl-badge-pending"
+    };
+}
+
+<div class="atl-page-header">
+    <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h1 class="mb-0">Seguimiento de reparación #@orden.OrdenId</h1>
+            <span class="@ClaseEstado(orden.Estado)">@(Model.FacturaEmitidaId.HasValue ? "Finalizada y Facturada" : orden.Estado)</span>
+        </div>
+        <p class="atl-page-subtitle">
+            <span class="atl-plate me-1">@orden.VehiculoPlaca</span>
+            @orden.VehiculoDescripcion · Ingresado el @orden.Fecha.ToString("dd/MM/yyyy HH:mm")
+        </p>
+    </div>
+    <div class="atl-page-actions">
+        @if (Model.FacturaEmitidaId.HasValue)
+        {
+            <a asp-action="Factura" asp-route-id="@Model.FacturaEmitidaId.Value" class="btn btn-primary">
+                Ver / Imprimir factura (@Model.NumeroFacturaEmitida)
+            </a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver a mi portal</a>
+    </div>
+</div>
+
+<partial name="_OrdenStepper" model="Model" />
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="atl-card h-100">
+            <div class="atl-card-header">
+                <h2 class="atl-card-title">Detalle de tu servicio</h2>
+            </div>
+            <div class="atl-card-body">
+                <dl class="row mb-0 atl-dl g-3">
+                    <dt class="col-sm-5">Vehículo</dt>
+                    <dd class="col-sm-7">
+                        <span class="atl-plate me-1">@orden.VehiculoPlaca</span>
+                        <div>@orden.VehiculoDescripcion</div>
+                    </dd>
+
+                    <dt class="col-sm-5">Mecánico a cargo</dt>
+                    <dd class="col-sm-7">@orden.MecanicoNombre</dd>
+
+                    <dt class="col-sm-5">Trabajo solicitado</dt>
+                    <dd class="col-sm-7">@orden.Servicio</dd>
+
+                    <dt class="col-sm-5">Costo estimado</dt>
+                    <dd class="col-sm-7 atl-tabular text-primary mb-0"><strong>L @orden.Costo.ToString("N2")</strong></dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="atl-card h-100">
+            <div class="atl-card-header">
+                <h2 class="atl-card-title">Desglose de servicios (@Model.Servicios.Count)</h2>
+            </div>
+            @if (Model.Servicios.Count == 0)
+            {
+                <div class="atl-empty-state py-4">
+                    <div class="atl-empty-title">Diagnóstico general en curso</div>
+                    <p class="atl-empty-desc mb-0">El taller agregará aquí el detalle individual de servicios cuando se confirme el presupuesto.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table atl-table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Servicio</th>
+                                <th scope="col">Detalle</th>
+                                <th scope="col" class="text-end">Estimado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Servicios)
+                            {
+                                <tr>
+                                    <td>@item.ServicioNombre</td>
+                                    <td class="text-secondary">@(string.IsNullOrWhiteSpace(item.Detalle) ? "—" : item.Detalle)</td>
+                                    <td class="text-end atl-tabular">L @item.CostoEstimado.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="border-top">
+                                <td colspan="2" class="text-end text-secondary">Subtotal estimado:</td>
+                                <td class="text-end atl-tabular text-primary"><strong>L @Model.Servicios.Sum(x => x.CostoEstimado).ToString("N2")</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<partial name="_OrdenEvidencias" model="Model" />
+
+<partial name="_OrdenTimeline" model="Model" />
+

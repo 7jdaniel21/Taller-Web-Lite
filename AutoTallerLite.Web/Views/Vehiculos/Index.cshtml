@@ -124,6 +124,11 @@
                         </td>
                         <td>
                             <div class="atl-table-actions">
+                                <a asp-controller="OrdenesTrabajo"
+                                   asp-action="Crear"
+                                   asp-route-vehiculoId="@registro.VehiculoId"
+                                   data-sin-ajax
+                                   class="btn btn-sm btn-outline-secondary">+ Orden</a>
                                 <a asp-action="Editar" asp-route-id="@registro.VehiculoId" class="btn btn-sm btn-outline-primary">Editar</a>
                                 <a asp-action="Eliminar" asp-route-id="@registro.VehiculoId" class="btn btn-sm btn-outline-danger">Eliminar</a>
                             </div>

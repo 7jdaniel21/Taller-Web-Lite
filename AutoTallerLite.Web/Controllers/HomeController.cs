@@ -10,9 +10,18 @@ namespace AutoTallerLite.Controllers;
 
 public sealed class HomeController(TallerApiClient api) : Controller
 {
-    [Authorize(Roles = Usuario.RolAdministrador)]
+    [Authorize]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
+        if (User.IsInRole(Usuario.RolMecanico))
+            return RedirectToAction("Index", "PortalMecanico");
+
+        if (User.IsInRole(Usuario.RolCliente))
+            return RedirectToAction("Index", "PortalCliente");
+
+        if (!User.IsInRole(Usuario.RolAdministrador))
+            return RedirectToAction("SinPermiso", "Cuenta");
+
         var respuesta = await api.ObtenerDashboardAsync(ct);
         if (respuesta.Unauthorized)
         {

@@ -441,8 +441,7 @@ strong, b {
     .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-sidebar-pin,
     .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-nav-heading,
     .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-nav-link span,
-    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-user-meta,
-    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-sidebar-footer .d-grid {
+    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-user-meta {
         display: none;
     }
 
@@ -545,6 +544,7 @@ strong, b {
     color: var(--atl-text-subtle);
     padding: 0 0.75rem;
     margin-bottom: 0.35rem;
+    white-space: nowrap;
 }
 
 .atl-nav-list {
@@ -567,6 +567,7 @@ strong, b {
     font-size: 0.9rem;
     text-decoration: none;
     position: relative;
+    white-space: nowrap;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -614,11 +615,17 @@ strong, b {
     background-color: var(--atl-surface);
 }
 
+.atl-sidebar-footer-actions {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+}
+
 .atl-user-chip {
     display: flex;
     align-items: center;
     gap: 0.65rem;
-    margin-bottom: 0.65rem;
+    margin-bottom: 0;
 }
 
 .atl-user-avatar {

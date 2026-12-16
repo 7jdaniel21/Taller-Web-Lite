@@ -20,12 +20,12 @@
             <div class="row g-3 mb-3">
                 <div class="col-md-6">
                     <label asp-for="Placa" class="form-label">Número de placa</label>
-                    <input asp-for="Placa" class="form-control atl-tabular text-uppercase" placeholder="Ej. HAB-1234" />
+                    <input asp-for="Placa" class="form-control atl-tabular text-uppercase" data-input-type="plate" maxlength="15" placeholder="Ej. HAB-1234" />
                     <span asp-validation-for="Placa" class="text-danger small"></span>
                 </div>
                 <div class="col-md-6">
                     <label asp-for="Anio" class="form-label">Año</label>
-                    <input asp-for="Anio" class="form-control atl-tabular" placeholder="Ej. 2022" />
+                    <input asp-for="Anio" type="number" min="1950" max="2030" inputmode="numeric" data-input-type="integer" class="form-control atl-tabular" placeholder="Ej. 2022" />
                     <span asp-validation-for="Anio" class="text-danger small"></span>
                 </div>
             </div>

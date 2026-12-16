@@ -17,29 +17,58 @@
         <form asp-action="@accion" asp-route-id="@id" method="post">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" role="alert"></div>
 
-            <div class="mb-3">
-                <label asp-for="Nombre" class="form-label">Nombre completo</label>
-                <input asp-for="Nombre" class="form-control" placeholder="Ej. Luis Fernando Gómez" />
-                <span asp-validation-for="Nombre" class="text-danger small"></span>
+            <div class="row g-3 mb-3">
+                <div class="col-md-5">
+                    <label asp-for="DNI" class="form-label">DNI (13 dígitos)</label>
+                    <input asp-for="DNI"
+                           class="form-control atl-tabular"
+                           inputmode="numeric"
+                           maxlength="13"
+                           data-input-type="digits"
+                           placeholder="Ej. 0801198512345"
+                           autocomplete="off" />
+                    <span asp-validation-for="DNI" class="text-danger small"></span>
+                </div>
+                <div class="col-md-7">
+                    <label asp-for="Nombre" class="form-label">Nombre completo</label>
+                    <input asp-for="Nombre"
+                           class="form-control"
+                           data-input-type="alpha"
+                           placeholder="Ej. Luis Fernando Gómez" />
+                    <span asp-validation-for="Nombre" class="text-danger small"></span>
+                </div>
             </div>
 
-            <div class="row g-3 mb-4">
+            <div class="row g-3 mb-3">
                 <div class="col-md-6">
                     <label asp-for="Telefono" class="form-label">Teléfono</label>
-                    <input asp-for="Telefono" type="tel" class="form-control atl-tabular" placeholder="Ej. 9876-5432" />
+                    <input asp-for="Telefono"
+                           type="tel"
+                           inputmode="tel"
+                           data-input-type="phone"
+                           maxlength="20"
+                           class="form-control atl-tabular"
+                           placeholder="Ej. 9876-5432" />
                     <span asp-validation-for="Telefono" class="text-danger small"></span>
                 </div>
                 <div class="col-md-6">
-                    <label asp-for="Correo" class="form-label">Correo electrónico (opcional)</label>
+                    <label asp-for="Correo" class="form-label">Correo electrónico <span class="fw-normal text-secondary">(opcional)</span></label>
                     <input asp-for="Correo" type="email" class="form-control" placeholder="ejemplo@correo.com" />
                     <span asp-validation-for="Correo" class="text-danger small"></span>
                 </div>
             </div>
 
-            <div class="mb-4">
-                <label asp-for="Especialidad" class="form-label">Especialidad (opcional)</label>
-                <input asp-for="Especialidad" class="form-control" placeholder="Ej. Electricidad automotriz" />
-                <span asp-validation-for="Especialidad" class="text-danger small"></span>
+            <div class="row g-3 mb-4">
+                <div class="col-md-7">
+                    <label asp-for="Domicilio" class="form-label">Domicilio</label>
+                    <input asp-for="Domicilio" class="form-control" placeholder="Ej. Col. Kennedy, 2da entrada, Casa 10" />
+                    <span asp-validation-for="Domicilio" class="text-danger small"></span>
+                </div>
+                <div class="col-md-5">
+                    <label asp-for="Especialidad" class="form-label">Especialidad <span class="fw-normal text-secondary">(opcional)</span></label>
+                    <input asp-for="Especialidad" class="form-control" placeholder="Ej. Electricidad automotriz" />
+                    <span asp-validation-for="Especialidad" class="text-danger small"></span>
+                </div>
             </div>
 
             <div class="d-flex flex-wrap gap-2 pt-2 border-top">

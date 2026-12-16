@@ -26,12 +26,12 @@
             <div class="row g-3 mb-3">
                 <div class="col-md-4">
                     <label asp-for="Establecimiento" class="form-label"></label>
-                    <input asp-for="Establecimiento" class="form-control atl-tabular" maxlength="3" placeholder="000" />
+                    <input asp-for="Establecimiento" class="form-control atl-tabular" inputmode="numeric" data-input-type="digits" maxlength="3" placeholder="000" />
                     <span asp-validation-for="Establecimiento" class="text-danger small"></span>
                 </div>
                 <div class="col-md-4">
                     <label asp-for="PuntoEmision" class="form-label"></label>
-                    <input asp-for="PuntoEmision" class="form-control atl-tabular" maxlength="3" placeholder="001" />
+                    <input asp-for="PuntoEmision" class="form-control atl-tabular" inputmode="numeric" data-input-type="digits" maxlength="3" placeholder="001" />
                     <span asp-validation-for="PuntoEmision" class="text-danger small"></span>
                 </div>
                 <div class="col-md-4">
@@ -47,17 +47,17 @@
             <div class="row g-3 mb-3">
                 <div class="col-md-4">
                     <label asp-for="RangoInicial" class="form-label"></label>
-                    <input asp-for="RangoInicial" class="form-control atl-tabular" maxlength="8" placeholder="00000001" />
+                    <input asp-for="RangoInicial" class="form-control atl-tabular" inputmode="numeric" data-input-type="digits" maxlength="8" placeholder="00000001" />
                     <span asp-validation-for="RangoInicial" class="text-danger small"></span>
                 </div>
                 <div class="col-md-4">
                     <label asp-for="RangoFinal" class="form-label"></label>
-                    <input asp-for="RangoFinal" class="form-control atl-tabular" maxlength="8" placeholder="00000100" />
+                    <input asp-for="RangoFinal" class="form-control atl-tabular" inputmode="numeric" data-input-type="digits" maxlength="8" placeholder="00000100" />
                     <span asp-validation-for="RangoFinal" class="text-danger small"></span>
                 </div>
                 <div class="col-md-4">
                     <label asp-for="CorrelativoActual" class="form-label"></label>
-                    <input asp-for="CorrelativoActual" class="form-control atl-tabular" maxlength="8" placeholder="00000001" />
+                    <input asp-for="CorrelativoActual" class="form-control atl-tabular" inputmode="numeric" data-input-type="digits" maxlength="8" placeholder="00000001" />
                     <span asp-validation-for="CorrelativoActual" class="text-danger small"></span>
                 </div>
             </div>

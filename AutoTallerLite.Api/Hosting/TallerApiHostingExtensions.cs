@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json.Serialization;
 using AutoTallerLite.Api.Controllers;
+using AutoTallerLite.Api.Filters;
 using AutoTallerLite.Api.Services;
 using AutoTallerLite.Data;
 using AutoTallerLite.Models;
@@ -100,6 +101,10 @@ public static class TallerApiHostingExtensions
     {
         return mvcBuilder
             .AddApplicationPart(typeof(AuthApiController).Assembly)
+            .AddMvcOptions(options =>
+            {
+                options.Filters.Add<SanitizacionYSeguridadFilter>();
+            })
             .AddJsonOptions(options =>
             {
                 options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;

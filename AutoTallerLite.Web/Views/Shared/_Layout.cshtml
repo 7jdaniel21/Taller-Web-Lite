@@ -1,9 +1,16 @@
+@using System.Security.Claims
 @{
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
     var autenticado = User.Identity?.IsAuthenticated == true;
     var esPantallaAcceso = !autenticado && string.Equals(controlador, "Cuenta", StringComparison.OrdinalIgnoreCase);
     var moduloAjax = controlador is "Clientes" or "Vehiculos" or "Mecanicos";
     var tituloVista = ViewData["Title"]?.ToString() ?? "AutoTaller Lite";
+    var nombreUsuario = User.Identity?.Name ?? "usuario";
+    var rolActual = User.FindFirstValue(ClaimTypes.Role) ?? Usuario.RolAdministrador;
+    var etiquetaRol = Usuario.ObtenerEtiquetaRol(rolActual);
+    var inicialUsuario = nombreUsuario.Length > 0 ? nombreUsuario[..1].ToUpperInvariant() : "U";
+    var esAdmin = User.IsInRole(Usuario.RolAdministrador);
+    var controladorInicio = esAdmin ? "Home" : (User.IsInRole(Usuario.RolMecanico) ? "PortalMecanico" : "PortalCliente");
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -21,11 +28,26 @@
     @if (autenticado)
     {
         <div class="atl-shell">
-            <aside class="atl-sidebar d-none d-lg-flex" aria-label="Navegación lateral">
-                <a class="atl-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                    <img src="~/img/logo-at-lite.png" asp-append-version="true" alt="AutoTaller Lite" class="atl-brand-logo" />
-                    <span class="atl-brand-subtitle">Sistema de Gestión Mecánica</span>
-                </a>
+            <aside class="atl-sidebar atl-sidebar-collapsible d-none d-lg-flex" id="sidebarTaller" aria-label="Navegación lateral">
+                <div class="atl-brand-bar">
+                    <a class="atl-brand" asp-area="" asp-controller="@controladorInicio" asp-action="Index" title="AutoTaller Lite">
+                        <img src="~/img/Logotipo-deportivo-AT-LITE-futurista.ico" asp-append-version="true" alt="AT" class="atl-brand-icon" />
+                        <div class="atl-brand-expanded">
+                            <img src="~/img/logo-at-lite.png" asp-append-version="true" alt="AutoTaller Lite" class="atl-brand-logo" />
+                            <span class="atl-brand-subtitle">Sistema de Gestión Mecánica</span>
+                        </div>
+                    </a>
+                    <button type="button"
+                            class="atl-sidebar-pin"
+                            data-sidebar-pin
+                            aria-pressed="false"
+                            title="Fijar menú abierto">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="12" y1="17" x2="12" y2="22" />
+                            <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" />
+                        </svg>
+                    </button>
+                </div>
                 <partial name="_SidebarNav" />
             </aside>
 
@@ -51,14 +73,63 @@
                                 <line x1="4" x2="20" y1="18" y2="18" />
                             </svg>
                         </button>
-                        <span class="atl-topbar-crumb">AutoTaller Lite / <span class="atl-topbar-current">@tituloVista</span></span>
+
+                        <nav aria-label="Ubicación actual" class="atl-topbar-breadcrumb">
+                            <a asp-controller="@controladorInicio" asp-action="Index" class="atl-topbar-home" title="Ir al inicio">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                    <polyline points="9 22 9 12 15 12 15 22" />
+                                </svg>
+                                <span class="d-none d-sm-inline">AutoTaller Lite</span>
+                            </a>
+                            <span class="atl-topbar-sep" aria-hidden="true">/</span>
+                            <span class="atl-topbar-current">@tituloVista</span>
+                        </nav>
                     </div>
 
-                    <div class="d-none d-sm-flex align-items-center gap-2">
-                        <span class="atl-topbar-badge atl-tabular">
-                            <span class="atl-topbar-dot" aria-hidden="true"></span>
-                            <span>Operación activa · @DateTime.Now.ToString("dd/MM/yyyy")</span>
-                        </span>
+                    <div class="atl-topbar-actions">
+                        @if (esAdmin)
+                        {
+                            <a asp-controller="OrdenesTrabajo" asp-action="Crear" class="btn btn-primary btn-sm d-none d-md-inline-flex">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                    <line x1="5" y1="12" x2="19" y2="12" />
+                                </svg>
+                                <span>Nueva orden</span>
+                            </a>
+                            <a asp-controller="Facturas" asp-action="Index" class="btn btn-outline-secondary btn-sm d-none d-xl-inline-flex">
+                                <span>Facturas</span>
+                            </a>
+                        }
+
+                        <div class="dropdown">
+                            <button class="atl-topbar-user dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="atl-user-avatar atl-user-avatar-sm" aria-hidden="true">@inicialUsuario</span>
+                                <span class="atl-topbar-user-info d-none d-sm-flex">
+                                    <span class="atl-topbar-user-name">@nombreUsuario</span>
+                                    <span class="atl-topbar-user-role">@etiquetaRol</span>
+                                </span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end atl-user-dropdown">
+                                <li class="px-3 py-2 border-bottom">
+                                    <div class="fw-semibold text-dark small">@nombreUsuario</div>
+                                    <div class="text-secondary" style="font-size: 0.74rem;">@etiquetaRol</div>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Cuenta" asp-action="CambiarPassword">
+                                        Cambiar contraseña
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider my-1" /></li>
+                                <li>
+                                    <form asp-controller="Cuenta" asp-action="Salir" method="post">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            Cerrar sesión
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </header>
 
@@ -118,6 +189,7 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/validaciones.js" asp-append-version="true"></script>
     <script src="~/js/consultas-ajax.js" asp-append-version="true"></script>
 
     @if (moduloAjax)

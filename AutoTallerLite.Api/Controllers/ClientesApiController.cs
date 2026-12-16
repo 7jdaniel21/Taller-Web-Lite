@@ -37,9 +37,11 @@ public sealed class ClientesApiController(ApplicationDbContext db) : ControllerB
             .Select(c => new ClienteResumenDto
             {
                 ClienteId = c.ClienteId,
+                DNI = c.DNI,
                 Nombre = c.Nombre,
                 Telefono = c.Telefono,
                 Correo = c.Correo,
+                Direccion = c.Direccion,
                 Ciudad = c.Ciudad,
                 CantidadVehiculos = db.Vehiculos.Count(v => v.ClienteId == c.ClienteId)
             })
@@ -54,9 +56,11 @@ public sealed class ClientesApiController(ApplicationDbContext db) : ControllerB
         {
             var t = termino;
             consulta = consulta.Where(c =>
+                c.DNI.Contains(t) ||
                 c.Nombre.Contains(t) ||
                 c.Telefono.Contains(t) ||
                 (c.Correo != null && c.Correo.Contains(t)) ||
+                (c.Direccion != null && c.Direccion.Contains(t)) ||
                 (c.Ciudad != null && c.Ciudad.Contains(t)));
         }
 
@@ -93,17 +97,33 @@ public sealed class ClientesApiController(ApplicationDbContext db) : ControllerB
     [HttpPost]
     public async Task<ActionResult<Cliente>> Crear(ClienteUpsertDto input, CancellationToken ct)
     {
+        var dniLimpio = input.DNI.Trim();
+        if (await db.Clientes.AnyAsync(c => c.DNI == dniLimpio, ct))
+        {
+            ModelState.AddModelError(nameof(input.DNI), "Ya existe un cliente registrado con este DNI.");
+            return ValidationProblem(ModelState);
+        }
+
         var entidad = new Cliente
         {
+            DNI = dniLimpio,
             Nombre = input.Nombre.Trim(),
             Telefono = input.Telefono.Trim(),
             Correo = string.IsNullOrWhiteSpace(input.Correo) ? null : input.Correo.Trim(),
-            Direccion = string.IsNullOrWhiteSpace(input.Direccion) ? null : input.Direccion.Trim(),
+            Direccion = input.Direccion!.Trim(),
             Ciudad = string.IsNullOrWhiteSpace(input.Ciudad) ? null : input.Ciudad.Trim()
         };
 
         db.Clientes.Add(entidad);
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            ModelState.AddModelError(nameof(input.DNI), "Ya existe un cliente registrado con este DNI.");
+            return ValidationProblem(ModelState);
+        }
 
         return CreatedAtAction(nameof(ObtenerPorId), new { id = entidad.ClienteId }, entidad);
     }
@@ -115,10 +135,18 @@ public sealed class ClientesApiController(ApplicationDbContext db) : ControllerB
         if (registro is null)
             return NotFound();
 
+        var dniLimpio = input.DNI.Trim();
+        if (await db.Clientes.AnyAsync(c => c.DNI == dniLimpio && c.ClienteId != id, ct))
+        {
+            ModelState.AddModelError(nameof(input.DNI), "Ya existe otro cliente registrado con este DNI.");
+            return ValidationProblem(ModelState);
+        }
+
+        registro.DNI = dniLimpio;
         registro.Nombre = input.Nombre.Trim();
         registro.Telefono = input.Telefono.Trim();
         registro.Correo = string.IsNullOrWhiteSpace(input.Correo) ? null : input.Correo.Trim();
-        registro.Direccion = string.IsNullOrWhiteSpace(input.Direccion) ? null : input.Direccion.Trim();
+        registro.Direccion = input.Direccion!.Trim();
         registro.Ciudad = string.IsNullOrWhiteSpace(input.Ciudad) ? null : input.Ciudad.Trim();
 
         try
@@ -128,6 +156,11 @@ public sealed class ClientesApiController(ApplicationDbContext db) : ControllerB
         catch (DbUpdateConcurrencyException)
         {
             return NotFound();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            ModelState.AddModelError(nameof(input.DNI), "Ya existe otro cliente registrado con este DNI.");
+            return ValidationProblem(ModelState);
         }
 
         return Ok(registro);

@@ -22,6 +22,9 @@
     </div>
     <div class="atl-card-body">
         <dl class="row mb-0 atl-dl g-3">
+            <dt class="col-sm-3">DNI</dt>
+            <dd class="col-sm-9 atl-tabular">@cliente.DNI</dd>
+
             <dt class="col-sm-3">Nombre completo</dt>
             <dd class="col-sm-9">@cliente.Nombre</dd>
 
@@ -31,8 +34,8 @@
             <dt class="col-sm-3">Correo electrónico</dt>
             <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(cliente.Correo) ? "No registrado" : cliente.Correo)</dd>
 
-            <dt class="col-sm-3">Dirección</dt>
-            <dd class="col-sm-9">@(cliente.Direccion ?? "No registrada")</dd>
+            <dt class="col-sm-3">Domicilio</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(cliente.Direccion) ? "No registrado" : cliente.Direccion)</dd>
 
             <dt class="col-sm-3">Ciudad</dt>
             <dd class="col-sm-9 mb-0">@(cliente.Ciudad ?? "No registrada")</dd>

@@ -54,7 +54,8 @@
 
     /* Dimensiones, radios y sombras suaves */
     --atl-sidebar-width: 260px;
-    --atl-topbar-height: 60px;
+    --atl-sidebar-collapsed: 72px;
+    --atl-topbar-height: 62px;
     --atl-radius-sm: 0.5rem;
     --atl-radius-md: 0.75rem;
     --atl-radius-lg: 1rem;
@@ -346,6 +347,128 @@ strong, b {
     top: 0;
     height: 100dvh;
     z-index: 1020;
+    overflow: hidden;
+    transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.atl-brand-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    border-bottom: 1px solid var(--atl-border);
+    padding: 0.75rem 0.75rem;
+    min-height: var(--atl-topbar-height);
+}
+
+.atl-brand-icon {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+    display: none;
+}
+
+.atl-brand-expanded {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.atl-sidebar-pin {
+    width: 28px;
+    height: 28px;
+    border: 1px solid transparent;
+    border-radius: 0.45rem;
+    background: transparent;
+    color: var(--atl-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.atl-sidebar-pin:hover,
+.atl-sidebar-pin[aria-pressed="true"] {
+    background-color: var(--atl-primary-soft);
+    border-color: var(--atl-primary-border);
+    color: var(--atl-primary);
+}
+
+@media (min-width: 992px) {
+    .atl-shell {
+        padding-left: var(--atl-sidebar-collapsed);
+        transition: padding-left 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .atl-shell.sidebar-pinned {
+        padding-left: var(--atl-sidebar-width);
+    }
+
+    .atl-sidebar.atl-sidebar-collapsible {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: var(--atl-sidebar-collapsed);
+    }
+
+    .atl-sidebar.atl-sidebar-collapsible:hover,
+    .atl-sidebar.atl-sidebar-collapsible:focus-within,
+    .atl-sidebar.atl-sidebar-collapsible.is-pinned {
+        width: var(--atl-sidebar-width);
+        box-shadow: var(--atl-shadow-md);
+    }
+
+    .atl-sidebar.atl-sidebar-collapsible.is-pinned {
+        box-shadow: none;
+    }
+
+    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-brand-bar {
+        justify-content: center;
+        padding: 0.75rem 0.5rem;
+    }
+
+    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-brand-icon {
+        display: block;
+    }
+
+    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-brand-expanded,
+    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-sidebar-pin,
+    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-nav-heading,
+    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-nav-link span,
+    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-user-meta,
+    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-sidebar-footer .d-grid {
+        display: none;
+    }
+
+    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-nav-scroll {
+        padding: 0.85rem 0.55rem;
+    }
+
+    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-nav-section {
+        margin-bottom: 0.65rem;
+    }
+
+    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-nav-link {
+        justify-content: center;
+        padding: 0.62rem 0;
+    }
+
+    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-sidebar-footer {
+        padding: 0.75rem 0.5rem;
+        display: flex;
+        justify-content: center;
+    }
+
+    .atl-sidebar.atl-sidebar-collapsible:not(:hover):not(:focus-within):not(.is-pinned) .atl-user-chip {
+        margin-bottom: 0;
+        justify-content: center;
+    }
 }
 
 .atl-offcanvas-sidebar {
@@ -355,13 +478,14 @@ strong, b {
 
 .atl-brand {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.3rem;
-    padding: 0.95rem 1.2rem;
-    border-bottom: 1px solid var(--atl-border);
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0;
+    border-bottom: 0;
     text-decoration: none;
     color: var(--atl-text);
+    min-width: 0;
 }
 
 .atl-brand:hover {
@@ -541,7 +665,9 @@ strong, b {
 
 .atl-topbar {
     height: var(--atl-topbar-height);
-    background-color: var(--atl-surface);
+    background-color: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--atl-border);
     padding: 0 1.25rem;
     display: flex;
@@ -566,38 +692,113 @@ strong, b {
     min-width: 0;
 }
 
-.atl-topbar-crumb {
+.atl-topbar-breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     font-size: 0.875rem;
-    font-weight: 400;
-    color: var(--atl-text-muted);
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.atl-topbar-current {
-    font-weight: 500;
-    color: var(--atl-text);
-}
-
-.atl-topbar-badge {
+.atl-topbar-home {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    font-size: 0.78rem;
-    font-weight: 400;
+    gap: 0.4rem;
     color: var(--atl-text-muted);
-    background-color: var(--atl-surface-subtle);
-    border: 1px solid var(--atl-border);
-    padding: 0.28rem 0.68rem;
-    border-radius: 999px;
+    font-weight: 500;
+    transition: color 0.15s ease;
 }
 
-.atl-topbar-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background-color: var(--atl-emerald);
+.atl-topbar-home:hover {
+    color: var(--atl-primary);
+}
+
+.atl-topbar-sep {
+    color: var(--atl-border-strong);
+    user-select: none;
+}
+
+.atl-topbar-current {
+    font-weight: 600;
+    color: var(--atl-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.atl-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-shrink: 0;
+}
+
+.atl-topbar-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.25rem 0.6rem 0.25rem 0.3rem;
+    border-radius: 999px;
+    border: 1px solid var(--atl-border);
+    background-color: var(--atl-surface);
+    color: var(--atl-text);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.atl-topbar-user:hover,
+.atl-topbar-user[aria-expanded="true"] {
+    border-color: var(--atl-border-strong);
+    background-color: var(--atl-surface-hover);
+}
+
+.atl-topbar-user::after {
+    margin-left: 0.15rem;
+    color: var(--atl-text-muted);
+}
+
+.atl-user-avatar-sm {
+    width: 1.85rem;
+    height: 1.85rem;
+    font-size: 0.78rem;
+}
+
+.atl-topbar-user-info {
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.15;
+    text-align: left;
+}
+
+.atl-topbar-user-name {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--atl-text);
+    max-width: 130px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.atl-topbar-user-role {
+    font-size: 0.7rem;
+    color: var(--atl-text-muted);
+}
+
+.atl-user-dropdown {
+    min-width: 210px;
+    border: 1px solid var(--atl-border);
+    border-radius: var(--atl-radius-md);
+    box-shadow: var(--atl-shadow-md);
+    padding: 0.35rem 0;
+    font-size: 0.875rem;
+}
+
+.atl-user-dropdown .dropdown-item {
+    padding: 0.48rem 0.95rem;
+    font-weight: 500;
 }
 
 .atl-main-container {

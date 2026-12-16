@@ -24,9 +24,11 @@ public sealed class MecanicosApiController(ApplicationDbContext db) : Controller
         {
             var t = termino;
             consulta = consulta.Where(m =>
+                m.DNI.Contains(t) ||
                 m.Nombre.Contains(t) ||
                 m.Telefono.Contains(t) ||
                 (m.Correo != null && m.Correo.Contains(t)) ||
+                (m.Domicilio != null && m.Domicilio.Contains(t)) ||
                 (m.Especialidad != null && m.Especialidad.Contains(t)));
         }
 
@@ -45,41 +47,72 @@ public sealed class MecanicosApiController(ApplicationDbContext db) : Controller
     }
 
     [HttpPost]
-    public async Task<ActionResult<Mecanico>> Crear(MecanicoUpsertDto input)
+    public async Task<ActionResult<Mecanico>> Crear(MecanicoUpsertDto input, CancellationToken ct)
     {
+        var dniLimpio = input.DNI.Trim();
+        if (await db.Mecanicos.AnyAsync(m => m.DNI == dniLimpio, ct))
+        {
+            ModelState.AddModelError(nameof(input.DNI), "Ya existe un mecánico registrado con este DNI.");
+            return ValidationProblem(ModelState);
+        }
+
         var entidad = new Mecanico
         {
+            DNI = dniLimpio,
             Nombre = input.Nombre.Trim(),
             Telefono = input.Telefono.Trim(),
             Correo = string.IsNullOrWhiteSpace(input.Correo) ? null : input.Correo.Trim(),
+            Domicilio = input.Domicilio!.Trim(),
             Especialidad = string.IsNullOrWhiteSpace(input.Especialidad) ? null : input.Especialidad.Trim()
         };
 
         db.Mecanicos.Add(entidad);
-        await db.SaveChangesAsync();
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            ModelState.AddModelError(nameof(input.DNI), "Ya existe un mecánico registrado con este DNI.");
+            return ValidationProblem(ModelState);
+        }
 
         return CreatedAtAction(nameof(ObtenerPorId), new { id = entidad.MecanicoId }, entidad);
     }
 
     [HttpPut("{id:int}")]
-    public async Task<ActionResult<Mecanico>> Editar(int id, MecanicoUpsertDto input)
+    public async Task<ActionResult<Mecanico>> Editar(int id, MecanicoUpsertDto input, CancellationToken ct)
     {
-        var registro = await db.Mecanicos.FindAsync(id);
+        var registro = await db.Mecanicos.FindAsync([id], ct);
         if (registro is null)
             return NotFound();
 
+        var dniLimpio = input.DNI.Trim();
+        if (await db.Mecanicos.AnyAsync(m => m.DNI == dniLimpio && m.MecanicoId != id, ct))
+        {
+            ModelState.AddModelError(nameof(input.DNI), "Ya existe otro mecánico registrado con este DNI.");
+            return ValidationProblem(ModelState);
+        }
+
+        registro.DNI = dniLimpio;
         registro.Nombre = input.Nombre.Trim();
         registro.Telefono = input.Telefono.Trim();
         registro.Correo = string.IsNullOrWhiteSpace(input.Correo) ? null : input.Correo.Trim();
+        registro.Domicilio = input.Domicilio!.Trim();
         registro.Especialidad = string.IsNullOrWhiteSpace(input.Especialidad) ? null : input.Especialidad.Trim();
 
         try
         {
-            await db.SaveChangesAsync();
+            await db.SaveChangesAsync(ct);
         }
         catch (DbUpdateConcurrencyException)
         {
             return NotFound();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            ModelState.AddModelError(nameof(input.DNI), "Ya existe otro mecánico registrado con este DNI.");
+            return ValidationProblem(ModelState);
         }
 
         return Ok(registro);

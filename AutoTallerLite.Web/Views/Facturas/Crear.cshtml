@@ -44,7 +44,7 @@
                     <div class="row g-3">
                         <div class="col-sm-5">
                             <label asp-for="RTNCliente" class="form-label"></label>
-                            <input asp-for="RTNCliente" class="form-control atl-tabular" placeholder="Ej. 08011990123456" />
+                            <input asp-for="RTNCliente" class="form-control atl-tabular" inputmode="numeric" maxlength="14" data-input-type="digits" placeholder="Ej. 08011990123456" />
                             <span asp-validation-for="RTNCliente" class="text-danger small"></span>
                         </div>
                         <div class="col-sm-7">

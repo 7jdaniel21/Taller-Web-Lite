@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using AutoTallerLite.Models;
+using AutoTallerLite.Validation;
 
 namespace AutoTallerLite.Contracts;
 
@@ -56,31 +57,45 @@ public sealed class HealthResponseDto
 
 public sealed class ClienteUpsertDto
 {
+    [Required(ErrorMessage = "Ingresa el DNI del cliente.")]
+    [StringLength(13, MinimumLength = 13, ErrorMessage = "El DNI debe tener exactamente 13 dígitos.")]
+    [DniHonduras]
+    [Display(Name = "DNI")]
+    public string DNI { get; set; } = string.Empty;
+
     [Required(ErrorMessage = "Ingresa el nombre del cliente.")]
-    [StringLength(120, ErrorMessage = "El nombre no puede superar los 120 caracteres.")]
+    [StringLength(120, MinimumLength = 2, ErrorMessage = "El nombre debe tener entre 2 y 120 caracteres.")]
+    [NombrePersona]
     public string Nombre { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Ingresa el teléfono de contacto.")]
     [StringLength(20, ErrorMessage = "El teléfono no puede superar los 20 caracteres.")]
+    [TelefonoValido]
     public string Telefono { get; set; } = string.Empty;
 
     [StringLength(160, ErrorMessage = "El correo no puede superar los 160 caracteres.")]
     [EmailAddress(ErrorMessage = "Ingresa un correo electrónico válido.")]
+    [TextoSeguro]
     public string? Correo { get; set; }
 
-    [StringLength(250, ErrorMessage = "La dirección no puede superar los 250 caracteres.")]
+    [Required(ErrorMessage = "Ingresa el domicilio del cliente.")]
+    [StringLength(250, MinimumLength = 5, ErrorMessage = "El domicilio debe tener entre 5 y 250 caracteres.")]
+    [TextoSeguro]
     public string? Direccion { get; set; }
 
     [StringLength(100, ErrorMessage = "La ciudad no puede superar los 100 caracteres.")]
+    [NombrePersona(ErrorMessage = "La ciudad solo puede contener letras y espacios.")]
     public string? Ciudad { get; set; }
 }
 
 public sealed class ClienteResumenDto
 {
     public int ClienteId { get; init; }
+    public string DNI { get; init; } = string.Empty;
     public string Nombre { get; init; } = string.Empty;
     public string Telefono { get; init; } = string.Empty;
     public string? Correo { get; init; }
+    public string? Direccion { get; init; }
     public string? Ciudad { get; init; }
     public int CantidadVehiculos { get; init; }
 }
@@ -93,19 +108,34 @@ public sealed class ClienteDetalleDto
 
 public sealed class MecanicoUpsertDto
 {
+    [Required(ErrorMessage = "Ingresa el DNI del mecánico.")]
+    [StringLength(13, MinimumLength = 13, ErrorMessage = "El DNI debe tener exactamente 13 dígitos.")]
+    [DniHonduras]
+    [Display(Name = "DNI")]
+    public string DNI { get; set; } = string.Empty;
+
     [Required(ErrorMessage = "Ingresa el nombre del mecánico.")]
-    [StringLength(120, ErrorMessage = "El nombre no puede superar los 120 caracteres.")]
+    [StringLength(120, MinimumLength = 2, ErrorMessage = "El nombre debe tener entre 2 y 120 caracteres.")]
+    [NombrePersona]
     public string Nombre { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Ingresa el teléfono del mecánico.")]
     [StringLength(20, ErrorMessage = "El teléfono no puede superar los 20 caracteres.")]
+    [TelefonoValido]
     public string Telefono { get; set; } = string.Empty;
 
     [StringLength(160, ErrorMessage = "El correo no puede superar los 160 caracteres.")]
     [EmailAddress(ErrorMessage = "Ingresa un correo electrónico válido.")]
+    [TextoSeguro]
     public string? Correo { get; set; }
 
+    [Required(ErrorMessage = "Ingresa el domicilio del mecánico.")]
+    [StringLength(250, MinimumLength = 5, ErrorMessage = "El domicilio debe tener entre 5 y 250 caracteres.")]
+    [TextoSeguro]
+    public string? Domicilio { get; set; }
+
     [StringLength(120, ErrorMessage = "La especialidad no puede superar los 120 caracteres.")]
+    [TextoSeguro]
     public string? Especialidad { get; set; }
 }
 
@@ -121,6 +151,7 @@ public sealed class InspeccionCreateDto
 
     [Required(ErrorMessage = "Debe ingresar la condición general del vehículo.")]
     [StringLength(500, ErrorMessage = "La condición general no puede superar los 500 caracteres.")]
+    [TextoSeguro]
     public string CondicionGeneral { get; set; } = string.Empty;
 }
 
@@ -145,6 +176,7 @@ public sealed class ObservacionCreateDto
 
     [Required(ErrorMessage = "Debe ingresar una observación.")]
     [StringLength(500, ErrorMessage = "La descripción no puede superar los 500 caracteres.")]
+    [TextoSeguro]
     public string Descripcion { get; set; } = string.Empty;
 }
 
@@ -181,10 +213,12 @@ public sealed class ServicioUpsertDto
 {
     [Required(ErrorMessage = "Ingresa el nombre del servicio.")]
     [StringLength(100, ErrorMessage = "El nombre no puede superar los 100 caracteres.")]
+    [TextoSeguro]
     [Display(Name = "Nombre del servicio")]
     public string Nombre { get; set; } = string.Empty;
 
     [StringLength(250, ErrorMessage = "La descripción no puede superar los 250 caracteres.")]
+    [TextoSeguro]
     [Display(Name = "Descripción")]
     public string? Descripcion { get; set; }
 
@@ -208,6 +242,7 @@ public sealed class OrdenUpsertDto
 
     [Required(ErrorMessage = "Ingresa el resumen del servicio o diagnóstico.")]
     [StringLength(250, ErrorMessage = "El resumen no puede superar los 250 caracteres.")]
+    [TextoSeguro]
     [Display(Name = "Servicio / diagnóstico resumido")]
     public string Servicio { get; set; } = string.Empty;
 
@@ -222,6 +257,7 @@ public sealed class OrdenUpsertDto
     public string Estado { get; set; } = OrdenTrabajo.EstadoPendiente;
 
     [StringLength(250, ErrorMessage = "La observación no puede superar los 250 caracteres.")]
+    [TextoSeguro]
     [Display(Name = "Observación del cambio de estado (opcional)")]
     public string? ObservacionEstado { get; set; }
 }
@@ -233,6 +269,7 @@ public sealed class CambiarEstadoOrdenDto
     public string EstadoNuevo { get; set; } = string.Empty;
 
     [StringLength(250, ErrorMessage = "La observación no puede superar los 250 caracteres.")]
+    [TextoSeguro]
     public string? Observacion { get; set; }
 }
 
@@ -244,6 +281,7 @@ public sealed class OrdenServicioCreateDto
     public int ServicioId { get; set; }
 
     [StringLength(250, ErrorMessage = "El detalle no puede superar los 250 caracteres.")]
+    [TextoSeguro]
     [Display(Name = "Detalle específico (opcional)")]
     public string? Detalle { get; set; }
 
@@ -311,6 +349,7 @@ public sealed class CaiUpsertDto
 {
     [Required(ErrorMessage = "Ingresa el código CAI.")]
     [StringLength(100, ErrorMessage = "El código CAI no puede superar los 100 caracteres.")]
+    [RegularExpression(ValidationPatterns.CodigoCaiPattern, ErrorMessage = "El código CAI solo puede contener letras, números y guiones.")]
     [Display(Name = "Código CAI")]
     public string CodigoCAI { get; set; } = string.Empty;
 
@@ -407,15 +446,18 @@ public sealed class FacturaCreateDto
     public int CAIId { get; set; }
 
     [StringLength(20, ErrorMessage = "El RTN no puede superar los 20 caracteres.")]
+    [RtnHonduras]
     [Display(Name = "RTN del cliente (opcional)")]
     public string? RTNCliente { get; set; }
 
     [Required(ErrorMessage = "Ingresa el nombre o razón social en el comprobante.")]
     [StringLength(160, ErrorMessage = "El nombre no puede superar los 160 caracteres.")]
+    [TextoSeguro]
     [Display(Name = "Nombre o razón social")]
     public string NombreCliente { get; set; } = string.Empty;
 
     [StringLength(250, ErrorMessage = "La dirección no puede superar los 250 caracteres.")]
+    [TextoSeguro]
     [Display(Name = "Dirección fiscal (opcional)")]
     public string? DireccionCliente { get; set; }
 
@@ -564,6 +606,7 @@ public sealed class UsuarioCreateDto
 {
     [Required(ErrorMessage = "Ingresa el nombre de usuario.")]
     [StringLength(50, MinimumLength = 3, ErrorMessage = "El usuario debe tener entre 3 y 50 caracteres.")]
+    [NombreUsuarioValido]
     [Display(Name = "Nombre de usuario")]
     public string NombreUsuario { get; set; } = string.Empty;
 
@@ -592,6 +635,7 @@ public sealed class UsuarioUpdateDto
 {
     [Required(ErrorMessage = "Ingresa el nombre de usuario.")]
     [StringLength(50, MinimumLength = 3, ErrorMessage = "El usuario debe tener entre 3 y 50 caracteres.")]
+    [NombreUsuarioValido]
     [Display(Name = "Nombre de usuario")]
     public string NombreUsuario { get; set; } = string.Empty;
 

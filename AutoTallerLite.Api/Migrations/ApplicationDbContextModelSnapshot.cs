@@ -99,7 +99,13 @@ namespace AutoTallerLite.Migrations
                         .HasMaxLength(160)
                         .HasColumnType("nvarchar(160)");
 
+                    b.Property<string>("DNI")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("nvarchar(13)");
+
                     b.Property<string>("Direccion")
+                        .IsRequired()
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
@@ -114,6 +120,9 @@ namespace AutoTallerLite.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("ClienteId");
+
+                    b.HasIndex("DNI")
+                        .IsUnique();
 
                     b.ToTable("Clientes");
                 });
@@ -374,6 +383,16 @@ namespace AutoTallerLite.Migrations
                         .HasMaxLength(160)
                         .HasColumnType("nvarchar(160)");
 
+                    b.Property<string>("DNI")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("nvarchar(13)");
+
+                    b.Property<string>("Domicilio")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
                     b.Property<string>("Especialidad")
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
@@ -389,6 +408,9 @@ namespace AutoTallerLite.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("MecanicoId");
+
+                    b.HasIndex("DNI")
+                        .IsUnique();
 
                     b.ToTable("Mecanicos");
                 });

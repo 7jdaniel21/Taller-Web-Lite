@@ -33,8 +33,11 @@ internal static class DemoAccountsSeed
                 {
                     var nuevoMecanico = new Mecanico
                     {
+                        DNI = "0801198500001",
                         Nombre = "Carlos Méndez",
-                        Telefono = "9988-1122"
+                        Telefono = "9988-1122",
+                        Domicilio = "Col. Kennedy, Tegucigalpa",
+                        Especialidad = "Mecánica general"
                     };
                     db.Mecanicos.Add(nuevoMecanico);
                     await db.SaveChangesAsync();
@@ -69,9 +72,12 @@ internal static class DemoAccountsSeed
                 {
                     var nuevoCliente = new Cliente
                     {
+                        DNI = "0801199000001",
                         Nombre = "María López",
                         Telefono = "9876-5432",
-                        Correo = "maria.lopez@autotaller.demo"
+                        Correo = "maria.lopez@autotaller.demo",
+                        Direccion = "Col. Miraflores, Tegucigalpa",
+                        Ciudad = "Tegucigalpa"
                     };
                     db.Clientes.Add(nuevoCliente);
                     await db.SaveChangesAsync();

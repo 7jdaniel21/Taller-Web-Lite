@@ -26,7 +26,7 @@
 
                 <div class="col-md-5">
                     <label asp-for="Kilometraje" class="form-label">Kilometraje (km)</label>
-                    <input asp-for="Kilometraje" type="number" class="form-control atl-tabular" placeholder="Ej. 84500" />
+                    <input asp-for="Kilometraje" type="number" min="0" inputmode="numeric" data-input-type="integer" class="form-control atl-tabular" placeholder="Ej. 84500" />
                     <span asp-validation-for="Kilometraje" class="text-danger small"></span>
                 </div>
             </div>

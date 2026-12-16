@@ -49,7 +49,7 @@
                         <circle cx="11" cy="11" r="8" />
                         <path d="m21 21-4.3-4.3" />
                     </svg>
-                    <input id="buscar-registros" name="q" type="search" class="form-control" placeholder="Buscar mecánico o especialidad..." autocomplete="off" />
+                    <input id="buscar-registros" name="q" type="search" class="form-control" placeholder="Buscar por nombre, DNI, domicilio o especialidad..." autocomplete="off" />
                 </div>
             </div>
             <div class="atl-toolbar-meta">
@@ -67,8 +67,9 @@
             <table class="table atl-table">
                 <thead>
                     <tr>
-                        <th scope="col">Nombre</th>
+                        <th scope="col">Mecánico / DNI</th>
                         <th scope="col">Contacto</th>
+                        <th scope="col">Domicilio</th>
                         <th scope="col">Especialidad</th>
                         <th scope="col" class="text-end">Acciones</th>
                     </tr>
@@ -77,7 +78,10 @@
                 @foreach (var registro in Model)
                 {
                     <tr>
-                        <td>@registro.Nombre</td>
+                        <td>
+                            <div>@registro.Nombre</div>
+                            <div class="small text-secondary atl-tabular">DNI: @registro.DNI</div>
+                        </td>
                         <td>
                             <span class="atl-tabular">@registro.Telefono</span>
                             @if (!string.IsNullOrWhiteSpace(registro.Correo))
@@ -85,6 +89,7 @@
                                 <div class="small text-secondary">@registro.Correo</div>
                             }
                         </td>
+                        <td class="text-secondary">@(string.IsNullOrWhiteSpace(registro.Domicilio) ? "—" : registro.Domicilio)</td>
                         <td>@(registro.Especialidad ?? "—")</td>
                         <td>
                             <div class="atl-table-actions">

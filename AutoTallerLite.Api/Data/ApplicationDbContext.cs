@@ -57,6 +57,16 @@ namespace AutoTallerLite.Data
                     .OnDelete(DeleteBehavior.SetNull);
             });
 
+            modelBuilder.Entity<Cliente>(entity =>
+            {
+                entity.HasIndex(c => c.DNI).IsUnique();
+            });
+
+            modelBuilder.Entity<Mecanico>(entity =>
+            {
+                entity.HasIndex(m => m.DNI).IsUnique();
+            });
+
             modelBuilder.Entity<Vehiculo>()
                 .HasOne(v => v.Cliente)
                 .WithMany()

@@ -31,9 +31,11 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
         return await this.ResponderConsultaAjaxAsync(respuesta, q, m => new
         {
             m.MecanicoId,
+            m.DNI,
             m.Nombre,
             m.Telefono,
             m.Correo,
+            m.Domicilio,
             m.Especialidad,
             EditarUrl = Url.Action(nameof(Editar), new { id = m.MecanicoId }),
             EliminarUrl = Url.Action(nameof(Eliminar), new { id = m.MecanicoId })
@@ -44,16 +46,18 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
     public IActionResult Crear() => Formulario("Crear", new Mecanico());
 
     [HttpPost]
-    public async Task<IActionResult> Crear([Bind("Nombre,Telefono,Correo,Especialidad")] Mecanico input, CancellationToken ct)
+    public async Task<IActionResult> Crear([Bind("DNI,Nombre,Telefono,Correo,Domicilio,Especialidad")] Mecanico input, CancellationToken ct)
     {
         if (!ModelState.IsValid)
             return Formulario("Crear", input);
 
         var respuesta = await api.CrearMecanicoAsync(new MecanicoUpsertDto
         {
+            DNI = input.DNI,
             Nombre = input.Nombre,
             Telefono = input.Telefono,
             Correo = input.Correo,
+            Domicilio = input.Domicilio,
             Especialidad = input.Especialidad
         }, ct);
 
@@ -90,7 +94,7 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Editar(int id, [Bind("Nombre,Telefono,Correo,Especialidad")] Mecanico input, CancellationToken ct)
+    public async Task<IActionResult> Editar(int id, [Bind("DNI,Nombre,Telefono,Correo,Domicilio,Especialidad")] Mecanico input, CancellationToken ct)
     {
         input.MecanicoId = id;
         if (!ModelState.IsValid)
@@ -98,9 +102,11 @@ public sealed class MecanicosController(TallerApiClient api) : Controller
 
         var respuesta = await api.EditarMecanicoAsync(id, new MecanicoUpsertDto
         {
+            DNI = input.DNI,
             Nombre = input.Nombre,
             Telefono = input.Telefono,
             Correo = input.Correo,
+            Domicilio = input.Domicilio,
             Especialidad = input.Especialidad
         }, ct);
 

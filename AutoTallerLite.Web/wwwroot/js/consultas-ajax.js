@@ -236,16 +236,18 @@
     // =========================================================================
 
     registrar("clientes", (item, { escapar: esc }) => {
-        const correo = item.correo ? esc(item.correo) : "—";
-        const ciudad = item.ciudad ? `<div class="small text-secondary">${esc(item.ciudad)}</div>` : "";
+        const dni = item.dni ? `<div class="small text-secondary atl-tabular">DNI: ${esc(item.dni)}</div>` : "";
+        const correo = item.correo ? `<div class="small text-secondary">${esc(item.correo)}</div>` : "";
+        const direccion = item.direccion ? esc(item.direccion) : "—";
+        const ciudad = item.ciudad ? `<div class="small">${esc(item.ciudad)}</div>` : "";
         const cantidad = Number(item.cantidadVehiculos ?? 0);
         const claseBadge = cantidad > 0 ? "atl-badge-order" : "bg-light text-secondary border";
         const unidad = cantidad === 1 ? "unidad" : "unidades";
 
         return `<tr>
-            <td>${esc(item.nombre)}${ciudad}</td>
-            <td class="atl-tabular">${esc(item.telefono)}</td>
-            <td class="text-secondary">${correo}</td>
+            <td><div>${esc(item.nombre)}</div>${dni}</td>
+            <td><span class="atl-tabular">${esc(item.telefono)}</span>${correo}</td>
+            <td class="text-secondary">${direccion}${ciudad}</td>
             <td><span class="atl-badge ${claseBadge}">${cantidad} ${unidad}</span></td>
             <td>
                 <div class="atl-table-actions">
@@ -275,11 +277,15 @@
     </tr>`);
 
     registrar("mecanicos", (item, { escapar: esc }) => `<tr>
-        <td>${esc(item.nombre)}</td>
+        <td>
+            <div>${esc(item.nombre)}</div>
+            ${item.dni ? `<div class="small text-secondary atl-tabular">DNI: ${esc(item.dni)}</div>` : ""}
+        </td>
         <td>
             <span class="atl-tabular">${esc(item.telefono)}</span>
             ${item.correo ? `<div class="small text-secondary">${esc(item.correo)}</div>` : ""}
         </td>
+        <td class="text-secondary">${item.domicilio ? esc(item.domicilio) : "—"}</td>
         <td>${item.especialidad ? esc(item.especialidad) : "—"}</td>
         <td>
             <div class="atl-table-actions">

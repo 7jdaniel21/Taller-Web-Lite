@@ -31,9 +31,11 @@ public sealed class ClientesController(TallerApiClient api) : Controller
         return await this.ResponderConsultaAjaxAsync(respuesta, q, c => new
         {
             c.ClienteId,
+            c.DNI,
             c.Nombre,
             c.Telefono,
             Correo = string.IsNullOrWhiteSpace(c.Correo) ? null : c.Correo,
+            c.Direccion,
             c.Ciudad,
             c.CantidadVehiculos,
             DetallesUrl = Url.Action(nameof(Detalles), new { id = c.ClienteId }),
@@ -65,13 +67,14 @@ public sealed class ClientesController(TallerApiClient api) : Controller
     public IActionResult Crear() => Formulario("Crear", new Cliente());
 
     [HttpPost]
-    public async Task<IActionResult> Crear([Bind("Nombre,Telefono,Correo,Direccion,Ciudad")] Cliente input, CancellationToken ct)
+    public async Task<IActionResult> Crear([Bind("DNI,Nombre,Telefono,Correo,Direccion,Ciudad")] Cliente input, CancellationToken ct)
     {
         if (!ModelState.IsValid)
             return Formulario("Crear", input);
 
         var respuesta = await api.CrearClienteAsync(new ClienteUpsertDto
         {
+            DNI = input.DNI,
             Nombre = input.Nombre,
             Telefono = input.Telefono,
             Correo = input.Correo,
@@ -112,7 +115,7 @@ public sealed class ClientesController(TallerApiClient api) : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> Editar(int id, [Bind("Nombre,Telefono,Correo,Direccion,Ciudad")] Cliente input, CancellationToken ct)
+    public async Task<IActionResult> Editar(int id, [Bind("DNI,Nombre,Telefono,Correo,Direccion,Ciudad")] Cliente input, CancellationToken ct)
     {
         input.ClienteId = id;
         if (!ModelState.IsValid)
@@ -120,6 +123,7 @@ public sealed class ClientesController(TallerApiClient api) : Controller
 
         var respuesta = await api.EditarClienteAsync(id, new ClienteUpsertDto
         {
+            DNI = input.DNI,
             Nombre = input.Nombre,
             Telefono = input.Telefono,
             Correo = input.Correo,

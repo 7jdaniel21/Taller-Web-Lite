@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using AutoTallerLite.Api.Filters;
 using AutoTallerLite.Api.Hosting;
 using AutoTallerLite.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -6,7 +7,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 var crearAdmin = args is ["--crear-admin"];
 var builder = WebApplication.CreateBuilder(crearAdmin ? [] : args);
 
-builder.Services.AddControllers()
+builder.Services.AddControllers(options =>
+    {
+        options.Filters.Add<SanitizacionYSeguridadFilter>();
+    })
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
